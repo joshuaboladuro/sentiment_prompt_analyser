@@ -56,6 +56,8 @@ export function SentimentApp() {
           }}
           placeholder="Type a sentence... e.g. Honestly, the food was incredible."
           rows={4}
+          maxLength={2000}
+          aria-label="Text to analyse"
           className="w-full resize-none bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none text-lg leading-relaxed"
           autoFocus
         />
@@ -78,6 +80,7 @@ export function SentimentApp() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
+            role="alert"
             className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-900 p-4 text-sm text-red-700 dark:text-red-300"
           >
             {error}

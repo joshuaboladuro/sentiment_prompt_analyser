@@ -61,3 +61,8 @@ def test_analyse_whitespace_returns_400(api: ModuleType) -> None:
 def test_request_length_limits(api: ModuleType, text: str) -> None:
     with pytest.raises(ValidationError):
         api.AnalyseRequest(text=text)
+
+
+def test_request_accepts_max_length(api: ModuleType) -> None:
+    req = api.AnalyseRequest(text="x" * 2000)
+    assert len(req.text) == 2000

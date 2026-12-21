@@ -39,6 +39,14 @@ npm run dev
 
 Open http://localhost:3000 in your browser.
 
+## API
+
+- `GET /` health check
+- `GET /model-info` model name and label list
+- `POST /analyse` takes `{"text": "..."}` (1 to 2000 characters) and returns `text`, `label` and `score`
+
+Backend tests stub the model, so they run without downloading weights. See `backend/README.md`.
+
 ## Deploy
 
 ### Backend on Hugging Face Spaces

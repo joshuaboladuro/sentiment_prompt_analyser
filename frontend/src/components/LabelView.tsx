@@ -4,12 +4,16 @@ import { useState, type FormEvent } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import { MAX_OWN_LABELS, parseOwnLabels, type GroupReading } from "@/analysis/labels";
 import { formatTenths } from "@/analysis/percent";
+import metrics from "../../public/models/labels/metrics.json";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { waitingMessage } from "./waitingMessage";
 
 const RUNNERS_UP_SHOWN = 2;
 const MODEL_CARD_URL =
   "https://huggingface.co/MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33";
+const MEASURED_URL =
+  "https://github.com/joshuaboladuro/sentiment_prompt_analyser/tree/main/training#how-often-it-picks-the-right-topic";
+const LINK = "underline hover:text-zinc-600 dark:hover:text-zinc-300";
 
 const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
@@ -120,17 +124,19 @@ export function LabelView({ requested, onRequest, readings, status, onOwnLabels 
       <OwnLabelsForm onSubmit={onOwnLabels} />
       <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         A{" "}
-        <a
-          href={MODEL_CARD_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="underline hover:text-zinc-600 dark:hover:text-zinc-300"
-        >
+        <a href={MODEL_CARD_URL} target="_blank" rel="noreferrer" className={LINK}>
           zero shot model
         </a>{" "}
         weighs each label against the text and shares 100% between the labels of a group. The top
-        label is the best fit of those offered, not a certainty, and the model has no published
-        accuracy for labels like these, so read it as a guide.
+        label is the best fit of those offered, not a certainty. On{" "}
+        {metrics.examples.toLocaleString("en-GB")} public customer support requests about billing,
+        delivery or contacting support, it picked the right topic{" "}
+        {(metrics.accuracy * 100).toFixed(1)}% of the time with all {metrics.labels.length} topics
+        on offer (
+        <a href={MEASURED_URL} target="_blank" rel="noreferrer" className={LINK}>
+          how it was measured
+        </a>
+        ). The other topics, intent and tone have not been measured, so read them as a guide.
       </p>
     </div>
   );

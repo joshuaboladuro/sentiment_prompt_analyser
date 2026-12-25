@@ -5,6 +5,7 @@ import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
 import type { WordImpact } from "@/analysis/wordImpact";
 import { EmotionView } from "./EmotionView";
+import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
 import { MixedNote } from "./MixedNote";
 import { ResultCard } from "./ResultCard";
@@ -55,6 +56,12 @@ export function ResultPanel({
     return (
       <div className="space-y-8">
         <ResultCard result={result.overall} />
+        <InShort
+          scores={result.overall.scores}
+          sentencesDisagree={mixed !== null}
+          emotions={emotions}
+          labels={labels.readings}
+        />
         {mixed && <MixedNote mixed={mixed} />}
         <EmotionView emotions={emotions} status={emotionStatus} />
         <LabelView {...labels} />

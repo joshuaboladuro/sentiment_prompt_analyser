@@ -68,15 +68,22 @@ test("lists each sentence under the overall result", () => {
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
 
-test("shows emotions, then labels, then the word view under the scores", () => {
+test("shows the summary, emotions, labels, then the word view under the scores", () => {
   const overall = { text: "Thanks!", scores: { positive: 0.9, neutral: 0.07, negative: 0.03 } };
   const emotions = [{ label: "gratitude", score: 0.87, detected: true }];
 
   renderPanel({ result: { overall, sentences: [] }, emotions, hasText: true });
 
   const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-  expect(headings).toEqual(["Emotions", "Intent, topic and tone", "What drove the score"]);
-  expect(screen.getByText("gratitude")).toBeTruthy();
+  expect(headings).toEqual([
+    "In short",
+    "Emotions",
+    "Intent, topic and tone",
+    "What drove the score",
+  ]);
+  expect(screen.getByRole("region", { name: "In short" }).textContent).toContain(
+    "Reads positive at 90.0%. The clearest emotion is gratitude at 87.0%.",
+  );
 });
 
 test("flags a message whose sentences pull in opposite directions", () => {

@@ -1,6 +1,7 @@
 import { countEmotions, summarise, type BatchResult } from "@/analysis/batch";
 import { formatTenths, toTenths } from "@/analysis/percent";
-import { LABELS, topLabel } from "@/analysis/types";
+import { LABELS } from "@/analysis/types";
+import { BatchTable } from "./BatchTable";
 import { Card } from "./Card";
 import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
@@ -53,62 +54,7 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
         </div>
       )}
 
-      {/* Focusable so the table can be scrolled sideways from the keyboard on a narrow screen. */}
-      <div
-        role="region"
-        aria-label="Scores for each message"
-        tabIndex={0}
-        className="mt-8 overflow-x-auto"
-      >
-        <table className="w-full min-w-[42rem] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-            <tr>
-              <th className="pb-2 pr-4 font-medium">Message</th>
-              <th className="pb-2 pr-4 font-medium">Label</th>
-              <th className="pb-2 pr-4 font-medium">Emotion</th>
-              {LABELS.map((label) => (
-                <th key={label} className="pb-2 pl-4 text-right font-medium">
-                  {LABEL_STYLE[label].name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {results.map((result, index) => (
-              <ResultRow key={index} result={result} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <BatchTable results={results} counts={summary.counts} />
     </Card>
-  );
-}
-
-function ResultRow({ result }: { result: BatchResult }) {
-  const label = topLabel(result.scores);
-  const tenths = toTenths(result.scores);
-
-  return (
-    <tr>
-      <td className="py-2 pr-4 text-zinc-800 dark:text-zinc-200">{result.text}</td>
-      <td className={`py-2 pr-4 font-medium ${LABEL_STYLE[label].text}`}>
-        {LABEL_STYLE[label].name}
-      </td>
-      <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-300">
-        {result.emotion ? (
-          <span className="capitalize">{result.emotion.label}</span>
-        ) : (
-          <span className="text-zinc-500 dark:text-zinc-400">None clear</span>
-        )}
-      </td>
-      {LABELS.map((score) => (
-        <td
-          key={score}
-          className="py-2 pl-4 text-right tabular-nums text-zinc-600 dark:text-zinc-300"
-        >
-          {formatTenths(tenths[score])}
-        </td>
-      ))}
-    </tr>
   );
 }

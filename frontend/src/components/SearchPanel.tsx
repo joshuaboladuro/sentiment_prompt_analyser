@@ -64,7 +64,7 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
           placeholder="Paste one message per line, then search them by meaning..."
           rows={9}
           aria-label="Messages to search, one per line"
-          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           <button
@@ -89,13 +89,13 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
             Use made up examples
           </button>
         </div>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
             : `Up to ${MAX_MESSAGES} messages. Each one is turned into a vector in your browser, so nothing is uploaded.`}
         </p>
         {error && (
-          <p role="alert" className="text-sm text-negative">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {error}
           </p>
         )}
@@ -109,7 +109,7 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
           disabled={!index}
           placeholder={index ? "Describe what you are looking for..." : "Read the messages first"}
           aria-label="Search by meaning"
-          className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100"
+          className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100"
         />
         {hits ? (
           <HitList hits={hits} />
@@ -142,7 +142,7 @@ function HitList({ hits }: { hits: SearchHit[] }) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-zinc-400">
+      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         The number is cosine similarity between sentence embeddings. 1.000 means the same meaning
         and values near 0 mean unrelated.
       </p>

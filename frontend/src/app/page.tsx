@@ -28,14 +28,14 @@ export default function Page() {
         <ModelFacts />
       </Card>
 
-      <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+      <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-600 dark:text-zinc-400">
         <span>
           Built by{" "}
           <a
             href="https://github.com/joshuaboladuro"
             target="_blank"
             rel="noreferrer"
-            className="underline hover:text-zinc-600 dark:hover:text-zinc-300"
+            className="underline hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             Joshua Boladuro
           </a>
@@ -44,7 +44,7 @@ export default function Page() {
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          className="underline hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="underline hover:text-zinc-900 dark:hover:text-zinc-100"
         >
           Source on GitHub
         </a>

@@ -14,11 +14,13 @@ export function HistoryList({ history, onPick, onClear }: Props) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-400">Recent</h2>
+        <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Recent
+        </h2>
         <button
           type="button"
           onClick={onClear}
-          className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
           Clear history
         </button>
@@ -37,8 +39,7 @@ export function HistoryList({ history, onPick, onClear }: Props) {
                   {entry.text}
                 </span>
                 <span
-                  className="shrink-0 text-xs font-semibold tabular-nums"
-                  style={{ color: LABEL_STYLE[label].color }}
+                  className={`shrink-0 text-xs font-semibold tabular-nums ${LABEL_STYLE[label].text}`}
                 >
                   {LABEL_STYLE[label].name} {formatTenths(toTenths(entry.scores)[label])}
                 </span>
@@ -47,7 +48,7 @@ export function HistoryList({ history, onPick, onClear }: Props) {
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-zinc-400">Kept in this browser only.</p>
+      <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Kept in this browser only.</p>
     </div>
   );
 }

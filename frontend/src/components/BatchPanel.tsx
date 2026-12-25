@@ -75,7 +75,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           }
           rows={7}
           aria-label="Messages to analyse, one per line"
-          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           <button
@@ -109,13 +109,13 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
             </button>
           )}
         </div>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
             : `Up to ${MAX_MESSAGES} messages at a time. For a CSV file the first column is used. Files are read in your browser and never uploaded.`}
         </p>
         {error && (
-          <p role="alert" className="text-sm text-negative">
+          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {error}
           </p>
         )}

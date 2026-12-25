@@ -23,7 +23,7 @@ export function CopyLinkButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+      className="font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
     >
       {copied ? "Link copied" : "Copy link to this result"}
     </button>

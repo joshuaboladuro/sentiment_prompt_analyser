@@ -25,7 +25,7 @@ export function ModelFacts() {
           detail={`${metrics.examples.toLocaleString("en-GB")} test tweets`}
         />
       </dl>
-      <p className="mt-4 text-xs text-zinc-400">
+      <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
         Measured on the public TweetEval sentiment test split with the same file your browser loads.{" "}
         <a
           href={TRAINING_URL}
@@ -44,7 +44,9 @@ export function ModelFacts() {
 function Fact({ name, value, detail }: { name: string; value: string; detail: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-zinc-400">{name}</dt>
+      <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        {name}
+      </dt>
       <dd className="mt-1 text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
         {value}
       </dd>

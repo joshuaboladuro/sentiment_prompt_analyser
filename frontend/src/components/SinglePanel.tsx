@@ -16,6 +16,7 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
 import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
+import { ScoreAnnouncement } from "./ScoreAnnouncement";
 
 const MAX_LENGTH = 2000;
 
@@ -61,9 +62,9 @@ export function SinglePanel({
           rows={5}
           maxLength={MAX_LENGTH}
           aria-label="Text to analyse"
-          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
-        <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-400 dark:border-zinc-800">
+        <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
           <span className="tabular-nums">
             {text.length}/{MAX_LENGTH}
           </span>
@@ -72,7 +73,7 @@ export function SinglePanel({
               <button
                 type="button"
                 onClick={() => onAskAi(text.trim())}
-                className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                className="font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
               >
                 Ask AI
               </button>
@@ -80,7 +81,7 @@ export function SinglePanel({
               <button
                 type="button"
                 onClick={() => setText("")}
-                className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                className="font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
               >
                 Clear
               </button>
@@ -90,11 +91,8 @@ export function SinglePanel({
       </Card>
 
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
-      <Card
-        className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        aria-live="polite"
-        aria-label="Result"
-      >
+      <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Result">
+        <ScoreAnnouncement result={result?.overall ?? null} />
         <ResultPanel
           result={result}
           words={words}

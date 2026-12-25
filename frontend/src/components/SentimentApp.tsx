@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { useState } from "react";
 import type { SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
@@ -7,7 +8,7 @@ import { AgentPanel, explainRequest } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
-import { ModeTabs, type Mode } from "./ModeTabs";
+import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
 import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
 
@@ -24,48 +25,49 @@ export function SentimentApp() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <ModeTabs mode={mode} onChange={setMode} />
-        <div className="sm:w-80">
-          <ModelProgress status={status} />
+    <MotionConfig reducedMotion="user">
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <ModeTabs mode={mode} onChange={setMode} />
+          <div className="sm:w-80">
+            <ModelProgress status={status} />
+          </div>
         </div>
-      </div>
 
-      {/* Every panel stays mounted so switching tabs keeps what was typed in each. */}
-      <div hidden={mode !== "single"}>
-        <SinglePanel
-          status={status}
-          classify={classify}
-          emotionStatus={embeddingStatus}
-          readEmotions={readEmotions}
-          labelStatus={labelStatus}
-          shareLabels={shareLabels}
-          onAskAi={askAboutMessage}
-        />
+        <ModePanel mode="single" active={mode}>
+          <SinglePanel
+            status={status}
+            classify={classify}
+            emotionStatus={embeddingStatus}
+            readEmotions={readEmotions}
+            labelStatus={labelStatus}
+            shareLabels={shareLabels}
+            onAskAi={askAboutMessage}
+          />
+        </ModePanel>
+        <ModePanel mode="compare" active={mode}>
+          <ComparePanel classify={classify} />
+        </ModePanel>
+        <ModePanel mode="batch" active={mode}>
+          <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
+        </ModePanel>
+        <ModePanel mode="search" active={mode}>
+          <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
+        </ModePanel>
+        <ModePanel mode="agent" active={mode}>
+          <AgentPanel
+            open={mode === "agent"}
+            labelStatus={labelStatus}
+            prompt={agentPrompt}
+            onPrompt={setAgentPrompt}
+            classify={classify}
+            readEmotions={readEmotions}
+            shareLabels={shareLabels}
+            embed={embed}
+            searchIndex={searchIndex}
+          />
+        </ModePanel>
       </div>
-      <div hidden={mode !== "compare"}>
-        <ComparePanel classify={classify} />
-      </div>
-      <div hidden={mode !== "batch"}>
-        <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
-      </div>
-      <div hidden={mode !== "search"}>
-        <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
-      </div>
-      <div hidden={mode !== "agent"}>
-        <AgentPanel
-          open={mode === "agent"}
-          labelStatus={labelStatus}
-          prompt={agentPrompt}
-          onPrompt={setAgentPrompt}
-          classify={classify}
-          readEmotions={readEmotions}
-          shareLabels={shareLabels}
-          embed={embed}
-          searchIndex={searchIndex}
-        />
-      </div>
-    </div>
+    </MotionConfig>
   );
 }

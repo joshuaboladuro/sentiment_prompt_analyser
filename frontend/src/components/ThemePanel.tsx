@@ -48,7 +48,9 @@ export function ThemePanel({ results, embed }: Props) {
 
   return (
     <Card aria-label="Themes">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-400">Themes</h2>
+      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        Themes
+      </h2>
       {themes ? (
         <ThemeList themes={themes} results={results} />
       ) : (
@@ -63,7 +65,7 @@ export function ThemePanel({ results, embed }: Props) {
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-negative">
+        <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -93,7 +95,7 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
           ))}
         </ol>
       )}
-      <p className="mt-4 text-xs text-zinc-400">
+      <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
         {grouped} of {results.length} messages fell into a theme. Messages are grouped while the
         average cosine similarity between their sentence embeddings is at least{" "}
         {MIN_SIMILARITY.toFixed(2)}, and groups of fewer than {MIN_THEME_SIZE} are left out. The
@@ -133,7 +135,7 @@ function ThemeCard({ theme, results, words }: ThemeCardProps) {
       </div>
       <p className="mt-2 flex flex-wrap gap-x-3 text-xs tabular-nums">
         {LABELS.map((label) => (
-          <span key={label} style={{ color: LABEL_STYLE[label].color }}>
+          <span key={label} className={LABEL_STYLE[label].text}>
             {LABEL_STYLE[label].name} {formatTenths(tenths[label])}
           </span>
         ))}

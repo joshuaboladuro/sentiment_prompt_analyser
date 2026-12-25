@@ -18,7 +18,7 @@ export function ModelProgress({ status }: { status: ModelStatus }) {
 
   if (status.phase === "error") {
     return (
-      <p role="alert" className="text-xs text-negative">
+      <p role="alert" className="text-xs text-red-700 dark:text-red-400">
         The model could not load. Refresh the page to try again.
       </p>
     );

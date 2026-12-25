@@ -11,7 +11,7 @@ const RUNNERS_UP_SHOWN = 2;
 const MODEL_CARD_URL =
   "https://huggingface.co/MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33";
 
-const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400";
+const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 function sentenceCase(label: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
@@ -27,7 +27,7 @@ function GroupRow({ reading }: { reading: GroupReading }) {
     <li>
       <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
         <span>
-          <span className="text-zinc-400">{reading.name}</span>{" "}
+          <span className="text-zinc-500 dark:text-zinc-400">{reading.name}</span>{" "}
           <span className="font-medium text-zinc-800 dark:text-zinc-100">
             {sentenceCase(top.label)}
           </span>
@@ -42,7 +42,9 @@ function GroupRow({ reading }: { reading: GroupReading }) {
           style={{ width: `${top.tenths / 10}%` }}
         />
       </div>
-      <p className="mt-1 text-xs tabular-nums text-zinc-400">{runnersUp.join(" · ")}</p>
+      <p className="mt-1 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+        {runnersUp.join(" · ")}
+      </p>
     </li>
   );
 }
@@ -66,7 +68,7 @@ function OwnLabelsForm({ onSubmit }: { onSubmit: (labels: string[]) => void }) {
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           placeholder="refund, late delivery, praise"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:text-zinc-100"
+          className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-700 dark:text-zinc-100"
         />
         <button type="submit" className={QUIET_BUTTON}>
           Score
@@ -111,12 +113,12 @@ export function LabelView({ requested, onRequest, readings, status, onOwnLabels 
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {waitingMessage(status, "label", "Reading intent, topic and tone...")}
         </p>
       )}
       <OwnLabelsForm onSubmit={onOwnLabels} />
-      <p className="mt-3 text-xs text-zinc-400">
+      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         A{" "}
         <a
           href={MODEL_CARD_URL}

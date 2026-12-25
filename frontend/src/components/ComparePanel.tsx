@@ -54,14 +54,16 @@ interface InputProps {
 function CompareInput({ name, value, onChange }: InputProps) {
   return (
     <label className="block">
-      <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">{name}</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        {name}
+      </span>
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Type or paste a message..."
         rows={3}
         maxLength={MAX_LENGTH}
-        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
       />
     </label>
   );
@@ -70,10 +72,10 @@ function CompareInput({ name, value, onChange }: InputProps) {
 function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
   return (
     <table className="w-full text-left text-sm">
-      <caption className="mb-3 text-left text-xs font-medium uppercase tracking-wide text-zinc-400">
+      <caption className="mb-3 text-left text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         From the first version to the second
       </caption>
-      <thead className="text-xs uppercase tracking-wide text-zinc-400">
+      <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         <tr>
           <th className="pb-2 font-medium">Label</th>
           <th className="pb-2 text-right font-medium">First</th>
@@ -84,7 +86,7 @@ function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
       <tbody className="divide-y divide-zinc-100 tabular-nums dark:divide-zinc-800">
         {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
           <tr key={label}>
-            <th className="py-2 font-medium" style={{ color: LABEL_STYLE[label].color }}>
+            <th className={`py-2 font-medium ${LABEL_STYLE[label].text}`}>
               {LABEL_STYLE[label].name}
             </th>
             <td className="py-2 text-right">{formatTenths(beforeTenths)}</td>

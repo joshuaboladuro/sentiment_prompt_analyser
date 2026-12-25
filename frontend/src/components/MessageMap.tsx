@@ -4,7 +4,8 @@ import { useState, type PointerEvent } from "react";
 import type { BatchResult } from "@/analysis/batch";
 import { formatTenths, toTenths } from "@/analysis/percent";
 import { fitToBox, nearestPoint, type Projection } from "@/analysis/projection";
-import { LABELS, topLabel } from "@/analysis/types";
+import { topLabel } from "@/analysis/types";
+import { LabelKey } from "./LabelKey";
 import { LABEL_STYLE } from "./labelStyle";
 
 const WIDTH = 100;
@@ -62,18 +63,7 @@ export function MessageMap({ results, projection, themeOf }: Props) {
           />
         ))}
       </svg>
-      <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-zinc-600 dark:text-zinc-300">
-        {LABELS.map((label) => (
-          <span key={label} className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="h-2 w-2 rounded-full"
-              style={{ background: LABEL_STYLE[label].color }}
-            />
-            {LABEL_STYLE[label].name}
-          </span>
-        ))}
-      </p>
+      <LabelKey className="mt-2" />
       <PickedMessage result={picked === null ? null : results[picked]} theme={pickedTheme} />
       <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         Each message is 384 numbers. The map keeps the two directions they vary along most

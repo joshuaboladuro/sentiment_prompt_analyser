@@ -42,3 +42,12 @@ test("says so when nothing read negative", () => {
   render(<OverTime timeline={calm} />);
   expect(screen.getByText("No message read negative in any period.")).toBeTruthy();
 });
+
+test("says which colour stands for which label", () => {
+  render(<OverTime timeline={WEEKS} />);
+
+  const chart = screen.getByRole("region", { name: "Over time" });
+  for (const name of ["Positive", "Neutral", "Negative"]) {
+    expect(within(chart).getByText(name)).toBeTruthy();
+  }
+});

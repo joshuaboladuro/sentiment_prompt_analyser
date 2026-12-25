@@ -8,6 +8,7 @@ import {
 } from "@/analysis/timeline";
 import { LABELS } from "@/analysis/types";
 import { Card } from "./Card";
+import { LabelKey } from "./LabelKey";
 import { LABEL_STYLE } from "./labelStyle";
 
 const PERIOD_WORDS: Record<Period, { each: string; named: (name: string) => string }> = {
@@ -81,12 +82,13 @@ export function OverTime({ timeline }: { timeline: Timeline }) {
           ))}
         </ol>
       </div>
+      <LabelKey className="mt-3" />
       <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
         {worstLine ?? "No message read negative in any period."}
       </p>
       <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
         The height of a bar is how many messages fall in it and the colours show how many of them
-        read positive, neutral and negative.
+        read positive, neutral and negative, in that order from the top.
         {period === "week" && " A week runs Monday to Sunday and is named by its Monday."}
         {undated > 0 &&
           ` ${undated} ${undated === 1 ? "message is" : "messages are"} left out because the date could not be read.`}

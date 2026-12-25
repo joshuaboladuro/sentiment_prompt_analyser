@@ -2,6 +2,7 @@ import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
 import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
 import type { SearchHit } from "@/analysis/search";
+import { MIN_THEME_SIZE } from "@/analysis/themes";
 import { LABELS, type Scores, type SentimentResult } from "@/analysis/types";
 import type { WordImpact } from "@/analysis/wordImpact";
 import { MAX_TEXT_LENGTH } from "./limits";
@@ -64,6 +65,25 @@ export function describeWordImpact(words: WordImpact[]): string {
 export function describeHits(hits: SearchHit[]): string {
   const lines = hits.map(({ text, similarity }) => `${similarity.toFixed(3)} ${quote(text)}`);
   return ["Closest messages, with cosine similarity:", ...lines].join("\n");
+}
+
+export interface ThemeSummary {
+  words: string[];
+  size: number;
+  typical: string;
+  /** The share of the theme's messages with each top label. */
+  shares: Scores;
+}
+
+export function describeThemes(themes: ThemeSummary[], messageCount: number): string {
+  if (themes.length === 0) {
+    return `No themes found among the ${messageCount} loaded messages. A theme needs at least ${MIN_THEME_SIZE} messages that mean similar things.`;
+  }
+  const lines = themes.map(({ words, size, typical, shares }, index) => {
+    const name = words.length > 0 ? words.join(", ") : "similar messages";
+    return `${index + 1}. ${name}: ${size} messages, ${describeScores(shares)} by top label. Typical: ${quote(typical)}`;
+  });
+  return [`Largest themes among the ${messageCount} loaded messages:`, ...lines].join("\n");
 }
 
 /** The route refuses a tool result longer than its text limit, so long ones are cut short. */

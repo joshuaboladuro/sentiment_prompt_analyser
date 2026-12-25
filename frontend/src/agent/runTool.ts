@@ -1,7 +1,9 @@
 import type { Emotion } from "@/analysis/emotions";
+import { summarise } from "@/analysis/batch";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
 import { search, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
+import { distinctiveWords, findThemes } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
 import { measureWordImpact } from "@/analysis/wordImpact";
 import { MAX_TEXT_LENGTH } from "./limits";
@@ -11,11 +13,16 @@ import {
   describeLabels,
   describeScores,
   describeSentences,
+  describeThemes,
   describeWordImpact,
   fitResult,
 } from "./toolResults";
 
 const HITS_RETURNED = 5;
+const THEMES_RETURNED = 5;
+const WORDS_PER_THEME = 3;
+const NO_MESSAGES =
+  "No messages are loaded. The visitor can paste or upload some in the Search tab and press Read.";
 
 /** The browser models a tool can use, and the messages loaded in the Search tab. */
 export interface Analysers {
@@ -28,8 +35,8 @@ export interface Analysers {
 
 type Tool = (text: string, analysers: Analysers) => Promise<string>;
 
-/** Each tool takes its one string input under this name. */
-const INPUT_NAME: Record<string, string> = { search: "query" };
+/** Each tool takes its one string input under this name, or none at all. */
+const INPUT_NAME: Record<string, string | null> = { search: "query", themes: null };
 
 const TOOLS: Record<string, Tool> = {
   async classify(text, { classify }) {
@@ -56,11 +63,26 @@ const TOOLS: Record<string, Tool> = {
     return describeWordImpact(await measureWordImpact(text, scores, classify));
   },
   async search(query, { embed, searchIndex }) {
-    if (!searchIndex) {
-      return "No messages are loaded. The visitor can paste or upload some in the Search tab and press Read.";
-    }
+    if (!searchIndex) return NO_MESSAGES;
     const [vector] = await embed([query]);
     return describeHits(search(searchIndex, vector, HITS_RETURNED));
+  },
+  async themes(_noInput, { classify, searchIndex }) {
+    if (!searchIndex) return NO_MESSAGES;
+    const { messages, embeddings } = searchIndex;
+    const summaries = [];
+    for (const theme of findThemes(embeddings).slice(0, THEMES_RETURNED)) {
+      const members = theme.members.map((position) => messages[position]);
+      const scores = await classify(members);
+      summaries.push({
+        words: distinctiveWords(messages, theme, WORDS_PER_THEME),
+        size: members.length,
+        typical: members[0],
+        shares: summarise(scores.map((score, index) => ({ text: members[index], scores: score })))
+          .shares,
+      });
+    }
+    return describeThemes(summaries, messages.length);
   },
 };
 
@@ -76,9 +98,11 @@ export async function runTool(
   const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
   if (!tool) return `There is no tool called ${name}.`;
 
-  const inputName = INPUT_NAME[name] ?? "text";
-  const value = input[inputName];
-  if (typeof value !== "string" || !value.trim()) return `This tool needs a ${inputName}.`;
+  const inputName = Object.hasOwn(INPUT_NAME, name) ? INPUT_NAME[name] : "text";
+  const value = inputName === null ? "" : input[inputName];
+  if (typeof value !== "string" || (inputName !== null && !value.trim())) {
+    return `This tool needs a ${inputName}.`;
+  }
 
   try {
     return fitResult(await tool(value.trim().slice(0, MAX_TEXT_LENGTH), analysers));

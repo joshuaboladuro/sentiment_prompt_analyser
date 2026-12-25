@@ -81,6 +81,46 @@ test("search explains how to load messages when there are none", async () => {
   );
 });
 
+test("themes groups the loaded messages and scores each group", async () => {
+  const searchIndex = {
+    messages: ["Parcel is late", "Love the phone", "Late parcel again", "My parcel never came"],
+    embeddings: [
+      [1, 0],
+      [0, 1],
+      [1, 0],
+      [1, 0],
+    ],
+  };
+  const classify = vi.fn(async (texts: string[]) =>
+    texts.map((text) => (text.includes("never") ? POSITIVE : NEGATIVE)),
+  );
+
+  const result = await runTool("themes", {}, analysers({ classify, searchIndex }));
+
+  expect(result.split("\n")).toEqual([
+    "Largest themes among the 4 loaded messages:",
+    '1. parcel, late: 3 messages, positive 33.3%, neutral 0.0%, negative 66.7% by top label. Typical: "Parcel is late"',
+  ]);
+});
+
+test("themes says when the loaded messages share none", async () => {
+  const searchIndex = {
+    messages: ["Parcel is late", "Love the phone"],
+    embeddings: [
+      [1, 0],
+      [0, 1],
+    ],
+  };
+
+  expect(await runTool("themes", {}, analysers({ searchIndex }))).toMatch(
+    /^No themes found among the 2 loaded messages/,
+  );
+});
+
+test("themes explains how to load messages when there are none", async () => {
+  expect(await runTool("themes", {}, analysers())).toMatch(/^No messages are loaded/);
+});
+
 test("refuses a tool it does not have without touching a model", async () => {
   const models = analysers();
 

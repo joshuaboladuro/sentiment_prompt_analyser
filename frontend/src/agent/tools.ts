@@ -39,6 +39,12 @@ export const TOOLS: ToolDefinition[] = [
       required: ["query"],
     },
   },
+  {
+    name: "themes",
+    description:
+      "Group the messages the visitor loaded into themes by meaning. Answers with the size, typical message and sentiment split of each theme.",
+    input_schema: { type: "object", properties: {}, required: [] },
+  },
 ];
 
 export const SYSTEM_PROMPT = [
@@ -47,5 +53,6 @@ export const SYSTEM_PROMPT = [
   "Never state a score from your own judgement. Call a tool to measure, and quote its numbers to one decimal place.",
   "When you rewrite a text, score the rewrite with a tool so the change is measured rather than claimed.",
   "When you answer from the visitor's loaded messages, search them first and quote the messages you relied on word for word.",
+  "When asked to summarise the loaded messages or what they are about, group them into themes first.",
   "Answer in plain British English in under 150 words, as plain text without Markdown.",
 ].join(" ");

@@ -24,6 +24,16 @@ test("a word is positive when removing it makes the text less positive", async (
   expect(words[2].impact).toBeCloseTo(0);
 });
 
+test("keeps the scores of the text without each word", async () => {
+  const classify = vi.fn().mockResolvedValue([scores(0.2, 0.3), scores(0.8, 0.1)]);
+
+  const words = await measureWordImpact("great food", scores(0.8, 0.1), classify);
+
+  expect(words[0].without).toEqual(scores(0.2, 0.3));
+  expect(words[1].without).toBeNull();
+  expect(words[2].without).toEqual(scores(0.8, 0.1));
+});
+
 test("a word is negative when removing it makes the text more positive", async () => {
   const classify = vi.fn().mockResolvedValue([scores(0.6, 0.1), scores(0.1, 0.7)]);
 

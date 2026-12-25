@@ -56,18 +56,19 @@ test("numbers each sentence with its scores", () => {
 });
 
 test("orders words by how far they moved the score and skips punctuation", () => {
+  const REST = { positive: 0.2, neutral: 0.5, negative: 0.3 };
   const described = describeWordImpact([
-    { text: "The", isWord: true, impact: 0.01 },
-    { text: " ", isWord: false, impact: null },
-    { text: "update", isWord: true, impact: 0.05 },
-    { text: "broke", isWord: true, impact: -0.234 },
+    { text: "The", isWord: true, impact: 0.01, without: REST },
+    { text: " ", isWord: false, impact: null, without: null },
+    { text: "update", isWord: true, impact: 0.05, without: REST },
+    { text: "broke", isWord: true, impact: -0.234, without: REST },
   ]);
 
   expect(described).toMatch(/largest first: "broke" \u221223\.4, "update" \+5\.0, "The" \+1\.0$/);
 });
 
 test("says so when no word could be measured", () => {
-  expect(describeWordImpact([{ text: "Hi", isWord: true, impact: null }])).toBe(
+  expect(describeWordImpact([{ text: "Hi", isWord: true, impact: null, without: null }])).toBe(
     "The text is too short to measure word by word.",
   );
 });

@@ -11,6 +11,8 @@ export interface WordImpact extends Token {
    * words past the limit.
    */
   impact: number | null;
+  /** The scores of the text with this word taken out. Null whenever impact is. */
+  without: Scores | null;
 }
 
 type Classify = (texts: string[]) => Promise<Scores[]>;
@@ -35,12 +37,14 @@ export async function measureWordImpact(
     .filter((index) => index >= 0)
     .slice(0, MAX_WORDS);
   if (tested.length < 2) {
-    return tokens.map((token) => ({ ...token, impact: null }));
+    return tokens.map((token) => ({ ...token, impact: null, without: null }));
   }
 
   const rescored = await classify(tested.map((index) => withoutToken(tokens, index)));
-  const impacts = new Map(
-    tested.map((index, position) => [index, polarity(scores) - polarity(rescored[position])]),
-  );
-  return tokens.map((token, index) => ({ ...token, impact: impacts.get(index) ?? null }));
+  const withoutWord = new Map(tested.map((index, position) => [index, rescored[position]]));
+  return tokens.map((token, index) => {
+    const without = withoutWord.get(index) ?? null;
+    const impact = without ? polarity(scores) - polarity(without) : null;
+    return { ...token, impact, without };
+  });
 }

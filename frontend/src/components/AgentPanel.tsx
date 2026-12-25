@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, type FormEvent } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import type { RestingReason } from "@/agent/protocol";
 import { runTool, type Analysers } from "@/agent/runTool";
 import { useAgent, type Availability, type Run, type ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
-import { BUTTON } from "./buttonStyle";
+import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { waitingMessage } from "./waitingMessage";
 
@@ -49,6 +49,15 @@ interface Props extends Analysers {
   /** Whether the tab is showing. The AI route is not contacted before it first is. */
   open: boolean;
   labelStatus: ModelStatus;
+  /** Held by the app so another tab can hand over a request to ask. */
+  prompt: string;
+  onPrompt: (prompt: string) => void;
+}
+
+/** A request to explain one message, short enough to fit in the box whatever the message. */
+export function explainRequest(message: string): string {
+  const opening = 'Explain how this message reads and why: "';
+  return `${opening}${message.slice(0, MAX_TEXT_LENGTH - opening.length - 1)}"`;
 }
 
 function canAsk(availability: Availability): boolean {
@@ -56,21 +65,21 @@ function canAsk(availability: Availability): boolean {
   return availability.state === "ready";
 }
 
-export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
+export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }: Props) {
   const { classify, readEmotions, shareLabels, embed, searchIndex } = analysers;
   const runBrowserTool = useCallback(
     (name: string, input: Record<string, unknown>) =>
       runTool(name, input, { classify, readEmotions, shareLabels, embed, searchIndex }),
     [classify, readEmotions, shareLabels, embed, searchIndex],
   );
-  const { availability, run, callsLeft, ask } = useAgent(open, runBrowserTool);
-  const [prompt, setPrompt] = useState("");
+  const { availability, runs, callsLeft, ask, startAgain } = useAgent(open, runBrowserTool);
 
-  const running = run !== null && run.outcome === null;
+  const running = runs.at(-1)?.outcome === null;
   const request = prompt.trim();
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    onPrompt("");
     ask(request);
   }
 
@@ -80,8 +89,12 @@ export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
         <form onSubmit={submit} className="flex flex-col gap-4">
           <textarea
             value={prompt}
-            onChange={(event) => setPrompt(event.target.value)}
-            placeholder="Ask for something in plain English, with the text in quotes..."
+            onChange={(event) => onPrompt(event.target.value)}
+            placeholder={
+              runs.length > 0
+                ? "Ask a follow up..."
+                : "Ask for something in plain English, with the text in quotes..."
+            }
             rows={5}
             maxLength={MAX_TEXT_LENGTH}
             aria-label="What to ask the AI"
@@ -95,6 +108,11 @@ export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
             >
               {running ? "Working..." : "Ask"}
             </button>
+            {runs.length > 0 && !running && (
+              <button type="button" onClick={startAgain} className={QUIET_BUTTON}>
+                Start again
+              </button>
+            )}
             {callsLeft !== null && (
               <span className="text-xs tabular-nums text-zinc-400">
                 {callsLeft} of {VISITOR_DAILY_CALLS} AI calls left for you today
@@ -110,7 +128,7 @@ export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
               <li key={example.name}>
                 <button
                   type="button"
-                  onClick={() => setPrompt(example.prompt)}
+                  onClick={() => onPrompt(example.prompt)}
                   className="rounded-xl border border-zinc-200 px-3 py-1.5 text-left text-sm text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-zinc-50"
                 >
                   {example.name}
@@ -129,15 +147,20 @@ export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
 
       <Card aria-live="polite" aria-label="AI answer">
         {availability.state === "resting" && <Resting reason={availability.reason} />}
-        {run ? (
-          <RunView run={run} labelStatus={labelStatus} />
-        ) : (
-          availability.state !== "resting" && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Ask for an explanation, a rewrite or a summary. The model chooses which tools to
-              run, they run in your browser, and each step appears here with its numbers.
-            </p>
-          )
+        {runs.length === 0 && availability.state !== "resting" && (
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Ask for an explanation, a rewrite or a summary. The model chooses which tools to run,
+            they run in your browser, and each step appears here with its numbers.
+          </p>
+        )}
+        {runs.length > 0 && (
+          <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            {runs.map((run, position) => (
+              <div key={position} className="py-6 first:pt-0 last:pb-0">
+                <RunView run={run} labelStatus={labelStatus} />
+              </div>
+            ))}
+          </div>
         )}
       </Card>
     </div>

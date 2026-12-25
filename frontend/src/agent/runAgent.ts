@@ -1,4 +1,4 @@
-import { MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
+import { MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
 import type { AgentResponse, RestingReason } from "./protocol";
 
@@ -12,10 +12,21 @@ export type Outcome =
   | { status: "resting"; reason: RestingReason }
   | { status: "failed"; message: string };
 
+/** An earlier request and its answer, sent along so a follow up question makes sense. */
+export interface Exchange {
+  prompt: string;
+  answer: string;
+}
+
 interface Hooks {
+  previous?: Exchange;
   send: (messages: AgentMessage[]) => Promise<AgentResponse>;
   runTool: (name: string, input: Record<string, unknown>) => Promise<string>;
   onEvent: (event: AgentEvent) => void;
+}
+
+function textMessage(role: AgentMessage["role"], text: string): AgentMessage {
+  return { role, content: [{ type: "text", text: text.slice(0, MAX_TEXT_LENGTH) }] };
 }
 
 function isToolUse(block: Block): block is ToolUseBlock {
@@ -43,11 +54,16 @@ function replayable(content: Block[]): Block[] {
  */
 export async function runAgent(
   prompt: string,
-  { send, runTool, onEvent }: Hooks,
+  { previous, send, runTool, onEvent }: Hooks,
 ): Promise<Outcome> {
-  const messages: AgentMessage[] = [{ role: "user", content: [{ type: "text", text: prompt }] }];
+  const messages = [textMessage("user", prompt)];
+  if (previous) {
+    messages.unshift(textMessage("user", previous.prompt), textMessage("assistant", previous.answer));
+  }
 
-  for (let step = 0; step < MAX_STEPS; step++) {
+  // A follow up starts with two extra messages, so it reaches the route's limit a step sooner.
+  let steps = 0;
+  for (; steps < MAX_STEPS && messages.length <= MAX_MESSAGES; steps++) {
     const turn = await send(messages);
     if (turn.status === "resting") return turn;
     if (turn.status === "invalid") return { status: "failed", message: turn.message };
@@ -76,6 +92,6 @@ export async function runAgent(
 
   return {
     status: "failed",
-    message: `Stopped after ${MAX_STEPS} steps without a final answer. Try a narrower request.`,
+    message: `Stopped after ${steps} steps without a final answer. Try a narrower request.`,
   };
 }

@@ -68,7 +68,7 @@ more than one.
 | Option | What it does |
 | --- | --- |
 | `spa messages.txt` | One message per line |
-| `spa reviews.csv` | The CSV column headed text, message, review, comment, feedback, content, body or tweet, wherever it sits. With no such header, the first column, and every row counts |
+| `spa reviews.csv` | The CSV column headed text, message, review, comment, feedback, content, body or tweet, wherever it sits. With no such header, the first column, and every row counts. A date column beside the messages is carried into the results as a `date` column, for dates with the year first such as 2026-10-05 |
 | `--column NAME` | Read the CSV column with this header instead |
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |

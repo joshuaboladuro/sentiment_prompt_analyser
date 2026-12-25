@@ -4,46 +4,98 @@ from __future__ import annotations
 
 import csv
 import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 HEADER_NAMES = {"text", "message", "review", "comment", "feedback", "content", "body", "tweet"}
+DATE_HEADER_NAMES = {
+    "date",
+    "day",
+    "created",
+    "created_at",
+    "posted",
+    "posted_at",
+    "submitted",
+    "submitted_at",
+    "time",
+    "timestamp",
+    "datetime",
+}
 _LINE_BREAKS = re.compile(r"\s*\n\s*")
+_YEAR_FIRST = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 
 
-def read_messages(path: Path, column: str | None = None) -> list[str]:
+@dataclass(frozen=True)
+class Loaded:
+    messages: list[str]
+    # The day of each message as YYYY-MM-DD, when the CSV has a date column.
+    days: list[str | None] | None = None
+
+
+def parse_day(cell: str) -> str | None:
+    """Read the day from a date that puts the year first, such as 2026-10-05.
+
+    Other orders are refused, because 04/05/2026 is a different day depending
+    on the country it was written in.
+    """
+    match = _YEAR_FIRST.match(cell.strip())
+    if not match:
+        return None
+    try:
+        return date(*map(int, match.groups())).isoformat()
+    except ValueError:
+        return None
+
+
+def read_file(path: Path, column: str | None = None) -> Loaded:
     """Read one message per line, or one per row for a .csv file.
 
     For a CSV the column whose header has a recognisable name is used, wherever
-    it sits. With no such header the first column is read and every row counts
-    as a message. These are the same rules as the web app. Pass ``column`` to
-    pick a column by its header instead.
+    it sits, and a date column beside it is read too. With no such header the
+    first column is read and every row counts as a message. These are the same
+    rules as the web app. Pass ``column`` to pick a column by its header instead.
     """
     if path.suffix.lower() != ".csv":
         if column:
             raise ValueError("--column only applies to .csv files")
         lines = path.read_text(encoding="utf-8-sig").splitlines()
-        return [line.strip() for line in lines if line.strip()]
+        return Loaded([line.strip() for line in lines if line.strip()])
 
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = [row for row in csv.reader(handle) if row]
-    cells = _named_column(rows, column) if column else _message_column(rows)
+    header = [name.strip() for name in rows[0]] if rows else []
+    named = _named_column(header, column) if column else _message_column(header)
+    if named is None:
+        return Loaded(_clean(row[0] for row in rows))
+
+    kept = [row for row in rows[1:] if named < len(row) and row[named].strip()]
+    dated = _date_column(header)
+    days = None
+    if dated is not None:
+        days = [parse_day(row[dated]) if dated < len(row) else None for row in kept]
+    return Loaded(_clean(row[named] for row in kept), days)
+
+
+def _clean(cells: Iterable[str]) -> list[str]:
     return [_LINE_BREAKS.sub(" ", cell.strip()) for cell in cells if cell.strip()]
 
 
-def _message_column(rows: list[list[str]]) -> list[str]:
-    header = [name.strip().lower() for name in rows[0]] if rows else []
-    named = next((index for index, name in enumerate(header) if name in HEADER_NAMES), None)
-    if named is None:
-        return [row[0] for row in rows]
-    return [row[named] for row in rows[1:] if named < len(row)]
+def _message_column(header: list[str]) -> int | None:
+    lowered = [name.lower() for name in header]
+    return next((index for index, name in enumerate(lowered) if name in HEADER_NAMES), None)
 
 
-def _named_column(rows: list[list[str]], column: str) -> list[str]:
-    header = [name.strip() for name in rows[0]] if rows else []
+def _named_column(header: list[str], column: str) -> int:
     if column not in header:
         raise ValueError(f"no column named {column!r}, the file has: {', '.join(header)}")
-    index = header.index(column)
-    return [row[index] for row in rows[1:] if index < len(row)]
+    return header.index(column)
+
+
+def _date_column(header: list[str]) -> int | None:
+    names = [re.sub(r"[ -]", "_", name.lower()) for name in header]
+    return next((index for index, name in enumerate(names) if name in DATE_HEADER_NAMES), None)
 
 
 def neutralise_formula(text: str) -> str:

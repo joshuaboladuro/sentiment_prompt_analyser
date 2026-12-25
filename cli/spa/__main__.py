@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from .files import read_messages, write_csv
+from .files import Loaded, read_file, write_csv
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
 from .report import CSV_HEADER, Scored, summarise, summarise_themes, to_row
 from .themes import find_themes, theme_of_each_message
@@ -87,10 +87,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        texts = [args.text] if args.text is not None else read_messages(args.file, args.column)
+        loaded = Loaded([args.text]) if args.text is not None else read_file(args.file, args.column)
     except (OSError, ValueError) as error:
         print(f"spa: {error}", file=sys.stderr)
         return 1
+    texts = loaded.messages
     if not any(text.strip() for text in texts):
         print("spa: no messages to score", file=sys.stderr)
         return 1
@@ -101,6 +102,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     header, rows = CSV_HEADER, [to_row(result) for result in results]
+    if loaded.days and any(loaded.days):
+        header = [*header, "date"]
+        rows = [[*row, day or ""] for row, day in zip(rows, loaded.days, strict=True)]
     if themes is not None:
         names = theme_of_each_message(texts, themes)
         header = [*header, "theme"]

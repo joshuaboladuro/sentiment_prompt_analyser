@@ -1,0 +1,32 @@
+"use client";
+
+import { useState } from "react";
+import { useAnalysis } from "@/analysis/useAnalysis";
+import { BatchPanel } from "./BatchPanel";
+import { ModelProgress } from "./ModelProgress";
+import { ModeTabs, type Mode } from "./ModeTabs";
+import { SinglePanel } from "./SinglePanel";
+
+export function SentimentApp() {
+  const { status, classify } = useAnalysis();
+  const [mode, setMode] = useState<Mode>("single");
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <ModeTabs mode={mode} onChange={setMode} />
+        <div className="sm:w-80">
+          <ModelProgress status={status} />
+        </div>
+      </div>
+
+      {/* Both panels stay mounted so switching tabs keeps what was typed in each. */}
+      <div hidden={mode !== "single"}>
+        <SinglePanel status={status} classify={classify} />
+      </div>
+      <div hidden={mode !== "batch"}>
+        <BatchPanel classify={classify} />
+      </div>
+    </div>
+  );
+}

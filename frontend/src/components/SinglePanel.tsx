@@ -1,20 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ModelStatus } from "@/analysis/client";
 import { readSharedText } from "@/analysis/shareLink";
-import { useAnalysis } from "@/analysis/useAnalysis";
+import type { Scores } from "@/analysis/types";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
 import { Card } from "./Card";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
-import { ModelProgress } from "./ModelProgress";
 import { ResultPanel } from "./ResultPanel";
 
 const MAX_LENGTH = 2000;
 
-export function SentimentApp() {
-  const { status, classify } = useAnalysis();
+interface Props {
+  status: ModelStatus;
+  classify: (texts: string[]) => Promise<Scores[]>;
+}
+
+export function SinglePanel({ status, classify }: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
   useEffect(() => {
@@ -53,7 +57,6 @@ export function SentimentApp() {
             </span>
           )}
         </div>
-        <ModelProgress status={status} />
       </Card>
 
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}

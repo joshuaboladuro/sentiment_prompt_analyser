@@ -178,13 +178,34 @@ test("adds a theme column when the messages have been grouped", () => {
       { text: "Parcel was late", scores: NEGATIVE, emotion: null },
       { text: "Lovely colour", scores: POSITIVE, emotion: null },
     ],
-    ["late, parcel", null],
+    { themes: ["late, parcel", null] },
   );
 
   const [header, late, colour] = parseCsv(csv);
   expect(header.at(-1)).toBe("theme");
   expect(late.at(-1)).toBe("late, parcel");
   expect(colour.at(-1)).toBe("");
+});
+
+test("adds a date column before the theme when the messages came with dates", () => {
+  const csv = resultsToCsv(
+    [
+      { text: "Parcel was late", scores: NEGATIVE, emotion: null },
+      { text: "Lovely colour", scores: POSITIVE, emotion: null },
+    ],
+    { days: ["2026-10-05", null], themes: ["late, parcel", null] },
+  );
+
+  const [header, late, colour] = parseCsv(csv);
+  expect(header.slice(-2)).toEqual(["date", "theme"]);
+  expect(late.slice(-2)).toEqual(["2026-10-05", "late, parcel"]);
+  expect(colour.slice(-2)).toEqual(["", ""]);
+});
+
+test("leaves the date column out when no date could be read", () => {
+  const csv = resultsToCsv([{ text: "Awful", scores: NEGATIVE, emotion: null }], { days: [null] });
+
+  expect(parseCsv(csv)[0]).not.toContain("date");
 });
 
 test("stops spreadsheet formulas in exported text from running", () => {

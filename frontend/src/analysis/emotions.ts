@@ -41,3 +41,8 @@ export function strongestEmotions(emotions: Emotion[], count: number): Emotion[]
     .sort((a, b) => b.score - a.score)
     .slice(0, count);
 }
+
+/** The strongest emotion the model counts as present, or null when there is none. */
+export function clearestEmotion(emotions: Emotion[]): Emotion | null {
+  return strongestEmotions(emotions, emotions.length).find((emotion) => emotion.detected) ?? null;
+}

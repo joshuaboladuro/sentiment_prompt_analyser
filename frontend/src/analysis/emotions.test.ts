@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { scoreEmotions, strongestEmotions, type Emotion, type EmotionHead } from "./emotions";
+import {
+  clearestEmotion,
+  scoreEmotions,
+  strongestEmotions,
+  type Emotion,
+  type EmotionHead,
+} from "./emotions";
 
 const HEAD: EmotionHead = {
   labels: ["joy", "anger", "neutral"],
@@ -39,4 +45,19 @@ test("ranks the strongest emotions and leaves out the no emotion label", () => {
   ];
 
   expect(strongestEmotions(emotions, 2).map((emotion) => emotion.label)).toEqual(["love", "relief"]);
+});
+
+test("picks the strongest detected emotion as the clearest", () => {
+  const emotions: Emotion[] = [
+    { label: "relief", score: 0.4, detected: false },
+    { label: "neutral", score: 0.6, detected: true },
+    { label: "annoyance", score: 0.3, detected: true },
+    { label: "anger", score: 0.2, detected: true },
+  ];
+
+  expect(clearestEmotion(emotions)?.label).toBe("annoyance");
+});
+
+test("has no clearest emotion when none is detected", () => {
+  expect(clearestEmotion([{ label: "relief", score: 0.4, detected: false }])).toBeNull();
 });

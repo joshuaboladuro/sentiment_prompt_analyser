@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { summarise, type BatchResult } from "@/analysis/batch";
 import { formatTenths, toTenths } from "@/analysis/percent";
+import { projectToPlane, type Projection } from "@/analysis/projection";
 import { buildIndex } from "@/analysis/search";
 import {
   MIN_SIMILARITY,
   MIN_THEME_SIZE,
   findThemes,
   themeNames,
+  themeOfEachMessage,
   type Theme,
 } from "@/analysis/themes";
 import { LABELS } from "@/analysis/types";
@@ -16,6 +18,7 @@ import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
+import { MessageMap } from "./MessageMap";
 
 interface Props {
   results: BatchResult[];
@@ -28,6 +31,7 @@ interface Props {
 export function ThemePanel({ results, themes, onThemes, embed }: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [projection, setProjection] = useState<Projection | null>(null);
 
   const messages = results.map((result) => result.text);
 
@@ -36,6 +40,7 @@ export function ThemePanel({ results, themes, onThemes, embed }: Props) {
     setDone(0);
     try {
       const { embeddings } = await buildIndex(messages, embed, setDone);
+      setProjection(projectToPlane(embeddings));
       onThemes(findThemes(embeddings));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be grouped.");
@@ -50,7 +55,16 @@ export function ThemePanel({ results, themes, onThemes, embed }: Props) {
         Themes
       </h2>
       {themes ? (
-        <ThemeList themes={themes} results={results} />
+        <>
+          <ThemeList themes={themes} results={results} />
+          {projection && (
+            <MessageMap
+              results={results}
+              projection={projection}
+              themeOf={themeOfEachMessage(messages, themes)}
+            />
+          )}
+        </>
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-4">
           <button type="button" onClick={run} disabled={done !== null} className={BUTTON}>

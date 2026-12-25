@@ -47,6 +47,7 @@ test("groups alike messages and shows the size, words and feeling of the theme",
   expect(within(theme).getByText("Neutral 0.0%")).toBeTruthy();
   expect(within(theme).getByText("All 3 messages")).toBeTruthy();
   expect(screen.getByText(/3 of 4 messages fell into a theme/)).toBeTruthy();
+  expect(screen.getByRole("img", { name: /Map of 4 messages/ })).toBeTruthy();
 });
 
 test("says so when no theme is found", async () => {

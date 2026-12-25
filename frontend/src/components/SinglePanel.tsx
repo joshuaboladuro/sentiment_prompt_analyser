@@ -1,0 +1,82 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { ModelStatus } from "@/analysis/client";
+import { readSharedText } from "@/analysis/shareLink";
+import type { Scores } from "@/analysis/types";
+import { useLiveSentiment } from "@/analysis/useLiveSentiment";
+import { useWordImpact } from "@/analysis/useWordImpact";
+import { Card } from "./Card";
+import { CopyLinkButton } from "./CopyLinkButton";
+import { ExampleChips } from "./ExampleChips";
+import { ResultPanel } from "./ResultPanel";
+
+const MAX_LENGTH = 2000;
+
+interface Props {
+  status: ModelStatus;
+  classify: (texts: string[]) => Promise<Scores[]>;
+}
+
+export function SinglePanel({ status, classify }: Props) {
+  const [text, setText] = useState("");
+  const { result, error } = useLiveSentiment(text, classify);
+  useEffect(() => {
+    const shared = readSharedText(window.location.hash, MAX_LENGTH);
+    if (shared) setText(shared);
+  }, []);
+
+  const words = useWordImpact(result?.overall ?? null, classify);
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-2">
+      <Card className="flex flex-col gap-4">
+        <textarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Type or paste a message..."
+          rows={5}
+          maxLength={MAX_LENGTH}
+          aria-label="Text to analyse"
+          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+        />
+        <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-400 dark:border-zinc-800">
+          <span className="tabular-nums">
+            {text.length}/{MAX_LENGTH}
+          </span>
+          {text && (
+            <span className="flex gap-4">
+              <CopyLinkButton text={text} />
+              <button
+                type="button"
+                onClick={() => setText("")}
+                className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+              >
+                Clear
+              </button>
+            </span>
+          )}
+        </div>
+      </Card>
+
+      {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
+      <Card
+        className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        aria-live="polite"
+        aria-label="Result"
+      >
+        <ResultPanel
+          result={result}
+          words={words}
+          error={error}
+          hasText={text.trim().length > 0}
+          status={status}
+        />
+      </Card>
+
+      <Card>
+        <ExampleChips onPick={setText} />
+      </Card>
+    </div>
+  );
+}

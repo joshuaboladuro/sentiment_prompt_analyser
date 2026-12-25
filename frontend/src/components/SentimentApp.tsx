@@ -4,13 +4,12 @@ import { useState } from "react";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
+import { Card } from "./Card";
 import { ExampleChips } from "./ExampleChips";
 import { ModelProgress } from "./ModelProgress";
 import { ResultPanel } from "./ResultPanel";
 
 const MAX_LENGTH = 2000;
-const CARD =
-  "rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 
 export function SentimentApp() {
   const { status, classify } = useAnalysis();
@@ -20,7 +19,7 @@ export function SentimentApp() {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
-      <section className={`${CARD} flex flex-col gap-4`}>
+      <Card className="flex flex-col gap-4">
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -45,11 +44,11 @@ export function SentimentApp() {
           )}
         </div>
         <ModelProgress status={status} />
-      </section>
+      </Card>
 
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
-      <section
-        className={`${CARD} lg:col-start-2 lg:row-span-2 lg:row-start-1`}
+      <Card
+        className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
         aria-live="polite"
         aria-label="Result"
       >
@@ -60,11 +59,11 @@ export function SentimentApp() {
           hasText={text.trim().length > 0}
           status={status}
         />
-      </section>
+      </Card>
 
-      <section className={CARD}>
+      <Card>
         <ExampleChips onPick={setText} />
-      </section>
+      </Card>
     </div>
   );
 }

@@ -21,3 +21,26 @@ export const EXAMPLE_MESSAGES = [
   "The price went up a week after I subscribed, which feels unfair.",
   "I have been waiting on hold for forty minutes and nobody has answered.",
 ];
+
+/** Made up reviews for trying batch mode. Several share a subject so themes have something to find. */
+export const EXAMPLE_REVIEWS = [
+  ...EXAMPLE_MESSAGES,
+  "Delivery took nearly three weeks and nobody told me why.",
+  "The parcel arrived a day early, which was a nice surprise.",
+  "Tracking said delivered but there was nothing on the doorstep.",
+  "I asked for a refund ten days ago and the money has still not come back.",
+  "The refund landed in my account the next morning, brilliant.",
+  "Why was I billed for a subscription I cancelled last month?",
+  "The app froze halfway through my order and I lost the basket.",
+  "Love the new design of the app, it is so much easier to find things.",
+  "The app logs me out every time I close it.",
+  "Thank you to Sam on the help desk, who could not have been kinder.",
+  "Support replied within the hour and fixed it first time.",
+  "The trainers fit perfectly and feel great to run in.",
+  "The shoes came up a full size too big, so they are going back.",
+  "Good fabric, but the sleeves are far too long for a medium.",
+  "It is fine. Does what it says and nothing more.",
+  "The colour is nothing like the picture on the website.",
+  "Beautifully packaged, it felt like opening a present.",
+  "The box was crushed and the mug inside was in pieces.",
+];

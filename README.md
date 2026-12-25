@@ -19,6 +19,7 @@ server to wait for and scoring never sends your text anywhere.
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
+- **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
 - **Ask AI.** Ask in plain English for an explanation, a rewrite or a summary. Claude picks which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. Follow up questions carry the last answer, an Ask AI link on any message opens it with that message, and questions about messages loaded in Search are answered from the closest ones, quoted. It rests politely when no key is set or the daily allowance is used.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
@@ -179,6 +180,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **Limits before features.** A public page that can call a paid API needs its ceiling built first. The agent route validates and counts every call before it reaches the model, uses a conditional write so two calls at once cannot both slip under the cap, and refuses to answer if its counter is unreachable.
 - **The large model plans, the small models measure.** Claude never states a score itself. It asks for a tool, the browser runs it and sends back one plain sentence of numbers, and the visitor sees that same sentence. A rewrite is scored again rather than described as better.
 - **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
+- **Themes without a language model.** Grouping is plain clustering over sentence embeddings, and a theme is named with the words it uses more than the other messages do. It is less polished than a written summary, but it runs on the device, gives the same answer every time and cannot make anything up.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Contributing

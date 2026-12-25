@@ -48,7 +48,7 @@ export function SentimentApp() {
         <ComparePanel classify={classify} />
       </div>
       <div hidden={mode !== "batch"}>
-        <BatchPanel classify={classify} readEmotions={readEmotions} />
+        <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
       </div>
       <div hidden={mode !== "search"}>
         <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />

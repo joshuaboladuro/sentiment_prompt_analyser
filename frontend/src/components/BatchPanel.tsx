@@ -10,9 +10,12 @@ import {
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
+import { MIN_THEME_SIZE } from "@/analysis/themes";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
+import { EXAMPLE_REVIEWS } from "./examples";
+import { ThemePanel } from "./ThemePanel";
 
 function download(filename: string, contents: string): void {
   const url = URL.createObjectURL(new Blob([contents], { type: "text/csv;charset=utf-8" }));
@@ -23,7 +26,11 @@ function download(filename: string, contents: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function BatchPanel({ classify, readEmotions }: BatchModels) {
+interface Props extends BatchModels {
+  embed: (texts: string[]) => Promise<number[][]>;
+}
+
+export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [input, setInput] = useState("");
   const [results, setResults] = useState<BatchResult[] | null>(null);
   const [done, setDone] = useState<number | null>(null);
@@ -33,11 +40,15 @@ export function BatchPanel({ classify, readEmotions }: BatchModels) {
   const overLimit = messages.length > MAX_MESSAGES;
   const running = done !== null;
 
+  const replaceInput = (text: string) => {
+    setInput(text);
+    setResults(null);
+  };
+
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    setInput((await messagesFromFile(file)).join("\n"));
-    setResults(null);
+    replaceInput((await messagesFromFile(file)).join("\n"));
     event.target.value = "";
   };
 
@@ -81,6 +92,13 @@ export function BatchPanel({ classify, readEmotions }: BatchModels) {
             Upload a .csv or .txt file
             <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
           </label>
+          <button
+            type="button"
+            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"))}
+            className={QUIET_BUTTON}
+          >
+            Use made up examples
+          </button>
           {results && (
             <button
               type="button"
@@ -104,6 +122,9 @@ export function BatchPanel({ classify, readEmotions }: BatchModels) {
       </Card>
 
       {results && <BatchResults results={results} />}
+      {results && results.length >= MIN_THEME_SIZE && (
+        <ThemePanel results={results} embed={embed} />
+      )}
     </div>
   );
 }

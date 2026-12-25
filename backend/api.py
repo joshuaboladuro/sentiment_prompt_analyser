@@ -57,5 +57,5 @@ def analyse(req: AnalyseRequest) -> AnalyseResponse:
     try:
         result: SentimentResult = analyser.analyse(req.text)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return AnalyseResponse(text=result.text, label=result.label, score=result.score)

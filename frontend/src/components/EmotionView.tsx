@@ -1,20 +1,13 @@
 import type { ModelStatus } from "@/analysis/client";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import { formatTenths } from "@/analysis/percent";
-import { megabytes } from "./ModelProgress";
+import { waitingMessage } from "./waitingMessage";
 
 const SHOWN = 4;
 const MODEL_CARD_URL =
   "https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx";
 
 const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400";
-
-function waitingMessage(status: ModelStatus): string {
-  if (status.phase === "error") return "The emotion model could not load. The scores above are not affected.";
-  if (status.phase === "ready") return "Reading emotions...";
-  if (status.totalBytes === 0) return "Downloading the emotion model...";
-  return `Downloading the emotion model, ${megabytes(status.loadedBytes)} of ${megabytes(status.totalBytes)} MB`;
-}
 
 function EmotionRow({ emotion }: { emotion: Emotion }) {
   const tenths = Math.round(emotion.score * 1000);
@@ -49,7 +42,7 @@ export function EmotionView({ emotions, status }: Props) {
     return (
       <div>
         <h2 className={HEADING}>Emotions</h2>
-        <p className="text-sm text-zinc-400">{waitingMessage(status)}</p>
+        <p className="text-sm text-zinc-400">{waitingMessage(status, "emotion", "Reading emotions...")}</p>
       </div>
     );
   }

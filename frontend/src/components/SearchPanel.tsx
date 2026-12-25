@@ -56,7 +56,8 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
     if (!file) return;
     const loaded = await messagesFromFile(file);
     replaceInput(loaded.messages.join("\n"));
-    setFileNote(describeLoad(file.name, loaded));
+    // Search has no use for dates, so the note does not mention them.
+    setFileNote(describeLoad(file.name, { ...loaded, dates: null }));
     event.target.value = "";
   };
 

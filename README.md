@@ -16,6 +16,7 @@ server to wait for and nothing you type leaves your device.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points.
 - **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read.
 - **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
+- **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
@@ -30,14 +31,17 @@ server to wait for and nothing you type leaves your device.
 flowchart LR
   V["Your browser"] --> UI["Next.js app"]
   UI --> W["Web worker<br/>Transformers.js"]
-  W --> M["Fine tuned MiniLM<br/>8 bit ONNX, 23.1 MB"]
+  W --> M["Sentiment<br/>fine tuned MiniLM, 23.1 MB"]
+  W --> E["Emotions and search<br/>MiniLM embeddings, 23.0 MB"]
+  W -.->|"on request"| L["Intent, topic and tone<br/>zero shot xtremedistil, 25.6 MB"]
   API["FastAPI backend<br/>twitter-roberta-base"] -.->|"optional, for use from code"| C["Your scripts"]
 ```
 
 The page starts a web worker as soon as it opens. The worker downloads the
-model once (the browser caches it after that), then scores text on request.
-Typing never blocks because the model runs off the main thread, and the app
-itself is a static site.
+sentiment model first, then the embedding model (the browser caches both after
+that), and scores text on request. The zero shot model is only fetched when a
+visitor asks for intent, topic and tone. Typing never blocks because the models
+run off the main thread, and the app itself is a static site.
 
 ## The model
 
@@ -103,7 +107,7 @@ so they need no download.
 ```
 frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI.
 backend/    FastAPI server for scores over HTTP.
-training/   Scripts that fine tune, export and score the browser model.
+training/   Scripts that fine tune, export and score the browser models.
 ```
 
 ## Design decisions and trade offs
@@ -112,6 +116,7 @@ training/   Scripts that fine tune, export and score the browser model.
 - **A small model over the most accurate one.** The RoBERTa model the API uses is several times larger. The fine tuned MiniLM gives up some accuracy to be small enough for a phone on mobile data.
 - **Percentages that add up.** Rounding three scores separately can show 99.9% or 100.1%. The app rounds with the largest remainder method so the three always total 100.0%.
 - **Word impact by removal, not attention.** Removing a word and scoring again treats the model as a black box. It shows what changed the score without claiming to read the model's reasoning, and it costs one extra pass per word, so it is capped at 60 words.
+- **Half the download for the same answers.** The zero shot model was trained in 16 bit floats but published as a 32 bit ONNX file of 51.1 MB, and its 8 bit file gave poor labels. `training/export_label_model.py` stores the weights as 16 bit with a cast back to 32 bit on load, which gives a 25.6 MB file whose logits match the original.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Licence

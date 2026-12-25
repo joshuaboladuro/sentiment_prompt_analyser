@@ -1,0 +1,81 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { restingReason, sendTurn } from "./api";
+import type { RestingReason } from "./protocol";
+import { runAgent, type AgentEvent, type Outcome } from "./runAgent";
+
+export interface ToolStep {
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+  /** Null while the tool is still running. */
+  output: string | null;
+}
+
+export interface Run {
+  prompt: string;
+  steps: ToolStep[];
+  /** Null while the run is still going. */
+  outcome: Outcome | null;
+}
+
+export type Availability =
+  | { state: "checking" }
+  | { state: "ready" }
+  | { state: "resting"; reason: RestingReason };
+
+type RunTool = (name: string, input: Record<string, unknown>) => Promise<string>;
+
+export function withEvent(steps: ToolStep[], event: AgentEvent): ToolStep[] {
+  switch (event.type) {
+    case "tool-started":
+      return [...steps, { id: event.id, name: event.name, input: event.input, output: null }];
+    case "tool-finished":
+      return steps.map((step) => (step.id === event.id ? { ...step, output: event.output } : step));
+    default:
+      return steps;
+  }
+}
+
+/**
+ * Runs one request at a time through the agent and keeps its steps for the page.
+ * The route is only contacted once the panel has been opened.
+ */
+export function useAgent(open: boolean, runTool: RunTool) {
+  const [availability, setAvailability] = useState<Availability>({ state: "checking" });
+  const [run, setRun] = useState<Run | null>(null);
+  const [callsLeft, setCallsLeft] = useState<number | null>(null);
+  const checked = useRef(false);
+
+  useEffect(() => {
+    if (!open || checked.current) return;
+    checked.current = true;
+    restingReason().then((reason) =>
+      setAvailability(reason ? { state: "resting", reason } : { state: "ready" }),
+    );
+  }, [open]);
+
+  const ask = useCallback(
+    async (prompt: string) => {
+      setRun({ prompt, steps: [], outcome: null });
+      const outcome = await runAgent(prompt, {
+        send: sendTurn,
+        runTool,
+        onEvent(event) {
+          if (event.type === "calls-left") setCallsLeft(event.count);
+          setRun((current) => current && { ...current, steps: withEvent(current.steps, event) });
+        },
+      });
+      setAvailability(
+        outcome.status === "resting"
+          ? { state: "resting", reason: outcome.reason }
+          : { state: "ready" },
+      );
+      setRun((current) => current && { ...current, outcome });
+    },
+    [runTool],
+  );
+
+  return { availability, run, callsLeft, ask };
+}

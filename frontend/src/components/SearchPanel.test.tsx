@@ -1,15 +1,30 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import type { SearchIndex } from "@/analysis/search";
+import type { Scores } from "@/analysis/types";
 import { DEBOUNCE_MS } from "@/analysis/useSearch";
 import { SearchPanel as ControlledSearchPanel } from "./SearchPanel";
 
 type Embed = (texts: string[]) => Promise<number[][]>;
 
+const NEGATIVE: Scores = { positive: 0.02, neutral: 0.08, negative: 0.9 };
+const POSITIVE: Scores = { positive: 0.95, neutral: 0.04, negative: 0.01 };
+
+function classifyByWord(texts: string[]) {
+  return Promise.resolve(texts.map((text) => (text.includes("Love") ? POSITIVE : NEGATIVE)));
+}
+
 function SearchPanel({ embed }: { embed: Embed }) {
   const [index, setIndex] = useState<SearchIndex | null>(null);
-  return <ControlledSearchPanel embed={embed} index={index} onIndex={setIndex} />;
+  return (
+    <ControlledSearchPanel
+      embed={embed}
+      classify={classifyByWord}
+      index={index}
+      onIndex={setIndex}
+    />
+  );
 }
 
 const VECTORS: Record<string, number[]> = {
@@ -20,6 +35,13 @@ const VECTORS: Record<string, number[]> = {
 
 function embedByLookup(texts: string[]) {
   return Promise.resolve(texts.map((text) => VECTORS[text]));
+}
+
+function hitTexts(): (string | null)[] {
+  const results = within(screen.getByRole("region", { name: "Search" })).getByRole("list");
+  return within(results)
+    .getAllByRole("listitem")
+    .map((hit) => hit.textContent);
 }
 
 function typeMessages(text: string) {
@@ -47,11 +69,39 @@ test("ranks the messages by how close they are to the query", async () => {
   await readMessages(2);
   await searchFor("slow delivery");
 
-  const hits = within(screen.getByRole("region", { name: "Search" })).getAllByRole("listitem");
-  expect(hits.map((hit) => hit.textContent)).toEqual([
-    "Parcel is late0.800",
-    "Love the phone0.600",
+  expect(hitTexts()).toEqual([
+    "Parcel is late0.800Negative 90.0%",
+    "Love the phone0.600Positive 95.0%",
   ]);
+  expect(screen.getByText("Closest 2 of 2")).toBeTruthy();
+});
+
+test("shows five hits at first and more on request", async () => {
+  const messages = Array.from({ length: 7 }, (_, number) => `Message ${number}`);
+  const embed = (texts: string[]) => Promise.resolve(texts.map(() => [1, 0]));
+  render(<SearchPanel embed={embed} />);
+  typeMessages(messages.join("\n"));
+  await readMessages(7);
+  await searchFor("anything");
+  expect(hitTexts()).toHaveLength(5);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
+
+  await waitFor(() => expect(hitTexts()).toHaveLength(7));
+  expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
+});
+
+test("offers example searches once the messages have been read", async () => {
+  render(<SearchPanel embed={vi.fn(embedByLookup)} />);
+  expect(screen.queryByRole("button", { name: "late delivery" })).toBeNull();
+  typeMessages("Parcel is late\nLove the phone");
+  await readMessages(2);
+
+  fireEvent.click(screen.getByRole("button", { name: "late delivery" }));
+
+  expect((screen.getByLabelText("Search by meaning") as HTMLInputElement).value).toBe(
+    "late delivery",
+  );
 });
 
 test("keeps the search box closed until the messages have been read", () => {

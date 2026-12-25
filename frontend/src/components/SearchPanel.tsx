@@ -1,30 +1,35 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { MAX_MESSAGES, messagesFromFile, messagesFromLines } from "@/analysis/batch";
-import { buildIndex, type SearchHit, type SearchIndex } from "@/analysis/search";
+import { buildIndex, type SearchIndex } from "@/analysis/search";
+import type { Scores } from "@/analysis/types";
+import { useScoresFor } from "@/analysis/useScoresFor";
 import { useSearch } from "@/analysis/useSearch";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_MESSAGES } from "./examples";
+import { EXAMPLE_MESSAGES, EXAMPLE_QUERIES } from "./examples";
+import { SearchHits } from "./SearchHits";
 
-const HITS_SHOWN = 5;
-
-type Embed = (texts: string[]) => Promise<number[][]>;
+const HITS_PER_PAGE = 5;
 
 interface Props {
-  embed: Embed;
+  embed: (texts: string[]) => Promise<number[][]>;
+  classify: (texts: string[]) => Promise<Scores[]>;
   /** Held by the app rather than here, so the Ask AI tab can search the same messages. */
   index: SearchIndex | null;
   onIndex: (index: SearchIndex | null) => void;
 }
 
-export function SearchPanel({ embed, index, onIndex }: Props) {
+export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   const [input, setInput] = useState("");
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const hits = useSearch(query, index, embed, HITS_SHOWN);
+  const [shown, setShown] = useState(HITS_PER_PAGE);
+  const hits = useSearch(query, index, embed, shown);
+  const hitTexts = useMemo(() => hits?.map((hit) => hit.text) ?? [], [hits]);
+  const scores = useScoresFor(hitTexts, classify);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
@@ -34,6 +39,7 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
   const replaceInput = (text: string) => {
     setInput(text);
     onIndex(null);
+    setShown(HITS_PER_PAGE);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -111,13 +117,41 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
           aria-label="Search by meaning"
           className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100"
         />
-        {hits ? (
-          <HitList hits={hits} />
+        {hits && index ? (
+          <>
+            <SearchHits hits={hits} total={index.messages.length} scores={scores} />
+            {hits.length === shown && shown < index.messages.length && (
+              <button
+                type="button"
+                onClick={() => setShown(shown + HITS_PER_PAGE)}
+                className={`${QUIET_BUTTON} self-start`}
+              >
+                Show {Math.min(HITS_PER_PAGE, index.messages.length - shown)} more
+              </button>
+            )}
+          </>
         ) : (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Search finds messages that mean the same thing, even when they share no words. Try
-            &quot;late delivery&quot; or &quot;billing problem&quot;.
-          </p>
+          <>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Search finds messages that mean the same thing, even when they share no words.
+              {index && " Try one of these:"}
+            </p>
+            {index && (
+              <ul className="flex flex-wrap gap-2">
+                {EXAMPLE_QUERIES.map((example) => (
+                  <li key={example}>
+                    <button
+                      type="button"
+                      onClick={() => setQuery(example)}
+                      className={QUIET_BUTTON}
+                    >
+                      {example}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </Card>
     </div>
@@ -127,25 +161,4 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
 function readButtonName(count: number, index: SearchIndex | null): string {
   const noun = count === 1 ? "message" : "messages";
   return index ? `${count} ${noun} ready to search` : `Read ${count} ${noun}`;
-}
-
-function HitList({ hits }: { hits: SearchHit[] }) {
-  return (
-    <div>
-      <ol className="divide-y divide-zinc-100 dark:divide-zinc-800">
-        {hits.map((hit, position) => (
-          <li key={position} className="flex items-baseline justify-between gap-4 py-2 text-sm">
-            <span className="text-zinc-800 dark:text-zinc-200">{hit.text}</span>
-            <span className="shrink-0 font-semibold tabular-nums text-indigo-600 dark:text-indigo-300">
-              {hit.similarity.toFixed(3)}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        The number is cosine similarity between sentence embeddings. 1.000 means the same meaning
-        and values near 0 mean unrelated.
-      </p>
-    </div>
-  );
 }

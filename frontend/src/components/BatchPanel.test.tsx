@@ -58,6 +58,22 @@ test("does not offer themes for a batch too small to have one", async () => {
   expect(screen.queryByRole("region", { name: "Themes" })).toBeNull();
 });
 
+test("forgets its themes when the batch is analysed again", async () => {
+  const classify = vi.fn().mockResolvedValue([NEGATIVE, NEGATIVE, NEGATIVE]);
+  const readEmotions = vi.fn().mockResolvedValue([[], [], []]);
+  const embed = async (texts: string[]) => texts.map(() => [1, 0]);
+  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />);
+  type("Parcel late\nLate parcel again\nMy parcel was late");
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 3 messages" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Group similar messages" }));
+  await screen.findByText("late, parcel");
+
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 3 messages" }));
+
+  expect(await screen.findByRole("button", { name: "Group similar messages" })).toBeTruthy();
+  expect(screen.queryByText("late, parcel")).toBeNull();
+});
+
 test("will not run with nothing to analyse", () => {
   render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
 

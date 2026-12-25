@@ -7,8 +7,8 @@ import { buildIndex } from "@/analysis/search";
 import {
   MIN_SIMILARITY,
   MIN_THEME_SIZE,
-  distinctiveWords,
   findThemes,
+  themeName,
   type Theme,
 } from "@/analysis/themes";
 import { LABELS } from "@/analysis/types";
@@ -17,20 +17,18 @@ import { Card } from "./Card";
 import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 
-const WORDS_SHOWN = 3;
-
 interface Props {
   results: BatchResult[];
+  /** Null until the messages have been grouped. */
+  themes: Theme[] | null;
+  onThemes: (themes: Theme[]) => void;
   embed: (texts: string[]) => Promise<number[][]>;
 }
 
-export function ThemePanel({ results, embed }: Props) {
-  // Themes only describe the results they were found in, so a new batch starts without any.
-  const [found, setFound] = useState<{ results: BatchResult[]; themes: Theme[] } | null>(null);
+export function ThemePanel({ results, themes, onThemes, embed }: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const themes = found?.results === results ? found.themes : null;
   const messages = results.map((result) => result.text);
 
   const run = async () => {
@@ -38,7 +36,7 @@ export function ThemePanel({ results, embed }: Props) {
     setDone(0);
     try {
       const { embeddings } = await buildIndex(messages, embed, setDone);
-      setFound({ results, themes: findThemes(embeddings) });
+      onThemes(findThemes(embeddings));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be grouped.");
     } finally {
@@ -90,7 +88,7 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
               key={position}
               theme={theme}
               results={results}
-              words={distinctiveWords(messages, theme, WORDS_SHOWN)}
+              name={themeName(messages, theme)}
             />
           ))}
         </ol>
@@ -108,10 +106,10 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
 interface ThemeCardProps {
   theme: Theme;
   results: BatchResult[];
-  words: string[];
+  name: string;
 }
 
-function ThemeCard({ theme, results, words }: ThemeCardProps) {
+function ThemeCard({ theme, results, name }: ThemeCardProps) {
   const members = theme.members.map((position) => results[position]);
   const { shares } = summarise(members);
   const tenths = toTenths(shares);
@@ -120,9 +118,7 @@ function ThemeCard({ theme, results, words }: ThemeCardProps) {
   return (
     <li className="min-w-0 rounded-xl border border-zinc-100 p-4 dark:border-zinc-800">
       <p className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">
-          {words.length > 0 ? words.join(", ") : "Similar messages"}
-        </span>
+        <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">{name}</span>
         <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
           {members.length} messages, {shareOfBatch}%
         </span>

@@ -41,6 +41,12 @@ Batch mode on the made up example reviews, and the themes found in them:
 
 ![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
 
+Two versions of the same feedback in Compare, and a search by meaning over the made up example messages:
+
+![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, and how much of the meaning was kept](docs/screenshots/compare.png)
+
+![A search for billing problem that counts three close messages, all negative, above the five closest results with their similarity and sentiment](docs/screenshots/search.png)
+
 ## How it works
 
 ```mermaid

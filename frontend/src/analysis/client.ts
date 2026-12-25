@@ -1,4 +1,5 @@
 import type { Emotion } from "./emotions";
+import type { Grouping } from "./grouping";
 import type { LabelGroup } from "./labels";
 import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
 import type { Scores } from "./types";
@@ -13,22 +14,26 @@ export interface AnalysisClient {
   readEmotions(texts: string[]): Promise<Emotion[][]>;
   embed(texts: string[]): Promise<number[][]>;
   shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]>;
+  /** Clusters and maps embeddings in the worker, so a large batch cannot freeze the page. */
+  groupByMeaning(vectors: number[][]): Promise<Grouping>;
   dispose(): void;
 }
 
 type WorkerLike = Pick<Worker, "postMessage" | "addEventListener" | "terminate">;
 
 interface Pending {
-  model: ModelName;
+  /** The model the request waits on, or null when it needs none. */
+  model: ModelName | null;
   resolve: (output: TaskOutput[Task]) => void;
   reject: (error: Error) => void;
 }
 
-const MODEL_FOR_TASK: Record<Task, ModelName> = {
+const MODEL_FOR_TASK: Record<Task, ModelName | null> = {
   classify: "sentiment",
   emotions: "embeddings",
   embed: "embeddings",
   labels: "labels",
+  themes: null,
 };
 
 /** Wraps the analysis worker so callers get a promise per request instead of raw messages. */
@@ -56,9 +61,9 @@ export function createAnalysisClient(
   function run<T extends Task>(
     task: T,
     texts: string[],
-    groups?: LabelGroup[],
+    extra: Pick<AnalysisRequest, "groups" | "vectors"> = {},
   ): Promise<TaskOutput[T]> {
-    const request: AnalysisRequest = { id: nextId++, task, texts, groups };
+    const request: AnalysisRequest = { id: nextId++, task, texts, ...extra };
     return new Promise((resolve, reject) => {
       pending.set(request.id, {
         model: MODEL_FOR_TASK[task],
@@ -100,7 +105,8 @@ export function createAnalysisClient(
     classify: (texts) => run("classify", texts),
     readEmotions: (texts) => run("emotions", texts),
     embed: (texts) => run("embed", texts),
-    shareLabels: (texts, groups) => run("labels", texts, groups),
+    shareLabels: (texts, groups) => run("labels", texts, { groups }),
+    groupByMeaning: (vectors) => run("themes", [], { vectors }),
     dispose() {
       failAll(new Error("The analysis worker was stopped."));
       worker.terminate();

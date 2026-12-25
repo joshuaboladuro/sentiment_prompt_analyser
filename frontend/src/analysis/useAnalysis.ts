@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createAnalysisClient, type AnalysisClient, type ModelStatus } from "./client";
 import type { Emotion } from "./emotions";
+import type { Grouping } from "./grouping";
 import type { LabelGroup } from "./labels";
 import type { ModelName } from "./protocol";
 import type { Scores } from "./types";
@@ -53,6 +54,12 @@ export function useAnalysis() {
     [],
   );
 
+  const groupByMeaning = useCallback(
+    (vectors: number[][]): Promise<Grouping> =>
+      client.current?.groupByMeaning(vectors) ?? notStarted(),
+    [],
+  );
+
   return {
     status: statuses.sentiment,
     embeddingStatus: statuses.embeddings,
@@ -61,5 +68,6 @@ export function useAnalysis() {
     readEmotions,
     embed,
     shareLabels,
+    groupByMeaning,
   };
 }

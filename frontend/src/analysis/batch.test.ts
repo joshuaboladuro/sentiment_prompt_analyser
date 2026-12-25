@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import {
   analyseInChunks,
   countEmotions,
+  describeLoad,
   messagesFromCsv,
   messagesFromFile,
   messagesFromLines,
@@ -24,23 +25,52 @@ test("takes one message per line and drops blank lines", () => {
 test("takes the first CSV column and skips a recognisable header", () => {
   const csv = 'Review,stars\n"Loved it, truly",5\nNever again,1\n';
 
-  expect(messagesFromCsv(csv)).toEqual(["Loved it, truly", "Never again"]);
+  expect(messagesFromCsv(csv)).toEqual({
+    messages: ["Loved it, truly", "Never again"],
+    column: "Review",
+  });
 });
 
-test("keeps the first CSV row when it is not a header", () => {
-  expect(messagesFromCsv("Loved it\nNever again\n")).toEqual(["Loved it", "Never again"]);
+test("finds the message column by its header wherever it sits", () => {
+  const csv = 'id,date,Comment,stars\n1,2026-01-04,"Loved it, truly",5\n2,2026-01-05,,3\n3\n';
+
+  expect(messagesFromCsv(csv)).toEqual({ messages: ["Loved it, truly"], column: "Comment" });
 });
 
-test("reads a CSV file by its first column and keeps each cell on one line", async () => {
+test("keeps the first CSV row when no header is recognised", () => {
+  expect(messagesFromCsv("Loved it,5\nNever again,1\n")).toEqual({
+    messages: ["Loved it", "Never again"],
+    column: null,
+  });
+});
+
+test("reads a CSV file and keeps each cell on one line", async () => {
   const file = new File(['review\n"Loved it,\ntruly"\nNever again\n'], "Reviews.CSV");
 
-  expect(await messagesFromFile(file)).toEqual(["Loved it, truly", "Never again"]);
+  expect(await messagesFromFile(file)).toEqual({
+    messages: ["Loved it, truly", "Never again"],
+    column: "review",
+  });
 });
 
 test("reads any other file one message per line", async () => {
-  const file = new File(["first\n\nsecond\n"], "notes.txt");
+  const file = new File(["review\n\nsecond\n"], "notes.txt");
 
-  expect(await messagesFromFile(file)).toEqual(["first", "second"]);
+  expect(await messagesFromFile(file)).toEqual({ messages: ["review", "second"], column: null });
+});
+
+test("says which column of which file the messages came from", () => {
+  const two = ["a", "b"];
+
+  expect(describeLoad("reviews.csv", { messages: two, column: "review" })).toBe(
+    "Read 2 messages from the review column of reviews.csv.",
+  );
+  expect(describeLoad("export.csv", { messages: ["a"], column: null })).toBe(
+    "Read 1 message from the first column of export.csv.",
+  );
+  expect(describeLoad("notes.txt", { messages: two, column: null })).toBe(
+    "Read 2 messages from notes.txt.",
+  );
 });
 
 test("analyses every message in order and reports progress after each chunk", async () => {

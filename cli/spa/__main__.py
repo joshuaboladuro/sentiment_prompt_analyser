@@ -31,7 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
         "file", nargs="?", type=Path, help="a .csv file or a text file with one message per line"
     )
     source.add_argument("--text", help="score one message instead of a file")
-    parser.add_argument("--column", help="CSV column to read, by header (default: the first)")
+    parser.add_argument(
+        "--column",
+        help="CSV column to read, by header (default: one named text, message, review or similar, "
+        "else the first)",
+    )
     parser.add_argument(
         "-o", "--output", type=Path, help="where to write the results (default: <file>.scored.csv)"
     )

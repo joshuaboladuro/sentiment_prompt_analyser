@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ChangeEvent } from "react";
-import { MAX_MESSAGES, messagesFromFile, messagesFromLines } from "@/analysis/batch";
+import { MAX_MESSAGES, describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/batch";
 import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
 import { useScoresFor } from "@/analysis/useScoresFor";
@@ -26,6 +26,7 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   const [input, setInput] = useState("");
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fileNote, setFileNote] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(HITS_PER_PAGE);
   const [minimum, setMinimum] = useState(DEFAULT_MINIMUM);
@@ -45,6 +46,7 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   // An index only matches the messages it was built from, so any edit throws it away.
   const replaceInput = (text: string) => {
     setInput(text);
+    setFileNote(null);
     onIndex(null);
     setShown(HITS_PER_PAGE);
   };
@@ -52,7 +54,9 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    replaceInput((await messagesFromFile(file)).join("\n"));
+    const loaded = await messagesFromFile(file);
+    replaceInput(loaded.messages.join("\n"));
+    setFileNote(describeLoad(file.name, loaded));
     event.target.value = "";
   };
 
@@ -107,6 +111,11 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
             : `Up to ${MAX_MESSAGES} messages. Each one is turned into a vector in your browser, so nothing is uploaded.`}
         </p>
+        {fileNote && (
+          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+            {fileNote}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {error}

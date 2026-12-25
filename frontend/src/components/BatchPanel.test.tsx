@@ -46,6 +46,21 @@ test("fills in made up examples to try", () => {
   expect(screen.getByRole("button", { name: "Analyse 30 messages" })).toBeTruthy();
 });
 
+test("loads the message column of an uploaded CSV and says which it read", async () => {
+  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
+  const file = new File(["id,review,stars\n1,Loved it,5\n2,Awful,1\n"], "export.csv");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+
+  const note = await screen.findByText("Read 2 messages from the review column of export.csv.");
+  expect(screen.getByRole("button", { name: "Analyse 2 messages" })).toBeTruthy();
+
+  type("Loved it");
+  expect(note.isConnected).toBe(false);
+});
+
 test("does not offer themes for a batch too small to have one", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);

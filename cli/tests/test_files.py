@@ -28,6 +28,11 @@ def test_csv_skips_a_recognised_header(tmp_path: Path) -> None:
     assert read_messages(path) == ["Good"]
 
 
+def test_csv_finds_the_message_column_by_its_header(tmp_path: Path) -> None:
+    path = _write(tmp_path, "data.csv", "id,date,Comment\n1,2026-01-04,Good\n2,2026-01-05,\n3\n")
+    assert read_messages(path) == ["Good"]
+
+
 def test_csv_keeps_a_first_row_that_is_not_a_header(tmp_path: Path) -> None:
     path = _write(tmp_path, "data.csv", "Great stuff\nNot for me\n")
     assert read_messages(path) == ["Great stuff", "Not for me"]

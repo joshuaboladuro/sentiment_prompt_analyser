@@ -6,16 +6,17 @@ import csv
 import re
 from pathlib import Path
 
-HEADER_NAMES = {"text", "message", "review", "comment", "feedback"}
+HEADER_NAMES = {"text", "message", "review", "comment", "feedback", "content", "body", "tweet"}
 _LINE_BREAKS = re.compile(r"\s*\n\s*")
 
 
 def read_messages(path: Path, column: str | None = None) -> list[str]:
     """Read one message per line, or one per row for a .csv file.
 
-    For a CSV the first column is used and a header row with a recognisable
-    name is skipped, the same rules as the web app. Pass ``column`` to pick a
-    column by its header instead.
+    For a CSV the column whose header has a recognisable name is used, wherever
+    it sits. With no such header the first column is read and every row counts
+    as a message. These are the same rules as the web app. Pass ``column`` to
+    pick a column by its header instead.
     """
     if path.suffix.lower() != ".csv":
         if column:
@@ -25,15 +26,16 @@ def read_messages(path: Path, column: str | None = None) -> list[str]:
 
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = [row for row in csv.reader(handle) if row]
-    cells = _named_column(rows, column) if column else _first_column(rows)
+    cells = _named_column(rows, column) if column else _message_column(rows)
     return [_LINE_BREAKS.sub(" ", cell.strip()) for cell in cells if cell.strip()]
 
 
-def _first_column(rows: list[list[str]]) -> list[str]:
-    cells = [row[0] for row in rows]
-    if cells and cells[0].strip().lower() in HEADER_NAMES:
-        return cells[1:]
-    return cells
+def _message_column(rows: list[list[str]]) -> list[str]:
+    header = [name.strip().lower() for name in rows[0]] if rows else []
+    named = next((index for index, name in enumerate(header) if name in HEADER_NAMES), None)
+    if named is None:
+        return [row[0] for row in rows]
+    return [row[named] for row in rows[1:] if named < len(row)]
 
 
 def _named_column(rows: list[list[str]], column: str) -> list[str]:

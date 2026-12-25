@@ -1,5 +1,6 @@
 export const MODES = [
   { id: "single", name: "One message" },
+  { id: "compare", name: "Compare" },
   { id: "batch", name: "Batch" },
 ] as const;
 

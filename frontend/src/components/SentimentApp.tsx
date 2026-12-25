@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { BatchPanel } from "./BatchPanel";
+import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
 import { ModeTabs, type Mode } from "./ModeTabs";
 import { SinglePanel } from "./SinglePanel";
@@ -20,9 +21,12 @@ export function SentimentApp() {
         </div>
       </div>
 
-      {/* Both panels stay mounted so switching tabs keeps what was typed in each. */}
+      {/* Every panel stays mounted so switching tabs keeps what was typed in each. */}
       <div hidden={mode !== "single"}>
         <SinglePanel status={status} classify={classify} />
+      </div>
+      <div hidden={mode !== "compare"}>
+        <ComparePanel classify={classify} />
       </div>
       <div hidden={mode !== "batch"}>
         <BatchPanel classify={classify} />

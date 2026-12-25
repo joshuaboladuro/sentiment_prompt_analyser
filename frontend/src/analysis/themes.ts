@@ -28,37 +28,80 @@ export interface Theme {
 export function findThemes(embeddings: number[][]): Theme[] {
   const count = embeddings.length;
   const groups: (number[] | null)[] = embeddings.map((_, position) => [position]);
-  const between = new Float32Array(count * count);
+  const pairwise = new Float32Array(count * count);
   for (let a = 0; a < count; a++) {
     for (let b = a + 1; b < count; b++) {
-      between[a * count + b] = between[b * count + a] = similarity(embeddings[a], embeddings[b]);
+      pairwise[a * count + b] = pairwise[b * count + a] = similarity(embeddings[a], embeddings[b]);
     }
   }
+  // Starts as the similarity between messages and becomes the average between groups as they merge.
+  const between = pairwise.slice();
 
+  // Comparing every pair again after every merge froze the page on a thousand messages. Each
+  // group remembers the closest group after it instead, and a merge only disturbs a few of those.
+  const partner = Int32Array.from(groups, (_, group) => closestAfter(groups, between, group));
   for (;;) {
-    const pair = closestPair(groups, between);
-    if (!pair || pair.similarity < MIN_SIMILARITY) break;
-    merge(groups, between, pair.a, pair.b);
+    const a = groupWithClosestPartner(partner, between);
+    if (a === -1 || between[a * count + partner[a]] < MIN_SIMILARITY) break;
+    const b = partner[a];
+    merge(groups, between, a, b);
+    partner[b] = -1;
+    for (let group = 0; group < b; group++) {
+      if (!groups[group]) continue;
+      if (group === a || partner[group] === a || partner[group] === b) {
+        partner[group] = closestAfter(groups, between, group);
+      } else if (group < a && isCloser(between, count, group, a, partner[group])) {
+        partner[group] = a;
+      }
+    }
   }
 
   return groups
     .filter((group): group is number[] => group !== null && group.length >= MIN_THEME_SIZE)
     .sort((a, b) => b.length - a.length)
-    .map((group) => ({ members: mostTypicalFirst(group, embeddings) }));
+    .map((group) => ({ members: mostTypicalFirst(group, pairwise, count) }));
 }
 
-function closestPair(groups: (number[] | null)[], between: Float32Array) {
+/** The group after this one that it is closest to, the earliest on a tie, or -1 when none is left. */
+function closestAfter(groups: (number[] | null)[], between: Float32Array, group: number): number {
   const count = groups.length;
-  let closest: { a: number; b: number; similarity: number } | null = null;
-  for (let a = 0; a < count; a++) {
-    if (!groups[a]) continue;
-    for (let b = a + 1; b < count; b++) {
-      if (!groups[b]) continue;
-      const value = between[a * count + b];
-      if (!closest || value > closest.similarity) closest = { a, b, similarity: value };
+  let closest = -1;
+  for (let other = group + 1; other < count; other++) {
+    if (!groups[other]) continue;
+    if (closest === -1 || between[group * count + other] > between[group * count + closest]) {
+      closest = other;
     }
   }
   return closest;
+}
+
+/** The first group of the closest pair, the earliest on a tie, or -1 when no pair is left. */
+function groupWithClosestPartner(partner: Int32Array, between: Float32Array): number {
+  const count = partner.length;
+  let closest = -1;
+  for (let group = 0; group < count; group++) {
+    if (partner[group] === -1) continue;
+    if (
+      closest === -1 ||
+      between[group * count + partner[group]] > between[closest * count + partner[closest]]
+    ) {
+      closest = group;
+    }
+  }
+  return closest;
+}
+
+/** Whether a candidate should replace the current partner of a group, the earlier one on a tie. */
+function isCloser(
+  between: Float32Array,
+  count: number,
+  group: number,
+  candidate: number,
+  current: number,
+): boolean {
+  const offered = between[group * count + candidate];
+  const held = between[group * count + current];
+  return offered > held || (offered === held && candidate < current);
 }
 
 /** Folds group b into group a. The new average to any other group is the size weighted mean. */
@@ -78,11 +121,11 @@ function merge(groups: (number[] | null)[], between: Float32Array, a: number, b:
   groups[b] = null;
 }
 
-function mostTypicalFirst(group: number[], embeddings: number[][]): number[] {
+function mostTypicalFirst(group: number[], pairwise: Float32Array, count: number): number[] {
   const closeness = new Map(
     group.map((member) => [
       member,
-      group.reduce((sum, other) => sum + similarity(embeddings[member], embeddings[other]), 0),
+      group.reduce((sum, other) => sum + pairwise[member * count + other], 0),
     ]),
   );
   return [...group].sort((a, b) => closeness.get(b)! - closeness.get(a)!);

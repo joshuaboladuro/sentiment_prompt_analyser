@@ -92,6 +92,30 @@ uvicorn api:app --reload --port 8000
 
 See [`backend/README.md`](backend/README.md) for examples and Docker.
 
+### The AI route (optional)
+
+`POST /api/agent` relays one capped request at a time to the Claude API, so a
+large model can plan and write while the small models in the browser do the
+measuring. The tools it may ask for (classify, emotions, labels, sentences,
+word impact, search) run in the visitor's browser, not on the server. The page
+does not use this route yet. Everything else works without it.
+
+It needs two settings on the host and answers "resting" until both are there:
+
+- `ANTHROPIC_API_KEY`, the key for the Claude API.
+- A private [Vercel Blob](https://vercel.com/docs/vercel-blob) store connected to the project, which keeps the daily call counts.
+
+| Limit | Value |
+| --- | --- |
+| Model | `claude-haiku-5-5`, answers capped at 600 tokens |
+| Request | 12 messages, 8 blocks a message, 2,000 characters a block |
+| Per visitor | 30 calls a day |
+| Everyone | 300 calls a day |
+
+A call is counted before it is made, and if it cannot be counted it is not
+made. Only counts are stored, against a daily hash of the caller's address.
+No text is written anywhere on the server.
+
 ## Tests
 
 ```bash
@@ -105,7 +129,7 @@ so they need no download.
 ## Project layout
 
 ```
-frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI.
+frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI route's limits.
 backend/    FastAPI server for scores over HTTP.
 training/   Scripts that fine tune, export and score the browser models.
 ```
@@ -117,6 +141,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **Percentages that add up.** Rounding three scores separately can show 99.9% or 100.1%. The app rounds with the largest remainder method so the three always total 100.0%.
 - **Word impact by removal, not attention.** Removing a word and scoring again treats the model as a black box. It shows what changed the score without claiming to read the model's reasoning, and it costs one extra pass per word, so it is capped at 60 words.
 - **Half the download for the same answers.** The zero shot model was trained in 16 bit floats but published as a 32 bit ONNX file of 51.1 MB, and its 8 bit file gave poor labels. `training/export_label_model.py` stores the weights as 16 bit with a cast back to 32 bit on load, which gives a 25.6 MB file whose logits match the original.
+- **Limits before features.** A public page that can call a paid API needs its ceiling built first. The agent route validates and counts every call before it reaches the model, uses a conditional write so two calls at once cannot both slip under the cap, and refuses to answer if its counter is unreachable.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Licence

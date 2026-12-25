@@ -1,6 +1,7 @@
 import { Card } from "@/components/Card";
 import { ModelFacts } from "@/components/ModelFacts";
 import { SentimentApp } from "@/components/SentimentApp";
+import { StalledNotice } from "@/components/StalledNotice";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const REPO_URL = "https://github.com/joshuaboladuro/sentiment_prompt_analyser";
@@ -22,6 +23,7 @@ export default function Page() {
         <ThemeToggle />
       </header>
 
+      <StalledNotice />
       <SentimentApp />
 
       <Card className="mt-6" aria-label="About the model">

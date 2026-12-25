@@ -37,8 +37,7 @@ export function HistoryList({ history, onPick, onClear }: Props) {
                   {entry.text}
                 </span>
                 <span
-                  className="shrink-0 text-xs font-semibold tabular-nums"
-                  style={{ color: LABEL_STYLE[label].color }}
+                  className={`shrink-0 text-xs font-semibold tabular-nums ${LABEL_STYLE[label].text}`}
                 >
                   {LABEL_STYLE[label].name} {formatTenths(toTenths(entry.scores)[label])}
                 </span>

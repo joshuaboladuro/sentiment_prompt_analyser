@@ -21,10 +21,7 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
         {LABELS.map((label) => (
           <div key={label}>
             <dt className="text-sm text-zinc-600 dark:text-zinc-300">{LABEL_STYLE[label].name}</dt>
-            <dd
-              className="text-2xl font-semibold tabular-nums"
-              style={{ color: LABEL_STYLE[label].color }}
-            >
+            <dd className={`text-2xl font-semibold tabular-nums ${LABEL_STYLE[label].text}`}>
               {formatTenths(shares[label])}
             </dd>
             <dd className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
@@ -88,7 +85,7 @@ function ResultRow({ result }: { result: BatchResult }) {
   return (
     <tr>
       <td className="py-2 pr-4 text-zinc-800 dark:text-zinc-200">{result.text}</td>
-      <td className="py-2 pr-4 font-medium" style={{ color: LABEL_STYLE[label].color }}>
+      <td className={`py-2 pr-4 font-medium ${LABEL_STYLE[label].text}`}>
         {LABEL_STYLE[label].name}
       </td>
       <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-300">

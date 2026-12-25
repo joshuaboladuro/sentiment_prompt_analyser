@@ -133,7 +133,7 @@ function ThemeCard({ theme, results, words }: ThemeCardProps) {
       </div>
       <p className="mt-2 flex flex-wrap gap-x-3 text-xs tabular-nums">
         {LABELS.map((label) => (
-          <span key={label} style={{ color: LABEL_STYLE[label].color }}>
+          <span key={label} className={LABEL_STYLE[label].text}>
             {LABEL_STYLE[label].name} {formatTenths(tenths[label])}
           </span>
         ))}

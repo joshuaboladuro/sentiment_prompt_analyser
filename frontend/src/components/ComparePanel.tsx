@@ -84,7 +84,7 @@ function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
       <tbody className="divide-y divide-zinc-100 tabular-nums dark:divide-zinc-800">
         {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
           <tr key={label}>
-            <th className="py-2 font-medium" style={{ color: LABEL_STYLE[label].color }}>
+            <th className={`py-2 font-medium ${LABEL_STYLE[label].text}`}>
               {LABEL_STYLE[label].name}
             </th>
             <td className="py-2 text-right">{formatTenths(beforeTenths)}</td>

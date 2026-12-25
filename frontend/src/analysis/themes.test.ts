@@ -33,6 +33,47 @@ test("stops merging once groups are less alike than the threshold", () => {
   expect(findThemes(embeddings)).toHaveLength(2);
 });
 
+/** Average linkage with nothing remembered between merges: every pair of groups is averaged afresh. */
+function themesTheSlowWay(embeddings: number[][]): number[][] {
+  const alike = (a: number, b: number) =>
+    embeddings[a].reduce((sum, value, index) => sum + value * embeddings[b][index], 0);
+  const average = (first: number[], second: number[]) =>
+    first.reduce((sum, a) => sum + second.reduce((row, b) => row + alike(a, b), 0), 0) /
+    (first.length * second.length);
+
+  const groups = embeddings.map((_, position) => [position]);
+  for (;;) {
+    let closest = { a: -1, b: -1, similarity: 0.3 };
+    groups.forEach((first, a) =>
+      groups.slice(a + 1).forEach((second, offset) => {
+        const similarity = average(first, second);
+        if (similarity >= closest.similarity) closest = { a, b: a + 1 + offset, similarity };
+      }),
+    );
+    if (closest.a === -1) break;
+    groups[closest.a].push(...groups.splice(closest.b, 1)[0]);
+  }
+  return groups.filter((group) => group.length >= 3);
+}
+
+function sortedGroups(groups: number[][]): number[][] {
+  return groups.map((group) => [...group].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
+}
+
+test("finds the same themes as averaging every pair of groups afresh", () => {
+  // Eighty angles from a fixed sequence, bunched loosely around five directions.
+  let state = 7;
+  const next = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  const embeddings = Array.from({ length: 80 }, (_, index) =>
+    at((index % 5) * 72 + (next() - 0.5) * 60),
+  );
+
+  const themes = findThemes(embeddings).map((theme) => theme.members);
+
+  expect(themes.length).toBeGreaterThan(1);
+  expect(sortedGroups(themes)).toEqual(sortedGroups(themesTheSlowWay(embeddings)));
+});
+
 test("finds no themes in an empty batch", () => {
   expect(findThemes([])).toEqual([]);
 });

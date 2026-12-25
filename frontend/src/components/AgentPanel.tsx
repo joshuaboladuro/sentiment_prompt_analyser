@@ -10,7 +10,7 @@ import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { waitingMessage } from "./waitingMessage";
 
-const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-400";
+const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 const EXAMPLE_REQUESTS = [
   {
@@ -104,7 +104,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
             rows={5}
             maxLength={MAX_TEXT_LENGTH}
             aria-label="What to ask the AI"
-            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
           />
           <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
             <button
@@ -120,7 +120,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
               </button>
             )}
             {callsLeft !== null && (
-              <span className="text-xs tabular-nums text-zinc-400">
+              <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                 {callsLeft} of {VISITOR_DAILY_CALLS} AI calls left for you today
               </span>
             )}
@@ -144,7 +144,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
           </ul>
         </div>
 
-        <p className="mt-6 text-xs text-zinc-400">
+        <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-400">
           This tab is the one place where text leaves your browser: your request and the tool
           results go to the Claude API to be answered, and nothing is stored on a server. Claude
           plans and writes. Every number is still measured by the small models in your browser.
@@ -205,7 +205,7 @@ function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
       )}
 
       {outcome === null && steps.every((step) => step.output !== null) && (
-        <p className="text-sm text-zinc-400">Thinking...</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Thinking...</p>
       )}
       {outcome?.status === "answered" && (
         <div>
@@ -216,7 +216,7 @@ function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
         </div>
       )}
       {outcome?.status === "failed" && (
-        <p role="alert" className="text-sm text-negative">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {outcome.message}
         </p>
       )}

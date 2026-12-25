@@ -7,13 +7,13 @@ const SHOWN = 4;
 const MODEL_CARD_URL =
   "https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx";
 
-const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400";
+const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
 
 function EmotionRow({ emotion }: { emotion: Emotion }) {
   const tenths = Math.round(emotion.score * 1000);
   const tone = emotion.detected
     ? { text: "text-zinc-800 dark:text-zinc-100", bar: "bg-indigo-500" }
-    : { text: "text-zinc-400 dark:text-zinc-500", bar: "bg-zinc-300 dark:bg-zinc-600" };
+    : { text: "text-zinc-500 dark:text-zinc-400", bar: "bg-zinc-300 dark:bg-zinc-600" };
 
   return (
     <li className={tone.text}>
@@ -42,7 +42,7 @@ export function EmotionView({ emotions, status }: Props) {
     return (
       <div>
         <h2 className={HEADING}>Emotions</h2>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
           {waitingMessage(status, "emotion", "Reading emotions...")}
         </p>
       </div>
@@ -65,7 +65,7 @@ export function EmotionView({ emotions, status }: Props) {
           <EmotionRow key={emotion.label} emotion={emotion} />
         ))}
       </ul>
-      <p className="mt-3 text-xs text-zinc-400">
+      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
         Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are
         below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test set,
         from the{" "}

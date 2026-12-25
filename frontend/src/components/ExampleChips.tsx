@@ -3,7 +3,9 @@ import { EXAMPLES } from "./examples";
 export function ExampleChips({ onPick }: { onPick: (text: string) => void }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-400">Try one</p>
+      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        Try one
+      </p>
       <ul className="flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (
           <li key={example}>

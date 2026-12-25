@@ -6,7 +6,7 @@ import { LABEL_STYLE } from "./labelStyle";
 export function SentenceBreakdown({ sentences }: { sentences: SentimentResult[] }) {
   return (
     <div>
-      <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400">
+      <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         Sentence by sentence
       </h2>
       <ol className="space-y-3">

@@ -19,7 +19,9 @@ export function ResultCard({ result }: { result: SentimentResult }) {
           <AnimatedFace key={label} label={label} color={color} />
         </div>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">Overall</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Overall
+          </p>
           <p className={`text-3xl font-semibold tracking-tight ${text}`}>{name}</p>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">

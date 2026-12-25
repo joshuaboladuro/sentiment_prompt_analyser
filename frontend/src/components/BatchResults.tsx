@@ -14,7 +14,7 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
 
   return (
     <Card aria-label="Batch results">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
         {summary.total} {summary.total === 1 ? "message" : "messages"} by top label
       </h2>
       <dl className="mt-3 grid grid-cols-3 gap-4">
@@ -36,7 +36,7 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
 
       {emotions.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+          <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
             Most common emotions
           </h2>
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -55,7 +55,7 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
 
       <div className="mt-8 overflow-x-auto">
         <table className="w-full min-w-[42rem] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-zinc-400">
+          <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
             <tr>
               <th className="pb-2 pr-4 font-medium">Message</th>
               <th className="pb-2 pr-4 font-medium">Label</th>
@@ -92,7 +92,7 @@ function ResultRow({ result }: { result: BatchResult }) {
         {result.emotion ? (
           <span className="capitalize">{result.emotion.label}</span>
         ) : (
-          <span className="text-zinc-400">None clear</span>
+          <span className="text-zinc-500 dark:text-zinc-400">None clear</span>
         )}
       </td>
       {LABELS.map((score) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
@@ -13,6 +13,7 @@ import {
 } from "@/analysis/batch";
 import { MIN_THEME_SIZE, themeOfEachMessage, type Theme } from "@/analysis/themes";
 import { buildTimeline } from "@/analysis/timeline";
+import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
@@ -54,6 +55,9 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [days, setDays] = useState<Days | null>(null);
   /** The days the results were scored with, which outlive later edits to the box. */
   const [resultDays, setResultDays] = useState<Days | null>(null);
+  /** How many messages the last run was asked to score, when it was stopped before the end. */
+  const [stoppedShortOf, setStoppedShortOf] = useState<number | null>(null);
+  const stopper = useRef<AbortController | null>(null);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
@@ -70,6 +74,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
     setResults(null);
     setThemes(null);
     setResultDays(null);
+    setStoppedShortOf(null);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -86,10 +91,18 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
     setDone(0);
     // Themes only describe the results they were found in.
     setThemes(null);
+    setStoppedShortOf(null);
+    stopper.current = new AbortController();
     try {
-      const scored = await analyseInChunks(messages, { classify, readEmotions }, setDone);
+      const scored = await analyseInChunks(
+        messages,
+        { classify, readEmotions },
+        setDone,
+        stopper.current.signal,
+      );
       setResults(scored);
-      setResultDays(days?.length === scored.length ? days : null);
+      setResultDays(days?.length === messages.length ? days.slice(0, scored.length) : null);
+      setStoppedShortOf(scored.length < messages.length ? messages.length : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
     } finally {
@@ -111,6 +124,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
           }
           rows={7}
+          readOnly={running}
           aria-label="Messages to analyse, one per line"
           className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
@@ -146,6 +160,13 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
             </button>
           )}
         </div>
+        {running && (
+          <BatchProgress
+            done={done}
+            total={messages.length}
+            onStop={() => stopper.current?.abort()}
+          />
+        )}
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
@@ -154,6 +175,12 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
         {fileNote && (
           <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
             {fileNote}
+          </p>
+        )}
+        {results && stoppedShortOf && (
+          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+            Stopped after {results.length} of {stoppedShortOf} messages. Everything below covers
+            those {results.length}.
           </p>
         )}
         {error && (

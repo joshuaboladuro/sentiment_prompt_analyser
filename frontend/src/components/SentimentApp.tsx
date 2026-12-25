@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readSharedText } from "@/analysis/shareLink";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
 import { Card } from "./Card";
+import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
 import { ModelProgress } from "./ModelProgress";
 import { ResultPanel } from "./ResultPanel";
@@ -15,6 +17,11 @@ export function SentimentApp() {
   const { status, classify } = useAnalysis();
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
+  useEffect(() => {
+    const shared = readSharedText(window.location.hash, MAX_LENGTH);
+    if (shared) setText(shared);
+  }, []);
+
   const words = useWordImpact(result?.overall ?? null, classify);
 
   return (
@@ -34,13 +41,16 @@ export function SentimentApp() {
             {text.length}/{MAX_LENGTH}
           </span>
           {text && (
-            <button
-              type="button"
-              onClick={() => setText("")}
-              className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-            >
-              Clear
-            </button>
+            <span className="flex gap-4">
+              <CopyLinkButton text={text} />
+              <button
+                type="button"
+                onClick={() => setText("")}
+                className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+              >
+                Clear
+              </button>
+            </span>
           )}
         </div>
         <ModelProgress status={status} />

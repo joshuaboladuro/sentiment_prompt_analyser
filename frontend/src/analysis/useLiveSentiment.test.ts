@@ -38,7 +38,11 @@ test("scores each sentence alongside the whole text", async () => {
 
   await finishTyping();
 
-  expect(classify).toHaveBeenCalledWith(["Loved it. Hated the queue.", "Loved it.", "Hated the queue."]);
+  expect(classify).toHaveBeenCalledWith([
+    "Loved it. Hated the queue.",
+    "Loved it.",
+    "Hated the queue.",
+  ]);
   expect(result.current.result?.sentences).toEqual([
     { text: "Loved it.", scores: POSITIVE },
     { text: "Hated the queue.", scores: NEGATIVE },

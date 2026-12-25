@@ -113,8 +113,8 @@ test("exports one row per message with its label, exact percentages and emotion"
 
 test("stops spreadsheet formulas in exported text from running", () => {
   const csv = resultsToCsv([
-    { text: "=HYPERLINK(\"http://bad.example\")", scores: NEGATIVE, emotion: null },
+    { text: '=HYPERLINK("http://bad.example")', scores: NEGATIVE, emotion: null },
   ]);
 
-  expect(parseCsv(csv)[1][0]).toBe("'=HYPERLINK(\"http://bad.example\")");
+  expect(parseCsv(csv)[1][0]).toBe('\'=HYPERLINK("http://bad.example")');
 });

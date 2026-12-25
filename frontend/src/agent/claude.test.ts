@@ -5,7 +5,9 @@ import { MAX_OUTPUT_TOKENS, MODEL } from "./limits";
 import type { AgentMessage } from "./messages";
 import { TOOLS } from "./tools";
 
-const MESSAGES: AgentMessage[] = [{ role: "user", content: [{ type: "text", text: "Score this" }] }];
+const MESSAGES: AgentMessage[] = [
+  { role: "user", content: [{ type: "text", text: "Score this" }] },
+];
 
 function stubFetch(response: Response) {
   const fetchMock = vi.fn().mockResolvedValue(response);

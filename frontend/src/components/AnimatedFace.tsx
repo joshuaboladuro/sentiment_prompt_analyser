@@ -59,8 +59,24 @@ function Eyes({ label }: { label: Label }) {
   }
   return (
     <g fill="white">
-      <motion.ellipse cx="44" cy="50" rx="5" ry="6" animate={{ scaleY: [1, 0.1, 1] }} transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }} style={{ transformOrigin: "44px 50px" }} />
-      <motion.ellipse cx="76" cy="50" rx="5" ry="6" animate={{ scaleY: [1, 0.1, 1] }} transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }} style={{ transformOrigin: "76px 50px" }} />
+      <motion.ellipse
+        cx="44"
+        cy="50"
+        rx="5"
+        ry="6"
+        animate={{ scaleY: [1, 0.1, 1] }}
+        transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }}
+        style={{ transformOrigin: "44px 50px" }}
+      />
+      <motion.ellipse
+        cx="76"
+        cy="50"
+        rx="5"
+        ry="6"
+        animate={{ scaleY: [1, 0.1, 1] }}
+        transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }}
+        style={{ transformOrigin: "76px 50px" }}
+      />
     </g>
   );
 }

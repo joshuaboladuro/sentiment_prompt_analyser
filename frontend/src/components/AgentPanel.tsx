@@ -41,7 +41,8 @@ const STEP_NAMES: Record<string, string> = {
 const RESTING_DETAIL: Record<RestingReason, string> = {
   "not-configured": "No AI key has been added to this deployment yet.",
   "visitor-limit": `You have used your ${VISITOR_DAILY_CALLS} AI calls for today. They come back at midnight UTC.`,
-  "daily-cap": "Today's allowance of AI calls has been used by visitors. It comes back at midnight UTC.",
+  "daily-cap":
+    "Today's allowance of AI calls has been used by visitors. It comes back at midnight UTC.",
   unavailable: "The AI service did not answer just now. Try again in a minute.",
 };
 

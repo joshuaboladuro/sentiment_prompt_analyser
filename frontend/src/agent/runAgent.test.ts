@@ -44,7 +44,9 @@ test("returns the answer when the model needs no tools", async () => {
     status: "answered",
     text: "It reads as negative.",
   });
-  expect(sent[0]).toEqual([{ role: "user", content: [{ type: "text", text: "Is this negative?" }] }]);
+  expect(sent[0]).toEqual([
+    { role: "user", content: [{ type: "text", text: "Is this negative?" }] },
+  ]);
   expect(run.runTool).not.toHaveBeenCalled();
 });
 

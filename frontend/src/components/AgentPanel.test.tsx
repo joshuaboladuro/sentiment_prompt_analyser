@@ -38,7 +38,12 @@ function renderPanel(open = true) {
 }
 
 function answer(text: string, visitorCallsLeft: number): AgentResponse {
-  return { status: "ok", content: [{ type: "text", text }], stopReason: "end_turn", visitorCallsLeft };
+  return {
+    status: "ok",
+    content: [{ type: "text", text }],
+    stopReason: "end_turn",
+    visitorCallsLeft,
+  };
 }
 
 function askFor(request: string) {
@@ -138,7 +143,11 @@ test("fills the box from an example request", async () => {
 });
 
 test("sends the last answer along with a follow up and keeps both on screen", async () => {
-  const fetchMock = stubRoute({ status: "ready" }, answer("It reads as negative.", 29), answer("Kinder now.", 28));
+  const fetchMock = stubRoute(
+    { status: "ready" },
+    answer("It reads as negative.", 29),
+    answer("Kinder now.", 28),
+  );
   renderPanel();
   await screen.findByText(/The model chooses which tools to run/);
 

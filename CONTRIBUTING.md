@@ -34,7 +34,7 @@ API have their own short set up steps in [`cli/README.md`](cli/README.md) and
 Run the checks for the part you changed. CI runs all of them on every push.
 
 ```bash
-cd frontend && npm run lint && npm run typecheck && npm test && npm run build
+cd frontend && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
 cd backend && ruff check . && pytest
 cd cli && ruff check . && pytest
 ```

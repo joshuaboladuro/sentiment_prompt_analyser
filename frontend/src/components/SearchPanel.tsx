@@ -73,7 +73,9 @@ export function SearchPanel({ embed, index, onIndex }: Props) {
             disabled={messages.length === 0 || overLimit || running || index !== null}
             className={BUTTON}
           >
-            {running ? `Reading ${done} of ${messages.length}` : readButtonName(messages.length, index)}
+            {running
+              ? `Reading ${done} of ${messages.length}`
+              : readButtonName(messages.length, index)}
           </button>
           <label className={`${QUIET_BUTTON} cursor-pointer`}>
             Upload a .csv or .txt file

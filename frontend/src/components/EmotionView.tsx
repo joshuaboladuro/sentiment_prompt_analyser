@@ -42,7 +42,9 @@ export function EmotionView({ emotions, status }: Props) {
     return (
       <div>
         <h2 className={HEADING}>Emotions</h2>
-        <p className="text-sm text-zinc-400">{waitingMessage(status, "emotion", "Reading emotions...")}</p>
+        <p className="text-sm text-zinc-400">
+          {waitingMessage(status, "emotion", "Reading emotions...")}
+        </p>
       </div>
     );
   }
@@ -64,9 +66,9 @@ export function EmotionView({ emotions, status }: Props) {
         ))}
       </ul>
       <p className="mt-3 text-xs text-zinc-400">
-        Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows
-        are below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test
-        set, from the{" "}
+        Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are
+        below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test set,
+        from the{" "}
         <a
           href={MODEL_CARD_URL}
           target="_blank"

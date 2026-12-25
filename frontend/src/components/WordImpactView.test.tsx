@@ -17,7 +17,10 @@ test("lists the strongest words with signed points and leaves out noise", () => 
   render(<WordImpactView words={WORDS} />);
 
   const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
-  expect(rows).toEqual(["awful\u221264.2 points towards negative", "food+3.1 points towards positive"]);
+  expect(rows).toEqual([
+    "awful\u221264.2 points towards negative",
+    "food+3.1 points towards positive",
+  ]);
 });
 
 test("tints the strongest word most and keeps every word of the text", () => {

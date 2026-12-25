@@ -29,7 +29,9 @@ test("scores each line and shows the split by top label", async () => {
   expect(within(results).getByText("75.0%")).toBeTruthy();
   expect(within(results).getByText("3 of 4")).toBeTruthy();
   expect(within(results).getAllByRole("row")).toHaveLength(5);
-  const common = within(results).getAllByRole("listitem").map((item) => item.textContent);
+  const common = within(results)
+    .getAllByRole("listitem")
+    .map((item) => item.textContent);
   expect(common).toEqual(["joy 2", "anger 1"]);
   expect(within(results).getByText("None clear")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download results as CSV" })).toBeTruthy();

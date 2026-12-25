@@ -59,7 +59,9 @@ export function BatchPanel({ classify, readEmotions }: BatchModels) {
         <textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder={"Paste one message per line...\nLoved the new update\nStill waiting on a refund"}
+          placeholder={
+            "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
+          }
           rows={7}
           aria-label="Messages to analyse, one per line"
           className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"

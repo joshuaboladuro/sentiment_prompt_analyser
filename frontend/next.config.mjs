@@ -1,8 +1,31 @@
+const CACHE_FOR_A_YEAR = [
+  { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000",
+  webpack: (config) => {
+    // Transformers.js also ships Node only backends that the browser bundle must skip.
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      sharp$: false,
+      "onnxruntime-node$": false,
+    };
+    // The ONNX runtime uses import.meta and resolves its own wasm URL at run time.
+    // Without this rule the minifier rejects the file, and without `url: false`
+    // webpack rewrites that URL and the worker crashes in the browser.
+    config.module.rules.push({
+      test: /\.mjs$/,
+      include: /node_modules\/onnxruntime-web/,
+      type: "javascript/auto",
+      parser: { url: false },
+    });
+    return config;
   },
+  headers: async () => [
+    { source: "/models/:path*", headers: CACHE_FOR_A_YEAR },
+    { source: "/ort/:path*", headers: CACHE_FOR_A_YEAR },
+  ],
 };
 
 export default nextConfig;

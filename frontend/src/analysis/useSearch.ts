@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { search, type SearchHit, type SearchIndex } from "./search";
+import { rank, type SearchHit, type SearchIndex } from "./search";
 
 export const DEBOUNCE_MS = 250;
 
 type Embed = (texts: string[]) => Promise<number[][]>;
 
-/** Searches the index shortly after the visitor stops typing. Null when there is nothing to show. */
-export function useSearch(query: string, index: SearchIndex | null, embed: Embed, count: number) {
+/** Ranks the index shortly after the visitor stops typing. Null when there is nothing to show. */
+export function useSearch(query: string, index: SearchIndex | null, embed: Embed) {
   const [hits, setHits] = useState<SearchHit[] | null>(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export function useSearch(query: string, index: SearchIndex | null, embed: Embed
     const timer = setTimeout(() => {
       embed([trimmed]).then(
         ([vector]) => {
-          if (!outOfDate) setHits(search(index, vector, count));
+          if (!outOfDate) setHits(rank(index, vector));
         },
         // The index was built with the same model, so a failure here means the worker has stopped.
         () => {},
@@ -33,7 +33,7 @@ export function useSearch(query: string, index: SearchIndex | null, embed: Embed
       outOfDate = true;
       clearTimeout(timer);
     };
-  }, [query, index, embed, count]);
+  }, [query, index, embed]);
 
   return hits;
 }

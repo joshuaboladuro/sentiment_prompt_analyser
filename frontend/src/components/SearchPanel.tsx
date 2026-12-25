@@ -27,7 +27,8 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(HITS_PER_PAGE);
-  const hits = useSearch(query, index, embed, shown);
+  const ranked = useSearch(query, index, embed);
+  const hits = useMemo(() => ranked?.slice(0, shown) ?? null, [ranked, shown]);
   const hitTexts = useMemo(() => hits?.map((hit) => hit.text) ?? [], [hits]);
   const scores = useScoresFor(hitTexts, classify);
 

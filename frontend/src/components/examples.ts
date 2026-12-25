@@ -59,3 +59,13 @@ export const EXAMPLE_REVIEWS = [
   "Beautifully packaged, it felt like opening a present.",
   "The box was crushed and the mug inside was in pieces.",
 ];
+
+const FIRST_EXAMPLE_DAY = Date.UTC(2026, 9, 5);
+const MS_IN_DAY = 86_400_000;
+
+/** A made up day for each example review, busiest in the first of six weeks, so there is a trend to chart. */
+export const EXAMPLE_REVIEW_DAYS = EXAMPLE_REVIEWS.map((_, position) =>
+  new Date(FIRST_EXAMPLE_DAY + Math.floor(position ** 2 / 21) * MS_IN_DAY)
+    .toISOString()
+    .slice(0, 10),
+);

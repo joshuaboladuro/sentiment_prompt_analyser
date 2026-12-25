@@ -8,7 +8,7 @@ import sentiment
 
 def _stub(raw: list[dict[str, object]]):
     def factory(*_args: object, **_kwargs: object):
-        return lambda _text: [raw]
+        return lambda texts: [raw for _ in texts]
 
     return factory
 

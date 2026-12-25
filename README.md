@@ -9,7 +9,7 @@ server to wait for and scoring never sends your text anywhere.
 
 **Live app: https://sentiment-prompt-analyser.vercel.app**
 
-[![Typing a two sentence message and watching the scores, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment-prompt-analyser.vercel.app)
+[![Typing a two sentence message and watching the scores, the plain words summary, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment-prompt-analyser.vercel.app)
 
 ## What it does
 
@@ -34,7 +34,7 @@ server to wait for and scoring never sends your text anywhere.
 
 One message with its scores and emotions:
 
-![One message scored as positive, neutral and negative with its emotions](docs/screenshots/one-message.png)
+![One message scored as positive, neutral and negative, summed up in plain words, with its emotions](docs/screenshots/one-message.png)
 
 Batch mode on the made up example reviews, and the themes found in them:
 

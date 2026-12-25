@@ -18,7 +18,6 @@ function renderPanel(props: Partial<ComponentProps<typeof ResultPanel>>) {
   return render(
     <ResultPanel
       result={null}
-      words={null}
       emotions={null}
       emotionStatus={READY}
       labels={LABELS_NOT_REQUESTED}
@@ -52,35 +51,14 @@ test("shows an analysis error instead of a stale result", () => {
   expect(screen.queryByText("Positive")).toBeNull();
 });
 
-test("lists each sentence under the overall result", () => {
-  const scores = { positive: 0.5, neutral: 0.3, negative: 0.2 };
-  const result = {
-    overall: { text: "One. Two.", scores },
-    sentences: [
-      { text: "One.", scores },
-      { text: "Two.", scores },
-    ],
-  };
-
-  renderPanel({ result, hasText: true });
-
-  expect(screen.getByText("Sentence by sentence")).toBeTruthy();
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
-});
-
-test("shows the summary, emotions, labels, then the word view under the scores", () => {
+test("shows the summary, emotions, then the labels under the scores", () => {
   const overall = { text: "Thanks!", scores: { positive: 0.9, neutral: 0.07, negative: 0.03 } };
   const emotions = [{ label: "gratitude", score: 0.87, detected: true }];
 
   renderPanel({ result: { overall, sentences: [] }, emotions, hasText: true });
 
   const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-  expect(headings).toEqual([
-    "In short",
-    "Emotions",
-    "Intent, topic and tone",
-    "What drove the score",
-  ]);
+  expect(headings).toEqual(["In short", "Emotions", "Intent, topic and tone"]);
   expect(screen.getByRole("region", { name: "In short" }).textContent).toContain(
     "Reads positive at 90.0%. The clearest emotion is gratitude at 87.0%.",
   );

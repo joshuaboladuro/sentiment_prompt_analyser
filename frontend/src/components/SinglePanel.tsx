@@ -17,6 +17,7 @@ import { ExampleChips } from "./ExampleChips";
 import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
 import { ScoreAnnouncement } from "./ScoreAnnouncement";
+import { TextDetail } from "./TextDetail";
 
 const MAX_LENGTH = 2000;
 
@@ -56,7 +57,7 @@ export function SinglePanel({
   const { history, clear } = useHistory(result?.overall ?? null);
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
       <Card className="flex flex-col gap-4">
         <textarea
           ref={box}
@@ -95,11 +96,10 @@ export function SinglePanel({
       </Card>
 
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
-      <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Result">
+      <Card className="lg:col-start-2 lg:row-span-3 lg:row-start-1" aria-label="Result">
         <ScoreAnnouncement result={result?.overall ?? null} />
         <ResultPanel
           result={result}
-          words={words}
           emotions={emotions}
           emotionStatus={emotionStatus}
           labels={{
@@ -115,7 +115,14 @@ export function SinglePanel({
         />
       </Card>
 
-      <Card className="space-y-6">
+      {/* On a laptop the words and sentences sit under the text they point into, which also keeps the two columns near the same length. */}
+      {result && !error && (
+        <Card className="lg:col-start-1" aria-label="In the text">
+          <TextDetail words={words} sentences={result.sentences} />
+        </Card>
+      )}
+
+      <Card className="space-y-6 lg:col-start-1">
         <ExampleChips onPick={setText} />
         <HistoryList history={history} onPick={setText} onClear={clear} />
       </Card>

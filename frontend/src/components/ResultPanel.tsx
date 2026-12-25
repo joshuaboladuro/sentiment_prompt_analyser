@@ -3,19 +3,14 @@ import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
-import type { WordImpact } from "@/analysis/wordImpact";
 import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
 import { MixedNote } from "./MixedNote";
 import { ResultCard } from "./ResultCard";
-import { SentenceBreakdown } from "./SentenceBreakdown";
-import { WordImpactView } from "./WordImpactView";
 
 interface Props {
   result: Analysis | null;
-  /** Null while the words are still being measured. */
-  words: WordImpact[] | null;
   /** Null while the emotions are still being read. */
   emotions: Emotion[] | null;
   emotionStatus: ModelStatus;
@@ -36,7 +31,6 @@ function Hint({ title, children }: { title: string; children: React.ReactNode })
 
 export function ResultPanel({
   result,
-  words,
   emotions,
   emotionStatus,
   labels,
@@ -65,8 +59,6 @@ export function ResultPanel({
         {mixed && <MixedNote mixed={mixed} />}
         <EmotionView emotions={emotions} status={emotionStatus} />
         <LabelView {...labels} />
-        <WordImpactView words={words} />
-        {result.sentences.length > 0 && <SentenceBreakdown sentences={result.sentences} />}
       </div>
     );
   }

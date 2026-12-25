@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 import type { ModelStatus } from "@/analysis/client";
+import { MIXED_EXAMPLE } from "./examples";
 import { SinglePanel } from "./SinglePanel";
 
 const LOADING: ModelStatus = { phase: "loading", loadedBytes: 1, totalBytes: 2 };
@@ -27,4 +28,12 @@ test("keeps what was typed before the scripts loaded", async () => {
 
   expect(await screen.findByText("8/2000")).toBeTruthy();
   expect(screen.getByLabelText<HTMLTextAreaElement>("Text to analyse").value).toBe("Too slow");
+});
+
+test("fills the box with an example from the empty state", () => {
+  render(panel);
+
+  fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
+
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Text to analyse").value).toBe(MIXED_EXAMPLE);
 });

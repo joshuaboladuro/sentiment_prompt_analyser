@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { ModelStatus } from "@/analysis/client";
 import { ResultPanel } from "./ResultPanel";
 
@@ -24,6 +24,7 @@ function renderPanel(props: Partial<ComponentProps<typeof ResultPanel>>) {
       error={null}
       hasText={false}
       status={READY}
+      onTryExample={() => {}}
       {...props}
     />,
   );
@@ -33,6 +34,15 @@ test("invites the visitor to type when there is nothing to score", () => {
   renderPanel({});
 
   expect(screen.getByText("Nothing to score yet")).toBeTruthy();
+});
+
+test("offers an example from the empty state", () => {
+  const onTryExample = vi.fn();
+  renderPanel({ onTryExample });
+
+  fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
+
+  expect(onTryExample).toHaveBeenCalledOnce();
 });
 
 test("explains the wait when text was typed before the model loaded", () => {

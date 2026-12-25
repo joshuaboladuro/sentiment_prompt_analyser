@@ -24,6 +24,10 @@ const EXAMPLE_REQUESTS = [
       'Rewrite this to sound more positive and score both versions: "Your order is late and we cannot say when it will arrive."',
   },
   {
+    name: "Summarise the themes",
+    prompt: "Summarise the main themes in the messages I loaded in the Search tab.",
+  },
+  {
     name: "Ask about loaded messages",
     prompt: "What are people unhappy about in the messages I loaded in the Search tab?",
   },
@@ -36,6 +40,7 @@ const STEP_NAMES: Record<string, string> = {
   sentences: "Scored each sentence",
   word_impact: "Measured each word",
   search: "Searched the loaded messages",
+  themes: "Grouped the loaded messages into themes",
 };
 
 const RESTING_DETAIL: Record<RestingReason, string> = {

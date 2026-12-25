@@ -61,13 +61,46 @@ test("leaves the route alone until the tab is opened", () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test("says the AI features are resting when no key is set, and will not send", async () => {
+test("says the AI features are resting when no key is set, and offers to measure instead", async () => {
   stubRoute({ status: "resting", reason: "not-configured" });
   renderPanel();
 
   expect(await screen.findByText("AI features are resting, the rest still works.")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("What to ask the AI"), { target: { value: "Hello" } });
-  expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "Ask" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Measure without AI" })).toBeTruthy();
+});
+
+test("measures the quoted text in the browser while resting, without sending it", async () => {
+  const fetchMock = stubRoute({ status: "resting", reason: "not-configured" });
+  renderPanel();
+  await screen.findByText("AI features are resting, the rest still works.");
+
+  fireEvent.change(screen.getByLabelText("What to ask the AI"), {
+    target: { value: 'Why is "It broke." negative?' },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Measure without AI" }));
+
+  expect(
+    await screen.findByText(/No AI wrote an answer and nothing left your browser/),
+  ).toBeTruthy();
+  const steps = within(screen.getByRole("region", { name: "AI answer" })).getAllByRole("listitem");
+  expect(steps).toHaveLength(4);
+  expect(steps[0].textContent).toContain("Scored the sentiment");
+  expect(steps[0].textContent).toContain("negative 80.0%");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("asks for quotes when there is nothing to measure while resting", async () => {
+  stubRoute({ status: "resting", reason: "not-configured" });
+  renderPanel();
+  await screen.findByText("AI features are resting, the rest still works.");
+
+  fireEvent.change(screen.getByLabelText("What to ask the AI"), {
+    target: { value: "What are people unhappy about?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Measure without AI" }));
+
+  expect((await screen.findByRole("alert")).textContent).toContain("in double quotes");
 });
 
 test("shows each tool step with its numbers, then the answer and the calls left", async () => {
@@ -129,7 +162,8 @@ test("starts resting when the visitor's allowance runs out during a run", async 
   askFor("Score it");
 
   expect(await screen.findByText(/You have used your 30 AI calls for today/)).toBeTruthy();
-  expect((screen.getByRole("button", { name: "Ask" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "Ask" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Measure without AI" })).toBeTruthy();
 });
 
 test("fills the box from an example request", async () => {

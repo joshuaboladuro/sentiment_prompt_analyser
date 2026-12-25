@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { restingReason, sendTurn } from "./api";
+import { NOTHING_TO_MEASURE, runCalls, toolsFor } from "./measureOnly";
 import type { RestingReason } from "./protocol";
 import { runAgent, type AgentEvent, type Exchange, type Outcome } from "./runAgent";
 
@@ -13,11 +14,14 @@ export interface ToolStep {
   output: string | null;
 }
 
+/** "measured" is a run of the browser tools alone, with no model and so no written answer. */
+export type RunOutcome = Outcome | { status: "measured" };
+
 export interface Run {
   prompt: string;
   steps: ToolStep[];
   /** Null while the run is still going. */
-  outcome: Outcome | null;
+  outcome: RunOutcome | null;
 }
 
 export type Availability =
@@ -89,7 +93,24 @@ export function useAgent(open: boolean, runTool: RunTool) {
     },
     [runs, runTool],
   );
+  const measure = useCallback(
+    async (prompt: string, hasMessages: boolean) => {
+      const calls = toolsFor(prompt, hasMessages);
+      setRuns((current) => [...current, { prompt, steps: [], outcome: null }]);
+      await runCalls(calls, runTool, (event) =>
+        setRuns((current) =>
+          updateLast(current, (run) => ({ ...run, steps: withEvent(run.steps, event) })),
+        ),
+      );
+      const outcome: RunOutcome =
+        calls.length > 0
+          ? { status: "measured" }
+          : { status: "failed", message: NOTHING_TO_MEASURE };
+      setRuns((current) => updateLast(current, (run) => ({ ...run, outcome })));
+    },
+    [runTool],
+  );
   const startAgain = useCallback(() => setRuns([]), []);
 
-  return { availability, runs, callsLeft, ask, startAgain };
+  return { availability, runs, callsLeft, ask, measure, startAgain };
 }

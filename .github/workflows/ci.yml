@@ -56,3 +56,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build web
+      - run: docker compose up -d web
+      - name: Check the page and a model file are served
+        run: |
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS -o /dev/null http://localhost:3000
+          curl -fsS http://localhost:3000/models/sentiment/metrics.json

@@ -4,6 +4,8 @@ const CACHE_FOR_A_YEAR = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The Docker image sets this so it only carries the files the server needs.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   webpack: (config) => {
     // Transformers.js also ships Node only backends that the browser bundle must skip.
     config.resolve.alias = {

@@ -3,7 +3,7 @@
 Endpoints:
     GET  /            health check
     GET  /model-info  model name and label list
-    POST /analyse     accepts {"text": str}, returns {"label", "score", "text"}
+    POST /analyse     accepts {"text": str}, returns the label and all three scores
 
 Run locally:
     uvicorn api:app --reload --port 8000
@@ -33,10 +33,26 @@ class AnalyseRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
 
 
+class Scores(BaseModel):
+    positive: float
+    neutral: float
+    negative: float
+
+
 class AnalyseResponse(BaseModel):
     text: str
     label: str
     score: float
+    scores: Scores
+
+
+def _to_response(result: SentimentResult) -> AnalyseResponse:
+    return AnalyseResponse(
+        text=result.text,
+        label=result.label,
+        score=result.score,
+        scores=Scores(**result.scores),
+    )
 
 
 @app.get("/")
@@ -55,7 +71,7 @@ def model_info() -> dict[str, object]:
 @app.post("/analyse", response_model=AnalyseResponse)
 def analyse(req: AnalyseRequest) -> AnalyseResponse:
     try:
-        result: SentimentResult = analyser.analyse(req.text)
+        return _to_response(analyser.analyse(req.text))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return AnalyseResponse(text=result.text, label=result.label, score=result.score)
+

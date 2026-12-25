@@ -11,16 +11,16 @@ from pydantic import ValidationError
 
 import sentiment
 
+_SCORES = [
+    {"label": "positive", "score": 0.9},
+    {"label": "neutral", "score": 0.07},
+    {"label": "negative", "score": 0.03},
+]
+
 
 def _fake_pipeline(*_args: object, **_kwargs: object):
-    def run(text: str) -> list[list[dict[str, object]]]:
-        return [
-            [
-                {"label": "positive", "score": 0.9},
-                {"label": "neutral", "score": 0.07},
-                {"label": "negative", "score": 0.03},
-            ]
-        ]
+    def run(texts: list[str]) -> list[list[dict[str, object]]]:
+        return [_SCORES for _ in texts]
 
     return run
 
@@ -51,6 +51,13 @@ def test_analyse_returns_top_label(api: ModuleType) -> None:
     assert resp.text == "Great work"
 
 
+def test_analyse_returns_all_three_scores(api: ModuleType) -> None:
+    resp = api.analyse(api.AnalyseRequest(text="Great work"))
+    assert resp.scores.model_dump() == pytest.approx(
+        {"positive": 0.9, "neutral": 0.07, "negative": 0.03}
+    )
+
+
 def test_analyse_whitespace_returns_400(api: ModuleType) -> None:
     with pytest.raises(HTTPException) as exc:
         api.analyse(api.AnalyseRequest(text="   "))
@@ -66,3 +73,4 @@ def test_request_length_limits(api: ModuleType, text: str) -> None:
 def test_request_accepts_max_length(api: ModuleType) -> None:
     req = api.AnalyseRequest(text="x" * 2000)
     assert len(req.text) == 2000
+

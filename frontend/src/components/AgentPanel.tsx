@@ -1,0 +1,230 @@
+"use client";
+
+import { useCallback, useState, type FormEvent } from "react";
+import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
+import type { RestingReason } from "@/agent/protocol";
+import { runTool, type Analysers } from "@/agent/runTool";
+import { useAgent, type Availability, type Run, type ToolStep } from "@/agent/useAgent";
+import type { ModelStatus } from "@/analysis/client";
+import { BUTTON } from "./buttonStyle";
+import { Card } from "./Card";
+import { waitingMessage } from "./waitingMessage";
+
+const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-400";
+
+const EXAMPLE_REQUESTS = [
+  {
+    name: "Explain a score",
+    prompt:
+      'Explain why this reads as negative: "The update broke everything again and support never replied."',
+  },
+  {
+    name: "Rewrite more positively",
+    prompt:
+      'Rewrite this to sound more positive and score both versions: "Your order is late and we cannot say when it will arrive."',
+  },
+  {
+    name: "Ask about loaded messages",
+    prompt: "What are people unhappy about in the messages I loaded in the Search tab?",
+  },
+];
+
+const STEP_NAMES: Record<string, string> = {
+  classify: "Scored the sentiment",
+  emotions: "Read the emotions",
+  labels: "Read the intent, topic and tone",
+  sentences: "Scored each sentence",
+  word_impact: "Measured each word",
+  search: "Searched the loaded messages",
+};
+
+const RESTING_DETAIL: Record<RestingReason, string> = {
+  "not-configured": "No AI key has been added to this deployment yet.",
+  "visitor-limit": `You have used your ${VISITOR_DAILY_CALLS} AI calls for today. They come back at midnight UTC.`,
+  "daily-cap": "Today's allowance of AI calls has been used by visitors. It comes back at midnight UTC.",
+  unavailable: "The AI service did not answer just now. Try again in a minute.",
+};
+
+interface Props extends Analysers {
+  /** Whether the tab is showing. The AI route is not contacted before it first is. */
+  open: boolean;
+  labelStatus: ModelStatus;
+}
+
+function canAsk(availability: Availability): boolean {
+  if (availability.state === "resting") return availability.reason === "unavailable";
+  return availability.state === "ready";
+}
+
+export function AgentPanel({ open, labelStatus, ...analysers }: Props) {
+  const { classify, readEmotions, shareLabels, embed, searchIndex } = analysers;
+  const runBrowserTool = useCallback(
+    (name: string, input: Record<string, unknown>) =>
+      runTool(name, input, { classify, readEmotions, shareLabels, embed, searchIndex }),
+    [classify, readEmotions, shareLabels, embed, searchIndex],
+  );
+  const { availability, run, callsLeft, ask } = useAgent(open, runBrowserTool);
+  const [prompt, setPrompt] = useState("");
+
+  const running = run !== null && run.outcome === null;
+  const request = prompt.trim();
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    ask(request);
+  }
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <Card>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <textarea
+            value={prompt}
+            onChange={(event) => setPrompt(event.target.value)}
+            placeholder="Ask for something in plain English, with the text in quotes..."
+            rows={5}
+            maxLength={MAX_TEXT_LENGTH}
+            aria-label="What to ask the AI"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+          />
+          <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+            <button
+              type="submit"
+              disabled={!request || running || !canAsk(availability)}
+              className={BUTTON}
+            >
+              {running ? "Working..." : "Ask"}
+            </button>
+            {callsLeft !== null && (
+              <span className="text-xs tabular-nums text-zinc-400">
+                {callsLeft} of {VISITOR_DAILY_CALLS} AI calls left for you today
+              </span>
+            )}
+          </div>
+        </form>
+
+        <div className="mt-6">
+          <p className={HEADING}>Try one</p>
+          <ul className="flex flex-wrap gap-2">
+            {EXAMPLE_REQUESTS.map((example) => (
+              <li key={example.name}>
+                <button
+                  type="button"
+                  onClick={() => setPrompt(example.prompt)}
+                  className="rounded-xl border border-zinc-200 px-3 py-1.5 text-left text-sm text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-zinc-50"
+                >
+                  {example.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="mt-6 text-xs text-zinc-400">
+          This tab is the one place where text leaves your browser: your request and the tool
+          results go to the Claude API to be answered, and nothing is stored on a server. Claude
+          plans and writes. Every number is still measured by the small models in your browser.
+        </p>
+      </Card>
+
+      <Card aria-live="polite" aria-label="AI answer">
+        {availability.state === "resting" && <Resting reason={availability.reason} />}
+        {run ? (
+          <RunView run={run} labelStatus={labelStatus} />
+        ) : (
+          availability.state !== "resting" && (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Ask for an explanation, a rewrite or a summary. The model chooses which tools to
+              run, they run in your browser, and each step appears here with its numbers.
+            </p>
+          )
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function Resting({ reason }: { reason: RestingReason }) {
+  return (
+    <div role="status" className="mb-4 last:mb-0">
+      <p className="font-medium text-zinc-700 dark:text-zinc-200">
+        AI features are resting, the rest still works.
+      </p>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{RESTING_DETAIL[reason]}</p>
+    </div>
+  );
+}
+
+function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
+  const { prompt, steps, outcome } = run;
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className={HEADING}>You asked</h2>
+        <p className="break-words text-sm text-zinc-800 dark:text-zinc-200">{prompt}</p>
+      </div>
+
+      {steps.length > 0 && (
+        <div>
+          <h2 className={HEADING}>Steps</h2>
+          <ol className="space-y-4">
+            {steps.map((step, position) => (
+              <StepRow key={step.id} step={step} number={position + 1} labelStatus={labelStatus} />
+            ))}
+          </ol>
+        </div>
+      )}
+
+      {outcome === null && steps.every((step) => step.output !== null) && (
+        <p className="text-sm text-zinc-400">Thinking...</p>
+      )}
+      {outcome?.status === "answered" && (
+        <div>
+          <h2 className={HEADING}>Answer</h2>
+          <p className="whitespace-pre-wrap break-words leading-relaxed text-zinc-900 dark:text-zinc-100">
+            {outcome.text}
+          </p>
+        </div>
+      )}
+      {outcome?.status === "failed" && (
+        <p role="alert" className="text-sm text-negative">
+          {outcome.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface StepRowProps {
+  step: ToolStep;
+  number: number;
+  labelStatus: ModelStatus;
+}
+
+function StepRow({ step, number, labelStatus }: StepRowProps) {
+  const input = Object.values(step.input).find((value) => typeof value === "string");
+  const waiting =
+    step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
+
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold tabular-nums text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"
+      >
+        {number}
+      </span>
+      <div className="min-w-0 text-sm">
+        <p className="font-medium text-zinc-800 dark:text-zinc-100">
+          {STEP_NAMES[step.name] ?? step.name}
+        </p>
+        {input && (
+          <p className="break-words text-zinc-500 dark:text-zinc-400">&ldquo;{input}&rdquo;</p>
+        )}
+        <p className="mt-1 whitespace-pre-wrap break-words tabular-nums text-zinc-700 dark:text-zinc-300">
+          {step.output ?? waiting}
+        </p>
+      </div>
+    </li>
+  );
+}

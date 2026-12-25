@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
+import { AgentPanel } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
@@ -44,6 +45,17 @@ export function SentimentApp() {
       </div>
       <div hidden={mode !== "search"}>
         <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
+      </div>
+      <div hidden={mode !== "agent"}>
+        <AgentPanel
+          open={mode === "agent"}
+          labelStatus={labelStatus}
+          classify={classify}
+          readEmotions={readEmotions}
+          shareLabels={shareLabels}
+          embed={embed}
+          searchIndex={searchIndex}
+        />
       </div>
     </div>
   );

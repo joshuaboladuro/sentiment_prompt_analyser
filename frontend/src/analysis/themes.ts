@@ -127,12 +127,27 @@ export function themeName(messages: string[], theme: Theme): string {
   return words.length > 0 ? words.join(", ") : "Similar messages";
 }
 
+/**
+ * A name for every theme, in order. Themes that would share a name are numbered, so each one
+ * can still be told apart in a list or a CSV column.
+ */
+export function themeNames(messages: string[], themes: Theme[]): string[] {
+  const names = themes.map((theme) => themeName(messages, theme));
+  const uses = new Map<string, number>();
+  return names.map((name) => {
+    if (names.indexOf(name) === names.lastIndexOf(name)) return name;
+    const use = (uses.get(name) ?? 0) + 1;
+    uses.set(name, use);
+    return `${name} ${use}`;
+  });
+}
+
 /** The name of the theme each message fell into, or null for a message outside every theme. */
 export function themeOfEachMessage(messages: string[], themes: Theme[]): (string | null)[] {
-  const names: (string | null)[] = messages.map(() => null);
-  for (const theme of themes) {
-    const name = themeName(messages, theme);
-    for (const member of theme.members) names[member] = name;
-  }
-  return names;
+  const ofEach: (string | null)[] = messages.map(() => null);
+  const names = themeNames(messages, themes);
+  themes.forEach((theme, position) => {
+    for (const member of theme.members) ofEach[member] = names[position];
+  });
+  return ofEach;
 }

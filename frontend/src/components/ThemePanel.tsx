@@ -8,7 +8,7 @@ import {
   MIN_SIMILARITY,
   MIN_THEME_SIZE,
   findThemes,
-  themeName,
+  themeNames,
   type Theme,
 } from "@/analysis/themes";
 import { LABELS } from "@/analysis/types";
@@ -72,7 +72,10 @@ export function ThemePanel({ results, themes, onThemes, embed }: Props) {
 }
 
 function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[] }) {
-  const messages = results.map((result) => result.text);
+  const names = themeNames(
+    results.map((result) => result.text),
+    themes,
+  );
   const grouped = themes.reduce((sum, theme) => sum + theme.members.length, 0);
 
   return (
@@ -84,12 +87,7 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
       ) : (
         <ol className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {themes.map((theme, position) => (
-            <ThemeCard
-              key={position}
-              theme={theme}
-              results={results}
-              name={themeName(messages, theme)}
-            />
+            <ThemeCard key={position} theme={theme} results={results} name={names[position]} />
           ))}
         </ol>
       )}

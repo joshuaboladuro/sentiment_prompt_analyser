@@ -1,0 +1,72 @@
+import { strongestEmotions, type Emotion } from "@/analysis/emotions";
+import type { GroupReading } from "@/analysis/labels";
+import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
+import type { SearchHit } from "@/analysis/search";
+import { LABELS, type Scores, type SentimentResult } from "@/analysis/types";
+import type { WordImpact } from "@/analysis/wordImpact";
+import { MAX_TEXT_LENGTH } from "./limits";
+
+// Tool results are plain sentences rather than JSON, so the model and the
+// visitor read exactly the same thing.
+
+const EMOTIONS_SHOWN = 5;
+const LABELS_SHOWN = 3;
+const WORDS_SHOWN = 8;
+const QUOTE_LENGTH = 120;
+
+function quote(text: string): string {
+  const clipped = text.length > QUOTE_LENGTH ? `${text.slice(0, QUOTE_LENGTH - 3)}...` : text;
+  return `"${clipped}"`;
+}
+
+function percent(share: number): string {
+  return `${(share * 100).toFixed(1)}%`;
+}
+
+export function describeScores(scores: Scores): string {
+  const tenths = toTenths(scores);
+  return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
+}
+
+export function describeEmotions(emotions: Emotion[]): string {
+  const strongest = strongestEmotions(emotions, EMOTIONS_SHOWN)
+    .map(({ label, score, detected }) => `${label} ${percent(score)}${detected ? " (clear)" : ""}`)
+    .join(", ");
+  return `${strongest}. Each emotion is scored on its own, so these do not total 100%.`;
+}
+
+export function describeLabels(readings: GroupReading[]): string {
+  return readings
+    .map(({ name, ranked }) => {
+      const top = ranked.slice(0, LABELS_SHOWN);
+      return `${name}: ${top.map(({ label, tenths }) => `${label} ${formatTenths(tenths)}`).join(", ")}`;
+    })
+    .join("\n");
+}
+
+export function describeSentences(sentences: SentimentResult[]): string {
+  return sentences
+    .map(({ text, scores }, index) => `${index + 1}. ${quote(text)} ${describeScores(scores)}`)
+    .join("\n");
+}
+
+export function describeWordImpact(words: WordImpact[]): string {
+  const measured = words
+    .filter((word): word is WordImpact & { impact: number } => word.impact !== null)
+    .sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+    .slice(0, WORDS_SHOWN);
+  if (measured.length === 0) return "The text is too short to measure word by word.";
+
+  const moves = measured.map(({ text, impact }) => `"${text}" ${formatPoints(impact)}`).join(", ");
+  return `Points each word moves the text towards positive (+) or negative (\u2212), largest first: ${moves}`;
+}
+
+export function describeHits(hits: SearchHit[]): string {
+  const lines = hits.map(({ text, similarity }) => `${similarity.toFixed(3)} ${quote(text)}`);
+  return ["Closest messages, with cosine similarity:", ...lines].join("\n");
+}
+
+/** The route refuses a tool result longer than its text limit, so long ones are cut short. */
+export function fitResult(result: string): string {
+  return result.length > MAX_TEXT_LENGTH ? `${result.slice(0, MAX_TEXT_LENGTH - 3)}...` : result;
+}

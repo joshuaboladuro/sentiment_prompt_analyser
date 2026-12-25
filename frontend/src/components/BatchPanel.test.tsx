@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { parseCsv } from "@/analysis/csv";
+import { groupByMeaning } from "@/analysis/grouping";
 import type { Emotion } from "@/analysis/emotions";
 import type { Scores } from "@/analysis/types";
 import { BatchPanel } from "./BatchPanel";
@@ -20,7 +21,14 @@ function type(text: string) {
 test("scores each line and shows the split by top label", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE, POSITIVE, POSITIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[JOY], [ANGER], [JOY], []]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   type("Loved it\nAwful\n\nGreat\nBrilliant");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 4 messages" }));
@@ -40,7 +48,14 @@ test("scores each line and shows the split by top label", async () => {
 });
 
 test("fills in made up examples to try", () => {
-  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={vi.fn()}
+      readEmotions={vi.fn()}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
 
@@ -48,7 +63,14 @@ test("fills in made up examples to try", () => {
 });
 
 test("loads the message column of an uploaded CSV and says which it read", async () => {
-  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={vi.fn()}
+      readEmotions={vi.fn()}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
   const file = new File(["id,review,stars\n1,Loved it,5\n2,Awful,1\n"], "export.csv");
 
   fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
@@ -65,7 +87,14 @@ test("loads the message column of an uploaded CSV and says which it read", async
 test("charts the results over time when an uploaded CSV has dates", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
   const file = new File(["date,review\n2026-10-05,Loved it\n2026-10-06,Awful\n"], "dated.csv");
 
   fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
@@ -85,7 +114,14 @@ test("keeps the dates in the download after the box is edited", async () => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
   const file = new File(["date,review\n2026-10-05,Loved it\n,Awful\n"], "dated.csv");
   fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
     target: { files: [file] },
@@ -105,7 +141,14 @@ test("keeps the dates in the download after the box is edited", async () => {
 test("draws no chart once the dated messages have been edited", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[]]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
   type("Loved it");
@@ -118,7 +161,14 @@ test("draws no chart once the dated messages have been edited", async () => {
 test("does not offer themes for a batch too small to have one", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   type("Loved it\nAwful");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 2 messages" }));
@@ -131,7 +181,14 @@ test("forgets its themes when the batch is analysed again", async () => {
   const classify = vi.fn().mockResolvedValue([NEGATIVE, NEGATIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], [], []]);
   const embed = async (texts: string[]) => texts.map(() => [1, 0]);
-  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={readEmotions}
+      embed={embed}
+      groupByMeaning={async (embeddings) => groupByMeaning(embeddings)}
+    />,
+  );
   type("Parcel late\nLate parcel again\nMy parcel was late");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 3 messages" }));
   fireEvent.click(await screen.findByRole("button", { name: "Group similar messages" }));
@@ -157,7 +214,14 @@ const noEmotions = async (texts: string[]) => texts.map(() => []);
 
 test("stops a long batch on request and keeps what was scored", async () => {
   const { classify, releaseChunk } = heldClassifier();
-  render(<BatchPanel classify={classify} readEmotions={noEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
   type(Array.from({ length: 60 }, (_, index) => `line ${index}`).join("\n"));
   fireEvent.click(screen.getByRole("button", { name: "Analyse 60 messages" }));
 
@@ -177,7 +241,14 @@ test("stops a long batch on request and keeps what was scored", async () => {
 
 test("keeps the dates of the messages scored before a stop", async () => {
   const { classify, releaseChunk } = heldClassifier();
-  render(<BatchPanel classify={classify} readEmotions={noEmotions} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
   fireEvent.click(screen.getByRole("button", { name: "Analyse 30 messages" }));
 
@@ -189,14 +260,28 @@ test("keeps the dates of the messages scored before a stop", async () => {
 });
 
 test("will not run with nothing to analyse", () => {
-  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={vi.fn()}
+      readEmotions={vi.fn()}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   const button = screen.getByRole("button", { name: "Analyse 0 messages" }) as HTMLButtonElement;
   expect(button.disabled).toBe(true);
 });
 
 test("explains the limit instead of running an oversized batch", () => {
-  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
+  render(
+    <BatchPanel
+      classify={vi.fn()}
+      readEmotions={vi.fn()}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
 
   type(Array.from({ length: MAX_MESSAGES + 1 }, (_, index) => `line ${index}`).join("\n"));
 
@@ -210,6 +295,7 @@ test("reports a failed batch", async () => {
       classify={classify}
       readEmotions={vi.fn().mockResolvedValue([[]])}
       embed={vi.fn()}
+      groupByMeaning={vi.fn()}
     />,
   );
 

@@ -13,8 +13,16 @@ import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
 
 export function SentimentApp() {
-  const { status, embeddingStatus, labelStatus, classify, readEmotions, embed, shareLabels } =
-    useAnalysis();
+  const {
+    status,
+    embeddingStatus,
+    labelStatus,
+    classify,
+    readEmotions,
+    embed,
+    shareLabels,
+    groupByMeaning,
+  } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
   const [agentPrompt, setAgentPrompt] = useState("");
@@ -49,7 +57,12 @@ export function SentimentApp() {
           <ComparePanel classify={classify} embed={embed} />
         </ModePanel>
         <ModePanel mode="batch" active={mode}>
-          <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
+          <BatchPanel
+            classify={classify}
+            readEmotions={readEmotions}
+            embed={embed}
+            groupByMeaning={groupByMeaning}
+          />
         </ModePanel>
         <ModePanel mode="search" active={mode}>
           <SearchPanel

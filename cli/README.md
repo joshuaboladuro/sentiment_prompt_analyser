@@ -1,0 +1,80 @@
+# Command line tool
+
+Scores a file of messages for sentiment and emotion from a terminal, using the
+same small model files the web app runs in the browser. Nothing is downloaded
+and nothing leaves your machine.
+
+## Install
+
+You need Python 3.10 or newer. From the root of the repo:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e cli
+```
+
+That installs `onnxruntime`, `tokenizers` and `numpy`. There is no PyTorch to
+install and no GPU needed.
+
+## Use
+
+```bash
+spa examples/reviews.csv
+```
+
+```
+30 messages scored
+
+  positive     13   43.4%
+  neutral      10   33.3%
+  negative      7   23.3%
+
+Clearest emotions: admiration 8, disappointment 2, curiosity 2, sadness 1, gratitude 1
+
+Most negative:
+   99.4%  Stopped working after two days. Really disappointed.
+   ...
+
+Wrote examples/reviews.scored.csv
+```
+
+The results file has one row per message with the columns `text`, `label`,
+`positive_percent`, `neutral_percent`, `negative_percent`, `emotion` and
+`emotion_percent`, the same layout the Batch tab of the web app downloads. The
+three percentages always add up to 100.0.
+
+| Option | What it does |
+| --- | --- |
+| `spa messages.txt` | One message per line |
+| `spa reviews.csv` | First column of a CSV. A header called text, message, review, comment or feedback is skipped |
+| `--column NAME` | Read the CSV column with this header instead |
+| `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
+| `--no-emotions` | Skip the emotion model |
+| `--text "..."` | Score one message and print it, without writing a file |
+| `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
+
+## How it matches the web app
+
+- It loads the same ONNX files from `frontend/public/models`, so there is one copy of each model in the repo.
+- User names and links are masked before scoring, and percentages are rounded with the same largest remainder rule.
+- Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
+- The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
+
+8 bit arithmetic is not identical on every runtime, so a score here can differ
+slightly from the one the browser shows for the same message. On the 45
+messages in [`examples/`](../examples), every label matched Chromium's, the
+sentiment percentages were within 0.7 points and the emotion percentages within
+3.3. Two messages had an emotion just over its threshold here and just under it
+in the browser.
+
+## Tests
+
+```bash
+pip install -e "cli[dev]"
+cd cli
+ruff check .
+pytest
+```
+
+The tests run the real model files, which takes about a second.

@@ -1,0 +1,106 @@
+"""The small ONNX models the web app runs in the browser, loaded from the same files."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+from tokenizers import Tokenizer
+
+LABELS = ("positive", "neutral", "negative")
+MAX_TOKENS = 512
+NO_EMOTION = "neutral"
+
+_USER = re.compile(r"@\w+")
+_LINK = re.compile(r"https?://\S+")
+
+
+def normalise(text: str) -> str:
+    """Mask user names and links the way the TweetEval training data does."""
+    return _LINK.sub("http", _USER.sub("@user", text))
+
+
+@dataclass(frozen=True)
+class Emotion:
+    label: str
+    score: float
+
+
+class _Encoder:
+    """A tokenizer and an ONNX session that turn one text into model output.
+
+    Texts go through one at a time on purpose. The 8 bit models pick their number
+    ranges from the whole input, padding included, so a message scored in a batch
+    would come out slightly different from the same message scored alone.
+    """
+
+    def __init__(self, model_dir: Path) -> None:
+        self._tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
+        # The files carry the shorter limits and fixed padding used in training.
+        self._tokenizer.enable_truncation(max_length=MAX_TOKENS)
+        self._tokenizer.no_padding()
+        self._session = ort.InferenceSession(
+            str(model_dir / "onnx" / "model_quantized.onnx"), providers=["CPUExecutionProvider"]
+        )
+        self._inputs = {node.name for node in self._session.get_inputs()}
+
+    def run(self, text: str) -> np.ndarray:
+        encoded = self._tokenizer.encode(text)
+        arrays = {
+            "input_ids": encoded.ids,
+            "attention_mask": encoded.attention_mask,
+            "token_type_ids": encoded.type_ids,
+        }
+        feeds = {
+            name: np.array([values], dtype=np.int64)
+            for name, values in arrays.items()
+            if name in self._inputs
+        }
+        return self._session.run(None, feeds)[0][0]
+
+
+class SentimentModel:
+    def __init__(self, models_dir: Path) -> None:
+        model_dir = models_dir / "sentiment"
+        self._encoder = _Encoder(model_dir)
+        id2label = json.loads((model_dir / "config.json").read_text())["id2label"]
+        column = {label: int(index) for index, label in id2label.items()}
+        self._columns = [column[label] for label in LABELS]
+
+    def score(self, text: str) -> dict[str, float]:
+        """Return the probability of each label."""
+        logits = self._encoder.run(normalise(text))[self._columns]
+        shifted = np.exp(logits - logits.max())
+        probabilities = shifted / shifted.sum()
+        return dict(zip(LABELS, map(float, probabilities), strict=True))
+
+
+class EmotionModel:
+    """28 logistic regressions over MiniLM sentence embeddings."""
+
+    def __init__(self, models_dir: Path) -> None:
+        self._encoder = _Encoder(models_dir / "embeddings")
+        head = json.loads((models_dir / "emotions" / "head.json").read_text())
+        self._labels: list[str] = head["labels"]
+        self._thresholds = np.array(head["thresholds"])
+        self._weights = np.array(head["weights"])
+        self._biases = np.array(head["biases"])
+
+    def embed(self, text: str) -> np.ndarray:
+        """The mean of the token vectors, scaled to unit length."""
+        pooled = self._encoder.run(text).mean(axis=0)
+        return pooled / np.linalg.norm(pooled)
+
+    def clearest(self, text: str) -> Emotion | None:
+        """The strongest emotion that reaches its threshold, if any does."""
+        scores = 1 / (1 + np.exp(-(self._weights @ self.embed(text) + self._biases)))
+        present = scores >= self._thresholds
+        present[self._labels.index(NO_EMOTION)] = False
+        if not present.any():
+            return None
+        best = int(np.where(present, scores, -1.0).argmax())
+        return Emotion(self._labels[best], float(scores[best]))

@@ -1,4 +1,5 @@
 import { parseCsv, toCsv } from "./csv";
+import { clearestEmotion, type Emotion } from "./emotions";
 import { toTenths } from "./percent";
 import { LABELS, topLabel, type Label, type Scores, type SentimentResult } from "./types";
 
@@ -6,7 +7,15 @@ export const MAX_MESSAGES = 1000;
 const CHUNK_SIZE = 25;
 const HEADER_NAMES = new Set(["text", "message", "review", "comment", "feedback"]);
 
-type Classify = (texts: string[]) => Promise<Scores[]>;
+export interface BatchModels {
+  classify: (texts: string[]) => Promise<Scores[]>;
+  readEmotions: (texts: string[]) => Promise<Emotion[][]>;
+}
+
+export interface BatchResult extends SentimentResult {
+  /** The clearest emotion in the message, or null when none was detected or could be read. */
+  emotion: Emotion | null;
+}
 
 export function messagesFromLines(text: string): string[] {
   return text
@@ -23,17 +32,27 @@ export function messagesFromCsv(text: string): string[] {
   return HEADER_NAMES.has(messages[0]?.toLowerCase()) ? messages.slice(1) : messages;
 }
 
-/** Scores messages a chunk at a time so progress can be shown and the worker stays responsive. */
-export async function classifyInChunks(
+/** Analyses messages a chunk at a time so progress can be shown and the worker stays responsive. */
+export async function analyseInChunks(
   messages: string[],
-  classify: Classify,
+  { classify, readEmotions }: BatchModels,
   onProgress: (done: number) => void,
-): Promise<SentimentResult[]> {
-  const results: SentimentResult[] = [];
+): Promise<BatchResult[]> {
+  const results: BatchResult[] = [];
   for (let start = 0; start < messages.length; start += CHUNK_SIZE) {
     const chunk = messages.slice(start, start + CHUNK_SIZE);
-    const scores = await classify(chunk);
-    chunk.forEach((text, index) => results.push({ text, scores: scores[index] }));
+    const [scores, emotions] = await Promise.all([
+      classify(chunk),
+      // Sentiment is the point of a batch, so it still completes if the emotion model is unavailable.
+      readEmotions(chunk).catch(() => null),
+    ]);
+    chunk.forEach((text, index) =>
+      results.push({
+        text,
+        scores: scores[index],
+        emotion: emotions ? clearestEmotion(emotions[index]) : null,
+      }),
+    );
     onProgress(results.length);
   }
   return results;
@@ -67,14 +86,31 @@ function neutraliseFormula(text: string): string {
   return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
-export function resultsToCsv(results: SentimentResult[]): string {
-  const header = ["text", "label", ...LABELS.map((label) => `${label}_percent`)];
-  const rows = results.map(({ text, scores }) => {
+/** Counts the clearest emotion of each message, most common first. */
+export function countEmotions(results: BatchResult[]): [label: string, count: number][] {
+  const counts = new Map<string, number>();
+  for (const { emotion } of results) {
+    if (emotion) counts.set(emotion.label, (counts.get(emotion.label) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}
+
+export function resultsToCsv(results: BatchResult[]): string {
+  const header = [
+    "text",
+    "label",
+    ...LABELS.map((label) => `${label}_percent`),
+    "emotion",
+    "emotion_percent",
+  ];
+  const rows = results.map(({ text, scores, emotion }) => {
     const tenths = toTenths(scores);
     return [
       neutraliseFormula(text),
       topLabel(scores),
       ...LABELS.map((label) => (tenths[label] / 10).toFixed(1)),
+      emotion?.label ?? "",
+      emotion ? (emotion.score * 100).toFixed(1) : "",
     ];
   });
   return toCsv([header, ...rows]);

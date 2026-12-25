@@ -1,12 +1,25 @@
+import type { Emotion } from "./emotions";
 import type { Scores } from "./types";
 
-export interface ClassifyRequest {
+export type ModelName = "sentiment" | "emotions";
+
+/** What each task answers with, one entry per text. */
+export interface TaskOutput {
+  classify: Scores[];
+  emotions: Emotion[][];
+}
+
+export type Task = keyof TaskOutput;
+
+export interface AnalysisRequest {
   id: number;
+  task: Task;
   texts: string[];
 }
 
 export type WorkerMessage =
-  | { type: "progress"; loadedBytes: number; totalBytes: number }
-  | { type: "ready" }
-  | { type: "result"; id: number; scores: Scores[] }
-  | { type: "error"; id?: number; message: string };
+  | { type: "progress"; model: ModelName; loadedBytes: number; totalBytes: number }
+  | { type: "ready"; model: ModelName }
+  | { type: "result"; id: number; output: TaskOutput[Task] }
+  | { type: "error"; id: number; message: string }
+  | { type: "load-error"; model: ModelName; message: string };

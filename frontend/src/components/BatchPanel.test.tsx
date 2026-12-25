@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { MAX_MESSAGES } from "@/analysis/batch";
+import type { Emotion } from "@/analysis/emotions";
 import type { Scores } from "@/analysis/types";
 import { BatchPanel } from "./BatchPanel";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
 const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
+const JOY: Emotion = { label: "joy", score: 0.7, detected: true };
+const ANGER: Emotion = { label: "anger", score: 0.6, detected: true };
 
 function type(text: string) {
   fireEvent.change(screen.getByLabelText("Messages to analyse, one per line"), {
@@ -15,7 +18,8 @@ function type(text: string) {
 
 test("scores each line and shows the split by top label", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE, POSITIVE, POSITIVE]);
-  render(<BatchPanel classify={classify} />);
+  const readEmotions = vi.fn().mockResolvedValue([[JOY], [ANGER], [JOY], []]);
+  render(<BatchPanel classify={classify} readEmotions={readEmotions} />);
 
   type("Loved it\nAwful\n\nGreat\nBrilliant");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 4 messages" }));
@@ -25,18 +29,21 @@ test("scores each line and shows the split by top label", async () => {
   expect(within(results).getByText("75.0%")).toBeTruthy();
   expect(within(results).getByText("3 of 4")).toBeTruthy();
   expect(within(results).getAllByRole("row")).toHaveLength(5);
+  const common = within(results).getAllByRole("listitem").map((item) => item.textContent);
+  expect(common).toEqual(["joy 2", "anger 1"]);
+  expect(within(results).getByText("None clear")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download results as CSV" })).toBeTruthy();
 });
 
 test("will not run with nothing to analyse", () => {
-  render(<BatchPanel classify={vi.fn()} />);
+  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} />);
 
   const button = screen.getByRole("button", { name: "Analyse 0 messages" }) as HTMLButtonElement;
   expect(button.disabled).toBe(true);
 });
 
 test("explains the limit instead of running an oversized batch", () => {
-  render(<BatchPanel classify={vi.fn()} />);
+  render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} />);
 
   type(Array.from({ length: MAX_MESSAGES + 1 }, (_, index) => `line ${index}`).join("\n"));
 
@@ -45,7 +52,7 @@ test("explains the limit instead of running an oversized batch", () => {
 
 test("reports a failed batch", async () => {
   const classify = vi.fn().mockRejectedValue(new Error("model missing"));
-  render(<BatchPanel classify={classify} />);
+  render(<BatchPanel classify={classify} readEmotions={vi.fn().mockResolvedValue([[]])} />);
 
   type("Loved it");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 1 message" }));

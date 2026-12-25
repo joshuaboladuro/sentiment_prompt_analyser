@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
+import type { Emotion } from "@/analysis/emotions";
 import { readSharedText } from "@/analysis/shareLink";
 import type { Scores } from "@/analysis/types";
+import { useEmotions } from "@/analysis/useEmotions";
 import { useHistory } from "@/analysis/useHistory";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
@@ -18,9 +20,11 @@ const MAX_LENGTH = 2000;
 interface Props {
   status: ModelStatus;
   classify: (texts: string[]) => Promise<Scores[]>;
+  emotionStatus: ModelStatus;
+  readEmotions: (texts: string[]) => Promise<Emotion[][]>;
 }
 
-export function SinglePanel({ status, classify }: Props) {
+export function SinglePanel({ status, classify, emotionStatus, readEmotions }: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
   useEffect(() => {
@@ -29,6 +33,7 @@ export function SinglePanel({ status, classify }: Props) {
   }, []);
 
   const words = useWordImpact(result?.overall ?? null, classify);
+  const emotions = useEmotions(result?.overall.text ?? null, readEmotions);
   const { history, clear } = useHistory(result?.overall ?? null);
 
   return (
@@ -71,6 +76,8 @@ export function SinglePanel({ status, classify }: Props) {
         <ResultPanel
           result={result}
           words={words}
+          emotions={emotions}
+          emotionStatus={emotionStatus}
           error={error}
           hasText={text.trim().length > 0}
           status={status}

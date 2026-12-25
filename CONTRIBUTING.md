@@ -56,6 +56,6 @@ A few things that keep the project easy to read:
 
 ## Reporting a problem
 
-Open an issue with the message you typed, what you saw and what you expected.
-If a score looks wrong, say which tab it was in, because the wording of the
-message matters more than anything else.
+Open an issue with the exact message you typed, which tab you were in, what
+you saw and what you expected. Small changes in wording can change a score, so
+the exact text matters.

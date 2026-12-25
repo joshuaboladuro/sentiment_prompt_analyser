@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { withEvent, type ToolStep } from "./useAgent";
+import { lastExchange, withEvent, type Run, type ToolStep } from "./useAgent";
 
 const RUNNING: ToolStep = { id: "a", name: "classify", input: { text: "Hi" }, output: null };
 
@@ -21,4 +21,17 @@ test("ignores events that are not about a step", () => {
   const steps = [RUNNING];
 
   expect(withEvent(steps, { type: "calls-left", count: 3 })).toBe(steps);
+});
+
+test("follows up on the last request only when it was answered", () => {
+  const answered: Run = {
+    prompt: "Score it",
+    steps: [],
+    outcome: { status: "answered", text: "Negative." },
+  };
+  const failed: Run = { prompt: "Again", steps: [], outcome: { status: "failed", message: "No." } };
+
+  expect(lastExchange([answered])).toEqual({ prompt: "Score it", answer: "Negative." });
+  expect(lastExchange([answered, failed])).toBeUndefined();
+  expect(lastExchange([])).toBeUndefined();
 });

@@ -26,6 +26,8 @@ interface Props {
   readEmotions: (texts: string[]) => Promise<Emotion[][]>;
   labelStatus: ModelStatus;
   shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
+  /** Opens the Ask AI tab with a request about the message. */
+  onAskAi: (message: string) => void;
 }
 
 export function SinglePanel({
@@ -35,6 +37,7 @@ export function SinglePanel({
   readEmotions,
   labelStatus,
   shareLabels,
+  onAskAi,
 }: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
@@ -66,6 +69,13 @@ export function SinglePanel({
           </span>
           {text && (
             <span className="flex gap-4">
+              <button
+                type="button"
+                onClick={() => onAskAi(text.trim())}
+                className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+              >
+                Ask AI
+              </button>
               <CopyLinkButton text={text} />
               <button
                 type="button"

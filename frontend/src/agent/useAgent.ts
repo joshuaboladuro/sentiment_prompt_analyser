@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { restingReason, sendTurn } from "./api";
 import type { RestingReason } from "./protocol";
-import { runAgent, type AgentEvent, type Outcome } from "./runAgent";
+import { runAgent, type AgentEvent, type Exchange, type Outcome } from "./runAgent";
 
 export interface ToolStep {
   id: string;
@@ -38,13 +38,25 @@ export function withEvent(steps: ToolStep[], event: AgentEvent): ToolStep[] {
   }
 }
 
+/** The last request and its answer, when there is one to follow up on. */
+export function lastExchange(runs: Run[]): Exchange | undefined {
+  const last = runs.at(-1);
+  return last?.outcome?.status === "answered"
+    ? { prompt: last.prompt, answer: last.outcome.text }
+    : undefined;
+}
+
+function updateLast(runs: Run[], update: (run: Run) => Run): Run[] {
+  return runs.map((run, position) => (position === runs.length - 1 ? update(run) : run));
+}
+
 /**
- * Runs one request at a time through the agent and keeps its steps for the page.
+ * Runs one request at a time through the agent and keeps the conversation for the page.
  * The route is only contacted once the panel has been opened.
  */
 export function useAgent(open: boolean, runTool: RunTool) {
   const [availability, setAvailability] = useState<Availability>({ state: "checking" });
-  const [run, setRun] = useState<Run | null>(null);
+  const [runs, setRuns] = useState<Run[]>([]);
   const [callsLeft, setCallsLeft] = useState<number | null>(null);
   const checked = useRef(false);
 
@@ -58,13 +70,16 @@ export function useAgent(open: boolean, runTool: RunTool) {
 
   const ask = useCallback(
     async (prompt: string) => {
-      setRun({ prompt, steps: [], outcome: null });
+      setRuns((current) => [...current, { prompt, steps: [], outcome: null }]);
       const outcome = await runAgent(prompt, {
+        previous: lastExchange(runs),
         send: sendTurn,
         runTool,
         onEvent(event) {
           if (event.type === "calls-left") setCallsLeft(event.count);
-          setRun((current) => current && { ...current, steps: withEvent(current.steps, event) });
+          setRuns((current) =>
+            updateLast(current, (run) => ({ ...run, steps: withEvent(run.steps, event) })),
+          );
         },
       });
       setAvailability(
@@ -72,10 +87,11 @@ export function useAgent(open: boolean, runTool: RunTool) {
           ? { state: "resting", reason: outcome.reason }
           : { state: "ready" },
       );
-      setRun((current) => current && { ...current, outcome });
+      setRuns((current) => updateLast(current, (run) => ({ ...run, outcome })));
     },
-    [runTool],
+    [runs, runTool],
   );
+  const startAgain = useCallback(() => setRuns([]), []);
 
-  return { availability, run, callsLeft, ask };
+  return { availability, runs, callsLeft, ask, startAgain };
 }

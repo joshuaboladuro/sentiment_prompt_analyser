@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
-import { AgentPanel } from "./AgentPanel";
+import { AgentPanel, explainRequest } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
@@ -16,6 +16,12 @@ export function SentimentApp() {
     useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
+  const [agentPrompt, setAgentPrompt] = useState("");
+
+  const askAboutMessage = (message: string) => {
+    setAgentPrompt(explainRequest(message));
+    setMode("agent");
+  };
 
   return (
     <div className="space-y-6">
@@ -35,6 +41,7 @@ export function SentimentApp() {
           readEmotions={readEmotions}
           labelStatus={labelStatus}
           shareLabels={shareLabels}
+          onAskAi={askAboutMessage}
         />
       </div>
       <div hidden={mode !== "compare"}>
@@ -50,6 +57,8 @@ export function SentimentApp() {
         <AgentPanel
           open={mode === "agent"}
           labelStatus={labelStatus}
+          prompt={agentPrompt}
+          onPrompt={setAgentPrompt}
           classify={classify}
           readEmotions={readEmotions}
           shareLabels={shareLabels}

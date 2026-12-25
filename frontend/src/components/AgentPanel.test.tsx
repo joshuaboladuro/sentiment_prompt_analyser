@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { MAX_TEXT_LENGTH } from "@/agent/limits";
 import type { AgentResponse } from "@/agent/protocol";
-import { AgentPanel } from "./AgentPanel";
+import { AgentPanel, explainRequest } from "./AgentPanel";
 
 const NEGATIVE = { positive: 0.05, neutral: 0.15, negative: 0.8 };
 
@@ -14,18 +16,29 @@ function stubRoute(check: object, ...turns: AgentResponse[]) {
   return fetchMock;
 }
 
-function renderPanel(open = true) {
-  return render(
+function Panel({ open }: { open: boolean }) {
+  const [prompt, setPrompt] = useState("");
+  return (
     <AgentPanel
       open={open}
       labelStatus={{ phase: "ready" }}
+      prompt={prompt}
+      onPrompt={setPrompt}
       classify={async (texts) => texts.map(() => NEGATIVE)}
       readEmotions={vi.fn()}
       shareLabels={vi.fn()}
       embed={vi.fn()}
       searchIndex={null}
-    />,
+    />
   );
+}
+
+function renderPanel(open = true) {
+  return render(<Panel open={open} />);
+}
+
+function answer(text: string, visitorCallsLeft: number): AgentResponse {
+  return { status: "ok", content: [{ type: "text", text }], stopReason: "end_turn", visitorCallsLeft };
 }
 
 function askFor(request: string) {
@@ -61,12 +74,7 @@ test("shows each tool step with its numbers, then the answer and the calls left"
       stopReason: "tool_use",
       visitorCallsLeft: 29,
     },
-    {
-      status: "ok",
-      content: [{ type: "text", text: "It reads as 80.0% negative." }],
-      stopReason: "end_turn",
-      visitorCallsLeft: 28,
-    },
+    answer("It reads as 80.0% negative.", 28),
   );
   renderPanel();
   await screen.findByText(/The model chooses which tools to run/);
@@ -90,7 +98,7 @@ test("sends the tool result back to the route", async () => {
       stopReason: "tool_use",
       visitorCallsLeft: 29,
     },
-    { status: "ok", content: [{ type: "text", text: "Done." }], stopReason: "end_turn", visitorCallsLeft: 28 },
+    answer("Done.", 28),
   );
   renderPanel();
   await screen.findByText(/The model chooses which tools to run/);
@@ -127,4 +135,40 @@ test("fills the box from an example request", async () => {
 
   const box = screen.getByLabelText("What to ask the AI") as HTMLTextAreaElement;
   expect(box.value).toMatch(/^Explain why this reads as negative/);
+});
+
+test("sends the last answer along with a follow up and keeps both on screen", async () => {
+  const fetchMock = stubRoute({ status: "ready" }, answer("It reads as negative.", 29), answer("Kinder now.", 28));
+  renderPanel();
+  await screen.findByText(/The model chooses which tools to run/);
+
+  askFor("Score it");
+  await screen.findByText("It reads as negative.");
+  askFor("Make it kinder");
+  await screen.findByText("Kinder now.");
+
+  const followUp = JSON.parse(fetchMock.mock.calls[2][1]?.body as string);
+  expect(followUp.messages).toHaveLength(3);
+  expect(followUp.messages[1].content[0].text).toBe("It reads as negative.");
+  expect(screen.getByText("It reads as negative.")).toBeTruthy();
+});
+
+test("forgets the conversation when started again", async () => {
+  const fetchMock = stubRoute({ status: "ready" }, answer("First.", 29), answer("Second.", 28));
+  renderPanel();
+  await screen.findByText(/The model chooses which tools to run/);
+  askFor("Score it");
+  await screen.findByText("First.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Start again" }));
+  expect(screen.queryByText("First.")).toBeNull();
+  askFor("Something new");
+  await screen.findByText("Second.");
+
+  expect(JSON.parse(fetchMock.mock.calls[2][1]?.body as string).messages).toHaveLength(1);
+});
+
+test("a request to explain a message always fits in the box", () => {
+  expect(explainRequest("It broke.")).toBe('Explain how this message reads and why: "It broke."');
+  expect(explainRequest("x".repeat(MAX_TEXT_LENGTH))).toHaveLength(MAX_TEXT_LENGTH);
 });

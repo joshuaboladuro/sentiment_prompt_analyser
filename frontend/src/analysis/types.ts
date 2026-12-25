@@ -10,6 +10,12 @@ export interface SentimentResult {
   scores: Scores;
 }
 
+export interface Analysis {
+  overall: SentimentResult;
+  /** One result per sentence, or empty when the text is a single sentence. */
+  sentences: SentimentResult[];
+}
+
 export function topLabel(scores: Scores): Label {
   return LABELS.reduce((best, label) => (scores[label] > scores[best] ? label : best));
 }

@@ -3,11 +3,12 @@ import { LABELS, type Scores } from "@/analysis/types";
 import { LABEL_STYLE } from "./labelStyle";
 
 /** One bar split three ways, so the balance between the classes reads at a glance. */
-export function DistributionBar({ scores }: { scores: Scores }) {
+export function DistributionBar({ scores, thin = false }: { scores: Scores; thin?: boolean }) {
   const tenths = toTenths(scores);
+  const height = thin ? "h-1.5" : "h-3";
 
   return (
-    <div className="flex h-3 w-full overflow-hidden rounded-full" aria-hidden>
+    <div className={`flex ${height} w-full overflow-hidden rounded-full`} aria-hidden>
       {LABELS.map((label) => (
         <div
           key={label}

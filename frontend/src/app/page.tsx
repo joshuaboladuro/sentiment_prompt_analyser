@@ -1,21 +1,24 @@
 import { SentimentApp } from "@/components/SentimentApp";
 
+const REPO_URL = "https://github.com/joshuaboladuro/sentiment_prompt_analyser";
+
 export default function Page() {
   return (
-    <main className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-2xl">
-        <header className="text-center mb-10">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Sentiment Analyser
-          </h1>
-          <p className="mt-3 text-zinc-500 dark:text-zinc-400 text-lg">
-            Type anything. Get an instant read on the mood.
-          </p>
-        </header>
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 sm:py-16">
+      <header className="mb-10 max-w-2xl">
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl">
+          Sentiment Prompt Analyser
+        </h1>
+        <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400">
+          Type anything and see how positive, neutral and negative it reads, to one decimal place.
+          A small open model does the scoring inside your browser.
+        </p>
+      </header>
 
-        <SentimentApp />
+      <SentimentApp />
 
-        <footer className="mt-12 text-center text-xs text-zinc-400">
+      <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+        <span>
           Built by{" "}
           <a
             href="https://github.com/joshuaboladuro"
@@ -25,8 +28,17 @@ export default function Page() {
           >
             Joshua Boladuro
           </a>
-        </footer>
-      </div>
+        </span>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="underline hover:text-zinc-600 dark:hover:text-zinc-300"
+        >
+          Source on GitHub
+        </a>
+        <span>Nothing you type is sent to or stored on a server.</span>
+      </footer>
     </main>
   );
 }

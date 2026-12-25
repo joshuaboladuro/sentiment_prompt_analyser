@@ -1,39 +1,38 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { formatTenths, toTenths } from "@/analysis/percent";
 import { topLabel, type SentimentResult } from "@/analysis/types";
 import { AnimatedFace } from "./AnimatedFace";
+import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 import { ScoreBars } from "./ScoreBars";
 
 export function ResultCard({ result }: { result: SentimentResult }) {
   const label = topLabel(result.scores);
   const { name, color } = LABEL_STYLE[label];
+  const tenths = toTenths(result.scores);
 
   return (
-    <div
-      className="rounded-2xl border bg-white dark:bg-zinc-900 shadow-sm p-8 overflow-hidden relative"
-      style={{ borderColor: `${color}2e` }}
-    >
-      <div className="absolute inset-0 pointer-events-none" style={{ background: `${color}14` }} />
-      <div className="relative flex flex-col items-center text-center">
-        <AnimatedFace label={label} color={color} />
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="mt-4 text-3xl font-semibold tracking-tight"
-          style={{ color }}
-        >
-          {name}
-        </motion.div>
-        <div className="mt-6 w-full max-w-sm text-left">
-          <ScoreBars scores={result.scores} />
+    <div className="space-y-6">
+      <div className="flex items-center gap-5">
+        <div className="shrink-0">
+          <AnimatedFace key={label} label={label} color={color} />
         </div>
-        <p className="mt-6 text-sm text-zinc-500 dark:text-zinc-400 italic max-w-md">
-          &ldquo;{result.text}&rdquo;
-        </p>
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-zinc-400">Overall</p>
+          <p className="text-3xl font-semibold tracking-tight" style={{ color }}>
+            {name}
+          </p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+              {formatTenths(tenths[label])}
+            </span>{" "}
+            probability
+          </p>
+        </div>
       </div>
+      <DistributionBar scores={result.scores} />
+      <ScoreBars scores={result.scores} />
     </div>
   );
 }

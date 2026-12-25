@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
@@ -12,7 +12,7 @@ import {
   type BatchResult,
 } from "@/analysis/batch";
 import { MIN_THEME_SIZE, themeOfEachMessage, type Theme } from "@/analysis/themes";
-import { buildTimeline, type Timeline } from "@/analysis/timeline";
+import { buildTimeline } from "@/analysis/timeline";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
@@ -20,10 +20,14 @@ import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS } from "./examples";
 import { OverTime } from "./OverTime";
 import { ThemePanel } from "./ThemePanel";
 
-function csvOf(results: BatchResult[], themes: Theme[] | null): string {
-  if (!themes) return resultsToCsv(results);
+type Days = (string | null)[];
+
+function csvOf(results: BatchResult[], days: Days | null, themes: Theme[] | null): string {
   const messages = results.map((result) => result.text);
-  return resultsToCsv(results, themeOfEachMessage(messages, themes));
+  return resultsToCsv(results, {
+    days,
+    themes: themes && themeOfEachMessage(messages, themes),
+  });
 }
 
 function download(filename: string, contents: string): void {
@@ -47,20 +51,25 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
   /** The day of each message in the box, while the box still holds exactly what came with them. */
-  const [days, setDays] = useState<(string | null)[] | null>(null);
-  const [timeline, setTimeline] = useState<Timeline | null>(null);
+  const [days, setDays] = useState<Days | null>(null);
+  /** The days the results were scored with, which outlive later edits to the box. */
+  const [resultDays, setResultDays] = useState<Days | null>(null);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
   const running = done !== null;
+  const timeline = useMemo(
+    () => (results && resultDays ? buildTimeline(results, resultDays) : null),
+    [results, resultDays],
+  );
 
-  const replaceInput = (text: string, itsDays: (string | null)[] | null = null) => {
+  const replaceInput = (text: string, itsDays: Days | null = null) => {
     setInput(text);
     setFileNote(null);
     setDays(itsDays);
     setResults(null);
     setThemes(null);
-    setTimeline(null);
+    setResultDays(null);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -80,7 +89,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
     try {
       const scored = await analyseInChunks(messages, { classify, readEmotions }, setDone);
       setResults(scored);
-      setTimeline(days?.length === scored.length ? buildTimeline(scored, days) : null);
+      setResultDays(days?.length === scored.length ? days : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
     } finally {
@@ -130,7 +139,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           {results && (
             <button
               type="button"
-              onClick={() => download("sentiment-results.csv", csvOf(results, themes))}
+              onClick={() => download("sentiment-results.csv", csvOf(results, resultDays, themes))}
               className={QUIET_BUTTON}
             >
               Download results as CSV

@@ -40,7 +40,11 @@ test("labels reads intent, topic and tone", async () => {
 test("sentences scores each sentence on its own", async () => {
   const classify = vi.fn(async () => [POSITIVE, NEGATIVE]);
 
-  const result = await runTool("sentences", { text: "Lovely food. Slow service." }, analysers({ classify }));
+  const result = await runTool(
+    "sentences",
+    { text: "Lovely food. Slow service." },
+    analysers({ classify }),
+  );
 
   expect(classify).toHaveBeenCalledWith(["Lovely food.", "Slow service."]);
   expect(result.split("\n")).toHaveLength(2);
@@ -72,7 +76,9 @@ test("search ranks the loaded messages against the query", async () => {
 });
 
 test("search explains how to load messages when there are none", async () => {
-  expect(await runTool("search", { query: "refunds" }, analysers())).toMatch(/^No messages are loaded/);
+  expect(await runTool("search", { query: "refunds" }, analysers())).toMatch(
+    /^No messages are loaded/,
+  );
 });
 
 test("refuses a tool it does not have without touching a model", async () => {
@@ -86,7 +92,9 @@ test("refuses a tool it does not have without touching a model", async () => {
 
 test("asks for the input a tool needs", async () => {
   expect(await runTool("classify", { text: "  " }, analysers())).toBe("This tool needs a text.");
-  expect(await runTool("search", { text: "refunds" }, analysers())).toBe("This tool needs a query.");
+  expect(await runTool("search", { text: "refunds" }, analysers())).toBe(
+    "This tool needs a query.",
+  );
 });
 
 test("reports a failing model as a result instead of throwing", async () => {

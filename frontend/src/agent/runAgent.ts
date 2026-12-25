@@ -58,7 +58,10 @@ export async function runAgent(
 ): Promise<Outcome> {
   const messages = [textMessage("user", prompt)];
   if (previous) {
-    messages.unshift(textMessage("user", previous.prompt), textMessage("assistant", previous.answer));
+    messages.unshift(
+      textMessage("user", previous.prompt),
+      textMessage("assistant", previous.answer),
+    );
   }
 
   // A follow up starts with two extra messages, so it reaches the route's limit a step sooner.

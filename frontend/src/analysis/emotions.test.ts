@@ -44,7 +44,10 @@ test("ranks the strongest emotions and leaves out the no emotion label", () => {
     { label: "relief", score: 0.3, detected: false },
   ];
 
-  expect(strongestEmotions(emotions, 2).map((emotion) => emotion.label)).toEqual(["love", "relief"]);
+  expect(strongestEmotions(emotions, 2).map((emotion) => emotion.label)).toEqual([
+    "love",
+    "relief",
+  ]);
 });
 
 test("picks the strongest detected emotion as the clearest", () => {

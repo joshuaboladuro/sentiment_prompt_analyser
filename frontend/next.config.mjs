@@ -1,6 +1,4 @@
-const CACHE_FOR_A_YEAR = [
-  { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
-];
+const CACHE_FOR_A_YEAR = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

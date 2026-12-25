@@ -48,7 +48,10 @@ test("ranks the messages by how close they are to the query", async () => {
   await searchFor("slow delivery");
 
   const hits = within(screen.getByRole("region", { name: "Search" })).getAllByRole("listitem");
-  expect(hits.map((hit) => hit.textContent)).toEqual(["Parcel is late0.800", "Love the phone0.600"]);
+  expect(hits.map((hit) => hit.textContent)).toEqual([
+    "Parcel is late0.800",
+    "Love the phone0.600",
+  ]);
 });
 
 test("keeps the search box closed until the messages have been read", () => {

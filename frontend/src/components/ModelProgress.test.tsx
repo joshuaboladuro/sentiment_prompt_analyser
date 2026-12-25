@@ -4,7 +4,9 @@ import { ModelProgress } from "./ModelProgress";
 
 test("shows download progress in megabytes", () => {
   render(
-    <ModelProgress status={{ phase: "loading", loadedBytes: 11_550_000, totalBytes: 23_100_000 }} />,
+    <ModelProgress
+      status={{ phase: "loading", loadedBytes: 11_550_000, totalBytes: 23_100_000 }}
+    />,
   );
 
   expect(screen.getByText("11.6 of 23.1 MB")).toBeTruthy();

@@ -21,9 +21,7 @@ export interface Run {
 }
 
 export type Availability =
-  | { state: "checking" }
-  | { state: "ready" }
-  | { state: "resting"; reason: RestingReason };
+  { state: "checking" } | { state: "ready" } | { state: "resting"; reason: RestingReason };
 
 type RunTool = (name: string, input: Record<string, unknown>) => Promise<string>;
 

@@ -60,7 +60,9 @@ export function ResultPanel({
     );
   }
   if (hasText && status.phase === "loading") {
-    return <Hint title="Almost there">Your scores will appear as soon as the model has loaded.</Hint>;
+    return (
+      <Hint title="Almost there">Your scores will appear as soon as the model has loaded.</Hint>
+    );
   }
   return (
     <Hint title="Nothing to score yet">

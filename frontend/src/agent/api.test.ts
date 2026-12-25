@@ -46,7 +46,10 @@ test("returns a refusal as it is, even though the status is an error", async () 
 });
 
 test("treats an error page that is not JSON as resting", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>Bad gateway</html>", { status: 502 })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("<html>Bad gateway</html>", { status: 502 })),
+  );
 
   expect(await sendTurn([])).toEqual({ status: "resting", reason: "unavailable" });
 });

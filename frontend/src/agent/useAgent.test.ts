@@ -4,7 +4,12 @@ import { lastExchange, withEvent, type Run, type ToolStep } from "./useAgent";
 const RUNNING: ToolStep = { id: "a", name: "classify", input: { text: "Hi" }, output: null };
 
 test("adds a step when a tool starts", () => {
-  const steps = withEvent([], { type: "tool-started", id: "a", name: "classify", input: { text: "Hi" } });
+  const steps = withEvent([], {
+    type: "tool-started",
+    id: "a",
+    name: "classify",
+    input: { text: "Hi" },
+  });
 
   expect(steps).toEqual([RUNNING]);
 });

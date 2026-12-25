@@ -99,7 +99,10 @@ function ResultRow({ result }: { result: BatchResult }) {
         )}
       </td>
       {LABELS.map((score) => (
-        <td key={score} className="py-2 pl-4 text-right tabular-nums text-zinc-600 dark:text-zinc-300">
+        <td
+          key={score}
+          className="py-2 pl-4 text-right tabular-nums text-zinc-600 dark:text-zinc-300"
+        >
           {formatTenths(tenths[score])}
         </td>
       ))}

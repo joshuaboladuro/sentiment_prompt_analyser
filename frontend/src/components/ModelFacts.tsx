@@ -13,7 +13,11 @@ export function ModelFacts() {
     <div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         <Fact name="Model" value="MiniLM-L6" detail="fine tuned, 8 bit" />
-        <Fact name="Download" value={`${metrics.size_mb} MB`} detail="cached after the first visit" />
+        <Fact
+          name="Download"
+          value={`${metrics.size_mb} MB`}
+          detail="cached after the first visit"
+        />
         <Fact name="Accuracy" value={percent(metrics.accuracy)} detail="TweetEval test set" />
         <Fact
           name="Macro recall"
@@ -22,8 +26,7 @@ export function ModelFacts() {
         />
       </dl>
       <p className="mt-4 text-xs text-zinc-400">
-        Measured on the public TweetEval sentiment test split with the same file your browser
-        loads.{" "}
+        Measured on the public TweetEval sentiment test split with the same file your browser loads.{" "}
         <a
           href={TRAINING_URL}
           target="_blank"

@@ -1,6 +1,7 @@
 import { parseCsv, toCsv } from "./csv";
 import { clearestEmotion, type Emotion } from "./emotions";
 import { toTenths } from "./percent";
+import { parseDay } from "./timeline";
 import { LABELS, topLabel, type Label, type Scores, type SentimentResult } from "./types";
 
 export const MAX_MESSAGES = 1000;
@@ -15,29 +16,56 @@ const HEADER_NAMES = new Set([
   "body",
   "tweet",
 ]);
+const DATE_HEADER_NAMES = new Set([
+  "date",
+  "day",
+  "created",
+  "created_at",
+  "posted",
+  "posted_at",
+  "submitted",
+  "submitted_at",
+  "time",
+  "timestamp",
+  "datetime",
+]);
+
+export interface DateColumn {
+  /** The header of the column the dates came from. */
+  column: string;
+  /** The day of each message as YYYY-MM-DD, in the same order, null where it could not be read. */
+  days: (string | null)[];
+}
 
 export interface LoadedFile {
   messages: string[];
   /** The header of the CSV column that was read, or null when no header was recognised. */
   column: string | null;
+  /** Present when the CSV also has a column of dates beside the messages. */
+  dates: DateColumn | null;
 }
 
 /** Reads one message per line or per CSV row from a file the visitor picked. */
 export async function messagesFromFile(file: File): Promise<LoadedFile> {
   const contents = await file.text();
   if (!file.name.toLowerCase().endsWith(".csv")) {
-    return { messages: messagesFromLines(contents), column: null };
+    return { messages: messagesFromLines(contents), column: null, dates: null };
   }
-  const { messages, column } = messagesFromCsv(contents);
+  const loaded = messagesFromCsv(contents);
   // Line breaks inside one CSV cell would otherwise split it into several messages.
-  return { messages: messages.map((message) => message.replace(/\s*\n\s*/g, " ")), column };
+  const messages = loaded.messages.map((message) => message.replace(/\s*\n\s*/g, " "));
+  return { ...loaded, messages };
 }
 
 /** One line telling the visitor what was taken from their file. */
-export function describeLoad(fileName: string, { messages, column }: LoadedFile): string {
+export function describeLoad(fileName: string, { messages, column, dates }: LoadedFile): string {
   const count = `${messages.length} ${messages.length === 1 ? "message" : "messages"}`;
   if (!fileName.toLowerCase().endsWith(".csv")) return `Read ${count} from ${fileName}.`;
-  return `Read ${count} from the ${column ?? "first"} column of ${fileName}.`;
+  const read = `Read ${count} from the ${column ?? "first"} column of ${fileName}`;
+  if (!dates) return `${read}.`;
+  return dates.days.some((day) => day !== null)
+    ? `${read}, with their dates from the ${dates.column} column.`
+    : `${read}. The ${dates.column} column could not be read as dates, which need the year first, like 2026-10-05.`;
 }
 
 export interface BatchModels {
@@ -60,16 +88,26 @@ export function messagesFromLines(text: string): string[] {
 /**
  * Reads the messages from a CSV. A real export rarely has them first, so the column whose
  * header has a recognisable name is used wherever it sits. With no such header the first
- * column is read and every row counts as a message.
+ * column is read and every row counts as a message. A column of dates is picked up the
+ * same way, but only beside a named message column, since both rely on the header row.
  */
 export function messagesFromCsv(text: string): LoadedFile {
   const rows = parseCsv(text);
-  const header = rows[0] ?? [];
-  const named = header.findIndex((name) => HEADER_NAMES.has(name.trim().toLowerCase()));
-  const cells = (named === -1 ? rows : rows.slice(1)).map((row) => row[Math.max(named, 0)] ?? "");
+  const header = (rows[0] ?? []).map((name) => name.trim());
+  const named = header.findIndex((name) => HEADER_NAMES.has(name.toLowerCase()));
+  const dated =
+    named === -1
+      ? -1
+      : header.findIndex((name) => DATE_HEADER_NAMES.has(name.toLowerCase().replace(/[ -]/g, "_")));
+
+  const kept = (named === -1 ? rows : rows.slice(1))
+    .map((row) => ({ message: (row[Math.max(named, 0)] ?? "").trim(), date: row[dated] ?? "" }))
+    .filter((row) => row.message);
   return {
-    messages: cells.map((cell) => cell.trim()).filter(Boolean),
-    column: named === -1 ? null : header[named].trim(),
+    messages: kept.map((row) => row.message),
+    column: named === -1 ? null : header[named],
+    dates:
+      dated === -1 ? null : { column: header[dated], days: kept.map((row) => parseDay(row.date)) },
   };
 }
 

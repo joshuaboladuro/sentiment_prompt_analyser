@@ -1,0 +1,42 @@
+const CHUNK_SIZE = 25;
+
+type Embed = (texts: string[]) => Promise<number[][]>;
+
+export interface SearchIndex {
+  messages: string[];
+  /** One unit length vector per message, in the same order. */
+  embeddings: number[][];
+}
+
+export interface SearchHit {
+  text: string;
+  /** Cosine similarity to the query, where 1 means the same meaning. */
+  similarity: number;
+}
+
+/** Embeds messages a chunk at a time so progress can be shown and the worker stays responsive. */
+export async function buildIndex(
+  messages: string[],
+  embed: Embed,
+  onProgress: (done: number) => void,
+): Promise<SearchIndex> {
+  const embeddings: number[][] = [];
+  for (let start = 0; start < messages.length; start += CHUNK_SIZE) {
+    embeddings.push(...(await embed(messages.slice(start, start + CHUNK_SIZE))));
+    onProgress(embeddings.length);
+  }
+  return { messages, embeddings };
+}
+
+/** The vectors are unit length, so their dot product is the cosine of the angle between them. */
+export function similarity(a: number[], b: number[]): number {
+  return a.reduce((sum, value, index) => sum + value * b[index], 0);
+}
+
+/** The messages closest in meaning to the query, closest first. */
+export function search(index: SearchIndex, query: number[], count: number): SearchHit[] {
+  return index.messages
+    .map((text, position) => ({ text, similarity: similarity(query, index.embeddings[position]) }))
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, count);
+}

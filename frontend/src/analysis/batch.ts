@@ -7,6 +7,16 @@ export const MAX_MESSAGES = 1000;
 const CHUNK_SIZE = 25;
 const HEADER_NAMES = new Set(["text", "message", "review", "comment", "feedback"]);
 
+/** Reads one message per line or per CSV row from a file the visitor picked. */
+export async function messagesFromFile(file: File): Promise<string[]> {
+  const contents = await file.text();
+  const messages = file.name.toLowerCase().endsWith(".csv")
+    ? messagesFromCsv(contents)
+    : messagesFromLines(contents);
+  // Line breaks inside one CSV cell would otherwise split it into several messages.
+  return messages.map((message) => message.replace(/\s*\n\s*/g, " "));
+}
+
 export interface BatchModels {
   classify: (texts: string[]) => Promise<Scores[]>;
   readEmotions: (texts: string[]) => Promise<Emotion[][]>;

@@ -6,10 +6,11 @@ import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
 import { ModeTabs, type Mode } from "./ModeTabs";
+import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
 
 export function SentimentApp() {
-  const { status, emotionStatus, classify, readEmotions } = useAnalysis();
+  const { status, embeddingStatus, classify, readEmotions, embed } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
 
   return (
@@ -26,7 +27,7 @@ export function SentimentApp() {
         <SinglePanel
           status={status}
           classify={classify}
-          emotionStatus={emotionStatus}
+          emotionStatus={embeddingStatus}
           readEmotions={readEmotions}
         />
       </div>
@@ -35,6 +36,9 @@ export function SentimentApp() {
       </div>
       <div hidden={mode !== "batch"}>
         <BatchPanel classify={classify} readEmotions={readEmotions} />
+      </div>
+      <div hidden={mode !== "search"}>
+        <SearchPanel embed={embed} />
       </div>
     </div>
   );

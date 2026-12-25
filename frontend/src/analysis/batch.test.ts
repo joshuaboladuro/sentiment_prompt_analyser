@@ -3,6 +3,7 @@ import {
   analyseInChunks,
   countEmotions,
   messagesFromCsv,
+  messagesFromFile,
   messagesFromLines,
   resultsToCsv,
   summarise,
@@ -28,6 +29,18 @@ test("takes the first CSV column and skips a recognisable header", () => {
 
 test("keeps the first CSV row when it is not a header", () => {
   expect(messagesFromCsv("Loved it\nNever again\n")).toEqual(["Loved it", "Never again"]);
+});
+
+test("reads a CSV file by its first column and keeps each cell on one line", async () => {
+  const file = new File(['review\n"Loved it,\ntruly"\nNever again\n'], "Reviews.CSV");
+
+  expect(await messagesFromFile(file)).toEqual(["Loved it, truly", "Never again"]);
+});
+
+test("reads any other file one message per line", async () => {
+  const file = new File(["first\n\nsecond\n"], "notes.txt");
+
+  expect(await messagesFromFile(file)).toEqual(["first", "second"]);
 });
 
 test("analyses every message in order and reports progress after each chunk", async () => {

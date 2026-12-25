@@ -1,12 +1,14 @@
 import type { Emotion } from "./emotions";
 import type { Scores } from "./types";
 
-export type ModelName = "sentiment" | "emotions";
+export type ModelName = "sentiment" | "embeddings";
 
 /** What each task answers with, one entry per text. */
 export interface TaskOutput {
   classify: Scores[];
   emotions: Emotion[][];
+  /** One unit length vector per text. */
+  embed: number[][];
 }
 
 export type Task = keyof TaskOutput;

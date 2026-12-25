@@ -2,6 +2,7 @@ export const MODES = [
   { id: "single", name: "One message" },
   { id: "compare", name: "Compare" },
   { id: "batch", name: "Batch" },
+  { id: "search", name: "Search" },
 ] as const;
 
 export type Mode = (typeof MODES)[number]["id"];
@@ -20,7 +21,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
           role="tab"
           aria-selected={mode === id}
           onClick={() => onChange(id)}
-          className={`rounded-lg px-4 py-1.5 text-sm font-medium transition ${
+          className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition sm:px-4 ${
             mode === id
               ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
               : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"

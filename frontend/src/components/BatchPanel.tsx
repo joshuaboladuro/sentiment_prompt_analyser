@@ -4,19 +4,15 @@ import { useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
-  messagesFromCsv,
+  messagesFromFile,
   messagesFromLines,
   resultsToCsv,
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
 import { BatchResults } from "./BatchResults";
+import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-
-const BUTTON =
-  "rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900";
-const QUIET_BUTTON =
-  "rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500";
 
 function download(filename: string, contents: string): void {
   const url = URL.createObjectURL(new Blob([contents], { type: "text/csv;charset=utf-8" }));
@@ -40,12 +36,7 @@ export function BatchPanel({ classify, readEmotions }: BatchModels) {
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const contents = await file.text();
-    const loaded = file.name.toLowerCase().endsWith(".csv")
-      ? messagesFromCsv(contents)
-      : messagesFromLines(contents);
-    // Line breaks inside one CSV cell would otherwise split it into several messages.
-    setInput(loaded.map((message) => message.replace(/\s*\n\s*/g, " ")).join("\n"));
+    setInput((await messagesFromFile(file)).join("\n"));
     setResults(null);
     event.target.value = "";
   };

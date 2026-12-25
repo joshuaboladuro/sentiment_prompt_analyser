@@ -19,9 +19,9 @@ if (env.backends.onnx.wasm) {
 
 const EMOTION_HEAD_URL = "/models/emotions/head.json";
 
-interface EmotionModel {
-  embed: FeatureExtractionPipeline;
-  head: EmotionHead;
+interface EmbeddingModel {
+  extract: FeatureExtractionPipeline;
+  emotionHead: EmotionHead;
 }
 
 function post(message: WorkerMessage): void {
@@ -60,15 +60,15 @@ async function loadEmotionHead(): Promise<EmotionHead> {
   return response.json();
 }
 
-async function loadEmotionModel(): Promise<EmotionModel> {
-  const [embed, head] = await Promise.all([
+async function loadEmbeddingModel(): Promise<EmbeddingModel> {
+  const [extract, emotionHead] = await Promise.all([
     pipeline("feature-extraction", "embeddings", {
       dtype: "q8",
-      progress_callback: progressReporter("emotions"),
+      progress_callback: progressReporter("embeddings"),
     }),
     loadEmotionHead(),
   ]);
-  return { embed, head };
+  return { extract, emotionHead };
 }
 
 const classifier = announce(
@@ -80,9 +80,15 @@ const classifier = announce(
 );
 
 // Waits for the sentiment model so a second download never slows down the first score.
-const emotionModel = classifier
+const embeddingModel = classifier
   .catch(() => undefined)
-  .then(() => announce("emotions", loadEmotionModel()));
+  .then(() => announce("embeddings", loadEmbeddingModel()));
+
+async function embed(texts: string[]): Promise<number[][]> {
+  const { extract } = await embeddingModel;
+  const embeddings = await extract(texts, { pooling: "mean", normalize: true });
+  return embeddings.tolist() as number[][];
+}
 
 const TASKS: { [T in Task]: (texts: string[]) => Promise<TaskOutput[T]> } = {
   async classify(texts) {
@@ -91,10 +97,10 @@ const TASKS: { [T in Task]: (texts: string[]) => Promise<TaskOutput[T]> } = {
     return (output as LabelScore[][]).map(toScores);
   },
   async emotions(texts) {
-    const { embed, head } = await emotionModel;
-    const embeddings = await embed(texts, { pooling: "mean", normalize: true });
-    return (embeddings.tolist() as number[][]).map((embedding) => scoreEmotions(embedding, head));
+    const [{ emotionHead }, embeddings] = await Promise.all([embeddingModel, embed(texts)]);
+    return embeddings.map((embedding) => scoreEmotions(embedding, emotionHead));
   },
+  embed,
 };
 
 self.addEventListener("message", async (event: MessageEvent<AnalysisRequest>) => {

@@ -46,7 +46,7 @@ export function SentimentApp() {
           />
         </ModePanel>
         <ModePanel mode="compare" active={mode}>
-          <ComparePanel classify={classify} />
+          <ComparePanel classify={classify} embed={embed} />
         </ModePanel>
         <ModePanel mode="batch" active={mode}>
           <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />

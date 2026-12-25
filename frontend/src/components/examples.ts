@@ -7,6 +7,12 @@ export const EXAMPLES = [
   "Delivery was a week late. The jacket itself is lovely though.",
 ];
 
+/** The same feedback written bluntly and kindly, for trying the compare view. */
+export const EXAMPLE_PAIR = {
+  first: "This draft is not good enough. Rewrite it.",
+  second: "This draft is a good start. A rewrite of the opening would make it even better.",
+};
+
 /** Made up customer messages for trying search without a file to hand. */
 export const EXAMPLE_MESSAGES = [
   "My parcel was meant to arrive on Monday and it still has not turned up.",

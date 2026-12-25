@@ -79,25 +79,31 @@ class SentimentModel:
         return dict(zip(LABELS, map(float, probabilities), strict=True))
 
 
-class EmotionModel:
-    """28 logistic regressions over MiniLM sentence embeddings."""
+class Embedder:
+    """MiniLM sentence embeddings, the vectors behind the emotions and the themes."""
 
     def __init__(self, models_dir: Path) -> None:
         self._encoder = _Encoder(models_dir / "embeddings")
-        head = json.loads((models_dir / "emotions" / "head.json").read_text())
-        self._labels: list[str] = head["labels"]
-        self._thresholds = np.array(head["thresholds"])
-        self._weights = np.array(head["weights"])
-        self._biases = np.array(head["biases"])
 
     def embed(self, text: str) -> np.ndarray:
         """The mean of the token vectors, scaled to unit length."""
         pooled = self._encoder.run(text).mean(axis=0)
         return pooled / np.linalg.norm(pooled)
 
-    def clearest(self, text: str) -> Emotion | None:
+
+class EmotionHead:
+    """28 logistic regressions over a sentence embedding."""
+
+    def __init__(self, models_dir: Path) -> None:
+        head = json.loads((models_dir / "emotions" / "head.json").read_text())
+        self._labels: list[str] = head["labels"]
+        self._thresholds = np.array(head["thresholds"])
+        self._weights = np.array(head["weights"])
+        self._biases = np.array(head["biases"])
+
+    def clearest(self, embedding: np.ndarray) -> Emotion | None:
         """The strongest emotion that reaches its threshold, if any does."""
-        scores = 1 / (1 + np.exp(-(self._weights @ self.embed(text) + self._biases)))
+        scores = 1 / (1 + np.exp(-(self._weights @ embedding + self._biases)))
         present = scores >= self._thresholds
         present[self._labels.index(NO_EMOTION)] = False
         if not present.any():

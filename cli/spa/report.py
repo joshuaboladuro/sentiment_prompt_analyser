@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from .files import neutralise_formula
 from .models import LABELS, Emotion
 from .percent import format_tenths, share_tenths
+from .themes import MIN_THEME_SIZE, theme_name
 
 CSV_HEADER = [
     "text",
@@ -78,4 +79,20 @@ def summarise(results: list[Scored]) -> str:
             lines += [
                 f"  {result.percents[label]:>5}%  {_preview(result.text)}" for result in strongest
             ]
+    return "\n".join(lines)
+
+
+def summarise_themes(texts: list[str], themes: list[list[int]]) -> str:
+    """One line per theme: its name, its size and its share of all the messages."""
+    if not themes:
+        return f"No themes found. A theme needs at least {MIN_THEME_SIZE} messages that are alike."
+
+    names = [theme_name(texts, theme) for theme in themes]
+    width = max(map(len, names))
+    grouped = sum(map(len, themes))
+    lines = [f"Themes: {len(themes)}, covering {grouped} of {len(texts)} messages", ""]
+    lines += [
+        f"  {name:<{width}}{len(theme):>6}  {len(theme) / len(texts) * 100:>5.1f}%"
+        for name, theme in zip(names, themes, strict=True)
+    ]
     return "\n".join(lines)

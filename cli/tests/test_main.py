@@ -39,6 +39,37 @@ def test_output_path_and_no_emotions(reviews: Path, tmp_path: Path) -> None:
     assert [row["emotion"] for row in _rows(output)] == ["", ""]
 
 
+def test_themes_option_adds_a_theme_column_and_a_summary(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    messages = tmp_path / "messages.txt"
+    messages.write_text(
+        "My parcel arrived three days late\n"
+        "The parcel still has not arrived\n"
+        "Late again, where is my parcel?\n"
+        "The kettle boils quickly\n",
+        encoding="utf-8",
+    )
+    assert main([str(messages), "--themes"]) == 0
+
+    themes = [row["theme"] for row in _rows(messages.with_suffix(".scored.csv"))]
+    assert themes[0] != ""
+    assert themes == [themes[0]] * 3 + [""]
+    out = capsys.readouterr().out
+    assert "Themes: 1, covering 3 of 4 messages" in out
+    assert f"  {themes[0]}     3   75.0%" in out
+
+
+def test_without_the_themes_option_the_file_has_no_theme_column(reviews: Path) -> None:
+    assert main([str(reviews)]) == 0
+    assert "theme" not in _rows(reviews.with_suffix(".scored.csv"))[0]
+
+
+def test_themes_option_needs_a_file(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--text", "Where is my parcel?", "--themes"]) == 1
+    assert "--themes needs a file" in capsys.readouterr().err
+
+
 def test_scores_one_message_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--text", "Thank you so much for your help!"]) == 0
     lines = capsys.readouterr().out.splitlines()

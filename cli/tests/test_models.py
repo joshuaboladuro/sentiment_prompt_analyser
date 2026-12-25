@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from spa.__main__ import REPO_MODELS
-from spa.models import LABELS, EmotionModel, SentimentModel, normalise
+from spa.models import LABELS, Embedder, EmotionHead, SentimentModel, normalise
 
 
 @pytest.fixture(scope="module")
@@ -15,8 +15,13 @@ def sentiment() -> SentimentModel:
 
 
 @pytest.fixture(scope="module")
-def emotions() -> EmotionModel:
-    return EmotionModel(REPO_MODELS)
+def embedder() -> Embedder:
+    return Embedder(REPO_MODELS)
+
+
+@pytest.fixture(scope="module")
+def emotions() -> EmotionHead:
+    return EmotionHead(REPO_MODELS)
 
 
 def test_normalise_masks_names_and_links() -> None:
@@ -48,18 +53,18 @@ def test_a_very_long_message_is_cut_to_the_model_limit(sentiment: SentimentModel
     assert sum(scores.values()) == pytest.approx(1.0, abs=1e-6)
 
 
-def test_embedding_has_unit_length(emotions: EmotionModel) -> None:
-    embedding = emotions.embed("Where is my order?")
+def test_embedding_has_unit_length(embedder: Embedder) -> None:
+    embedding = embedder.embed("Where is my order?")
     assert embedding.shape == (384,)
     assert np.linalg.norm(embedding) == pytest.approx(1.0, abs=1e-5)
 
 
-def test_thanks_reads_as_gratitude(emotions: EmotionModel) -> None:
-    emotion = emotions.clearest("Thank you so much for your help!")
+def test_thanks_reads_as_gratitude(embedder: Embedder, emotions: EmotionHead) -> None:
+    emotion = emotions.clearest(embedder.embed("Thank you so much for your help!"))
     assert emotion is not None
     assert emotion.label == "gratitude"
     assert 0.5 < emotion.score <= 1.0
 
 
-def test_a_flat_statement_has_no_clear_emotion(emotions: EmotionModel) -> None:
-    assert emotions.clearest("The meeting is at 3pm in room 4.") is None
+def test_a_flat_statement_has_no_clear_emotion(embedder: Embedder, emotions: EmotionHead) -> None:
+    assert emotions.clearest(embedder.embed("The meeting is at 3pm in room 4.")) is None

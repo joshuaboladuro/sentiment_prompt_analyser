@@ -44,6 +44,14 @@ The results file has one row per message with the columns `text`, `label`,
 `emotion_percent`, the same layout the Batch tab of the web app downloads. The
 three percentages always add up to 100.0.
 
+Add `--themes` to group the messages by meaning as well. The summary gains a
+list of themes and the results file gains a `theme` column, blank for a message
+that sits in no theme:
+
+```bash
+spa examples/reviews.csv --themes
+```
+
 | Option | What it does |
 | --- | --- |
 | `spa messages.txt` | One message per line |
@@ -51,6 +59,7 @@ three percentages always add up to 100.0.
 | `--column NAME` | Read the CSV column with this header instead |
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
+| `--themes` | Group the messages by meaning and add a `theme` column |
 | `--text "..."` | Score one message and print it, without writing a file |
 | `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
 
@@ -61,12 +70,15 @@ three percentages always add up to 100.0.
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
 
+- Themes use the same average linkage clustering, threshold and naming as the Batch tab.
+
 8 bit arithmetic is not identical on every runtime, so a score here can differ
 slightly from the one the browser shows for the same message. On the 45
-messages in [`examples/`](../examples), every label matched Chromium's, the
-sentiment percentages were within 0.7 points and the emotion percentages within
-3.3. Two messages had an emotion just over its threshold here and just under it
-in the browser.
+messages in [`examples/`](../examples), every label matched Chromium's. Across
+the two machines I compared on, the sentiment percentages were within 1.6
+points and the emotion percentages within 3.3, and one or two messages had an
+emotion just over its threshold on one side and just under it on the other.
+The themes came out the same for every message.
 
 ## Tests
 

@@ -37,7 +37,7 @@ jobs:
         working-directory: cli
       - run: pytest
         working-directory: cli
-      - run: spa examples/reviews.csv
+      - run: spa examples/reviews.csv --themes
 
   frontend:
     runs-on: ubuntu-latest

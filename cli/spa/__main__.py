@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from .files import read_messages, write_csv
-from .models import EmotionModel, SentimentModel
+from .models import Embedder, EmotionHead, SentimentModel
 from .report import CSV_HEADER, Scored, summarise, to_row
 
 REPO_MODELS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "models"
@@ -45,9 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def score(texts: list[str], models_dir: Path, with_emotions: bool) -> list[Scored]:
     sentiment = SentimentModel(models_dir)
-    emotions = EmotionModel(models_dir) if with_emotions else None
+    if not with_emotions:
+        return [Scored(text, sentiment.score(text)) for text in texts]
+
+    embedder = Embedder(models_dir)
+    emotions = EmotionHead(models_dir)
     return [
-        Scored(text, sentiment.score(text), emotions.clearest(text) if emotions else None)
+        Scored(text, sentiment.score(text), emotions.clearest(embedder.embed(text)))
         for text in texts
     ]
 

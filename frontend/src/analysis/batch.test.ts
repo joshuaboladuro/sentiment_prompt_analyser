@@ -111,6 +111,21 @@ test("exports one row per message with its label, exact percentages and emotion"
   ]);
 });
 
+test("adds a theme column when the messages have been grouped", () => {
+  const csv = resultsToCsv(
+    [
+      { text: "Parcel was late", scores: NEGATIVE, emotion: null },
+      { text: "Lovely colour", scores: POSITIVE, emotion: null },
+    ],
+    ["late, parcel", null],
+  );
+
+  const [header, late, colour] = parseCsv(csv);
+  expect(header.at(-1)).toBe("theme");
+  expect(late.at(-1)).toBe("late, parcel");
+  expect(colour.at(-1)).toBe("");
+});
+
 test("stops spreadsheet formulas in exported text from running", () => {
   const csv = resultsToCsv([
     { text: '=HYPERLINK("http://bad.example")', scores: NEGATIVE, emotion: null },

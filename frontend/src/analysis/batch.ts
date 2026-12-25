@@ -105,15 +105,20 @@ export function countEmotions(results: BatchResult[]): [label: string, count: nu
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
-export function resultsToCsv(results: BatchResult[]): string {
+/**
+ * Pass the theme of each message, in the same order as the results, to add a theme column.
+ * Without it the layout matches the file the command line tool writes.
+ */
+export function resultsToCsv(results: BatchResult[], themes?: (string | null)[]): string {
   const header = [
     "text",
     "label",
     ...LABELS.map((label) => `${label}_percent`),
     "emotion",
     "emotion_percent",
+    ...(themes ? ["theme"] : []),
   ];
-  const rows = results.map(({ text, scores, emotion }) => {
+  const rows = results.map(({ text, scores, emotion }, position) => {
     const tenths = toTenths(scores);
     return [
       neutraliseFormula(text),
@@ -121,6 +126,7 @@ export function resultsToCsv(results: BatchResult[]): string {
       ...LABELS.map((label) => (tenths[label] / 10).toFixed(1)),
       emotion?.label ?? "",
       emotion ? (emotion.score * 100).toFixed(1) : "",
+      ...(themes ? [themes[position] ?? ""] : []),
     ];
   });
   return toCsv([header, ...rows]);

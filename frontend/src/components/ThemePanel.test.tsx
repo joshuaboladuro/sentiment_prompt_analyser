@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { useState, type ComponentProps } from "react";
 import { expect, test } from "vitest";
 import type { BatchResult } from "@/analysis/batch";
 import type { Scores } from "@/analysis/types";
+import type { Theme } from "@/analysis/themes";
 import { ThemePanel } from "./ThemePanel";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
@@ -22,12 +24,18 @@ const RESULTS = [
 const embed = async (texts: string[]) =>
   texts.map((text) => (text.toLowerCase().includes("parcel") ? [1, 0] : [0, 1]));
 
+/** Holds the themes the way the batch panel does. */
+function Panel({ results, embed }: Pick<ComponentProps<typeof ThemePanel>, "results" | "embed">) {
+  const [themes, setThemes] = useState<Theme[] | null>(null);
+  return <ThemePanel results={results} themes={themes} onThemes={setThemes} embed={embed} />;
+}
+
 function group() {
   fireEvent.click(screen.getByRole("button", { name: "Group similar messages" }));
 }
 
 test("groups alike messages and shows the size, words and feeling of the theme", async () => {
-  render(<ThemePanel results={RESULTS} embed={embed} />);
+  render(<Panel results={RESULTS} embed={embed} />);
 
   group();
 
@@ -47,28 +55,15 @@ test("says so when no theme is found", async () => {
     [0, 1],
     [-1, 0],
   ];
-  render(<ThemePanel results={RESULTS.slice(0, 3)} embed={apart} />);
+  render(<Panel results={RESULTS.slice(0, 3)} embed={apart} />);
 
   group();
 
   expect(await screen.findByText(/No theme found/)).toBeTruthy();
 });
 
-test("forgets its themes when a new batch arrives", async () => {
-  const { rerender } = render(<ThemePanel results={RESULTS} embed={embed} />);
-  group();
-  await screen.findByText("late, parcel");
-
-  rerender(<ThemePanel results={[...RESULTS]} embed={embed} />);
-
-  expect(screen.queryByText("late, parcel")).toBeNull();
-  expect(screen.getByRole("button", { name: "Group similar messages" })).toBeTruthy();
-});
-
 test("reports a failure to read the messages", async () => {
-  render(
-    <ThemePanel results={RESULTS} embed={() => Promise.reject(new Error("worker stopped"))} />,
-  );
+  render(<Panel results={RESULTS} embed={() => Promise.reject(new Error("worker stopped"))} />);
 
   group();
 

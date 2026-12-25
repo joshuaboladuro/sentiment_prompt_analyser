@@ -21,11 +21,12 @@ server to wait for and scoring never sends your text anywhere.
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
-- **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split.
+- **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split. Once grouped, the downloaded CSV gains a theme column.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
 - **Ask AI.** Ask in plain English for an explanation, a rewrite or a summary. Claude picks which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. Follow up questions carry the last answer, an Ask AI link on any message opens it with that message, and questions about messages loaded in Search are answered from the closest ones, quoted. Ask for a summary and it groups them into themes first. It rests politely when no key is set or the daily allowance is used.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
+- **Keyboard and screen reader friendly.** Tabs move with the arrow keys, every control shows its focus, text contrast is checked against WCAG AA in both themes, and motion is cut back when the device asks for that.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
 - **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install.
 - **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.

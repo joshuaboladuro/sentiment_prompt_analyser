@@ -10,12 +10,18 @@ import {
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
-import { MIN_THEME_SIZE } from "@/analysis/themes";
+import { MIN_THEME_SIZE, themeOfEachMessage, type Theme } from "@/analysis/themes";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_REVIEWS } from "./examples";
 import { ThemePanel } from "./ThemePanel";
+
+function csvOf(results: BatchResult[], themes: Theme[] | null): string {
+  if (!themes) return resultsToCsv(results);
+  const messages = results.map((result) => result.text);
+  return resultsToCsv(results, themeOfEachMessage(messages, themes));
+}
 
 function download(filename: string, contents: string): void {
   const url = URL.createObjectURL(new Blob([contents], { type: "text/csv;charset=utf-8" }));
@@ -33,6 +39,7 @@ interface Props extends BatchModels {
 export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [input, setInput] = useState("");
   const [results, setResults] = useState<BatchResult[] | null>(null);
+  const [themes, setThemes] = useState<Theme[] | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +50,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const replaceInput = (text: string) => {
     setInput(text);
     setResults(null);
+    setThemes(null);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -55,6 +63,8 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const run = async () => {
     setError(null);
     setDone(0);
+    // Themes only describe the results they were found in.
+    setThemes(null);
     try {
       setResults(await analyseInChunks(messages, { classify, readEmotions }, setDone));
     } catch (reason) {
@@ -102,7 +112,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           {results && (
             <button
               type="button"
-              onClick={() => download("sentiment-results.csv", resultsToCsv(results))}
+              onClick={() => download("sentiment-results.csv", csvOf(results, themes))}
               className={QUIET_BUTTON}
             >
               Download results as CSV
@@ -123,7 +133,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
 
       {results && <BatchResults results={results} />}
       {results && results.length >= MIN_THEME_SIZE && (
-        <ThemePanel results={results} embed={embed} />
+        <ThemePanel results={results} themes={themes} onThemes={setThemes} embed={embed} />
       )}
     </div>
   );

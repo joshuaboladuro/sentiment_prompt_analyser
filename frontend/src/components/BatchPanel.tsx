@@ -4,6 +4,7 @@ import { useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
+  describeLoad,
   messagesFromFile,
   messagesFromLines,
   resultsToCsv,
@@ -42,6 +43,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [themes, setThemes] = useState<Theme[] | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fileNote, setFileNote] = useState<string | null>(null);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
@@ -49,6 +51,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
 
   const replaceInput = (text: string) => {
     setInput(text);
+    setFileNote(null);
     setResults(null);
     setThemes(null);
   };
@@ -56,7 +59,9 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    replaceInput((await messagesFromFile(file)).join("\n"));
+    const loaded = await messagesFromFile(file);
+    replaceInput(loaded.messages.join("\n"));
+    setFileNote(describeLoad(file.name, loaded));
     event.target.value = "";
   };
 
@@ -79,7 +84,10 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
       <Card className="flex flex-col gap-4">
         <textarea
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          onChange={(event) => {
+            setInput(event.target.value);
+            setFileNote(null);
+          }}
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
           }
@@ -122,8 +130,13 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
-            : `Up to ${MAX_MESSAGES} messages at a time. For a CSV file the first column is used. Files are read in your browser and never uploaded.`}
+            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column. Files are read in your browser and never uploaded.`}
         </p>
+        {fileNote && (
+          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+            {fileNote}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-red-700 dark:text-red-400">
             {error}

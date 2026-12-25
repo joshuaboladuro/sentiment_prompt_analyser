@@ -5,16 +5,39 @@ import { LABELS, topLabel, type Label, type Scores, type SentimentResult } from 
 
 export const MAX_MESSAGES = 1000;
 const CHUNK_SIZE = 25;
-const HEADER_NAMES = new Set(["text", "message", "review", "comment", "feedback"]);
+const HEADER_NAMES = new Set([
+  "text",
+  "message",
+  "review",
+  "comment",
+  "feedback",
+  "content",
+  "body",
+  "tweet",
+]);
+
+export interface LoadedFile {
+  messages: string[];
+  /** The header of the CSV column that was read, or null when no header was recognised. */
+  column: string | null;
+}
 
 /** Reads one message per line or per CSV row from a file the visitor picked. */
-export async function messagesFromFile(file: File): Promise<string[]> {
+export async function messagesFromFile(file: File): Promise<LoadedFile> {
   const contents = await file.text();
-  const messages = file.name.toLowerCase().endsWith(".csv")
-    ? messagesFromCsv(contents)
-    : messagesFromLines(contents);
+  if (!file.name.toLowerCase().endsWith(".csv")) {
+    return { messages: messagesFromLines(contents), column: null };
+  }
+  const { messages, column } = messagesFromCsv(contents);
   // Line breaks inside one CSV cell would otherwise split it into several messages.
-  return messages.map((message) => message.replace(/\s*\n\s*/g, " "));
+  return { messages: messages.map((message) => message.replace(/\s*\n\s*/g, " ")), column };
+}
+
+/** One line telling the visitor what was taken from their file. */
+export function describeLoad(fileName: string, { messages, column }: LoadedFile): string {
+  const count = `${messages.length} ${messages.length === 1 ? "message" : "messages"}`;
+  if (!fileName.toLowerCase().endsWith(".csv")) return `Read ${count} from ${fileName}.`;
+  return `Read ${count} from the ${column ?? "first"} column of ${fileName}.`;
 }
 
 export interface BatchModels {
@@ -34,12 +57,20 @@ export function messagesFromLines(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Reads the first column of a CSV, skipping a header row when it has a recognisable name. */
-export function messagesFromCsv(text: string): string[] {
-  const messages = parseCsv(text)
-    .map((row) => (row[0] ?? "").trim())
-    .filter(Boolean);
-  return HEADER_NAMES.has(messages[0]?.toLowerCase()) ? messages.slice(1) : messages;
+/**
+ * Reads the messages from a CSV. A real export rarely has them first, so the column whose
+ * header has a recognisable name is used wherever it sits. With no such header the first
+ * column is read and every row counts as a message.
+ */
+export function messagesFromCsv(text: string): LoadedFile {
+  const rows = parseCsv(text);
+  const header = rows[0] ?? [];
+  const named = header.findIndex((name) => HEADER_NAMES.has(name.trim().toLowerCase()));
+  const cells = (named === -1 ? rows : rows.slice(1)).map((row) => row[Math.max(named, 0)] ?? "");
+  return {
+    messages: cells.map((cell) => cell.trim()).filter(Boolean),
+    column: named === -1 ? null : header[named].trim(),
+  };
 }
 
 /** Analyses messages a chunk at a time so progress can be shown and the worker stays responsive. */

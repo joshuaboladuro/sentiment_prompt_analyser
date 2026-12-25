@@ -15,6 +15,7 @@ server to wait for and scoring never sends your text anywhere.
 
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
 - **Live.** Scores update as you type.
+- **In short.** A line or two in plain words above the detail: how it reads, the clearest emotion, and the best fit for intent, topic and tone. It only repeats figures already on the page, and names two labels when neither leads by ten points.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200. Pick any word to see all three scores without it.
 - **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read. When one sentence reads positive and another negative, a note says so, because a single overall label would hide it.
 - **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.

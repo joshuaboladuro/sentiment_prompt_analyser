@@ -88,7 +88,7 @@ const embeddingModel = classifier
 
 let labeller: Promise<ZeroShotClassificationPipeline> | undefined;
 
-/** The label model is the largest download, so it is only fetched the first time it is asked for. */
+/** The label model is the largest download, so it is only fetched when first asked for. */
 function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
   labeller ??= announce(
     "labels",

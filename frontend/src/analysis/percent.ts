@@ -33,5 +33,6 @@ export function formatTenths(tenths: number): string {
 /** Formats a change in score as signed percentage points, for example "+12.3". */
 export function formatPoints(change: number): string {
   const points = (Math.abs(change) * 100).toFixed(1);
+  if (points === "0.0") return points;
   return `${change < 0 ? "\u2212" : "+"}${points}`;
 }

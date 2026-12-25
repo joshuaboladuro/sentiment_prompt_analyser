@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import { readSharedText } from "@/analysis/shareLink";
 import type { Scores } from "@/analysis/types";
+import { useHistory } from "@/analysis/useHistory";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
 import { Card } from "./Card";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
+import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
 
 const MAX_LENGTH = 2000;
@@ -27,6 +29,7 @@ export function SinglePanel({ status, classify }: Props) {
   }, []);
 
   const words = useWordImpact(result?.overall ?? null, classify);
+  const { history, clear } = useHistory(result?.overall ?? null);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -74,8 +77,9 @@ export function SinglePanel({ status, classify }: Props) {
         />
       </Card>
 
-      <Card>
+      <Card className="space-y-6">
         <ExampleChips onPick={setText} />
+        <HistoryList history={history} onPick={setText} onClear={clear} />
       </Card>
     </div>
   );

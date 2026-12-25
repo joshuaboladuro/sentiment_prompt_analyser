@@ -36,3 +36,8 @@ test("formats a change as signed percentage points", () => {
   expect(formatPoints(0.1234)).toBe("+12.3");
   expect(formatPoints(-0.05)).toBe("\u22125.0");
 });
+
+test("shows no sign when the change rounds to zero", () => {
+  expect(formatPoints(0)).toBe("0.0");
+  expect(formatPoints(-0.0004)).toBe("0.0");
+});

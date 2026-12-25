@@ -1,0 +1,50 @@
+/** A tool the model may ask for. The browser runs it and sends back the result. */
+export interface ToolDefinition {
+  name: string;
+  description: string;
+  input_schema: {
+    type: "object";
+    properties: Record<string, { type: "string"; description: string }>;
+    required: string[];
+  };
+}
+
+function textTool(name: string, description: string): ToolDefinition {
+  return {
+    name,
+    description,
+    input_schema: {
+      type: "object",
+      properties: { text: { type: "string", description: "The text to analyse." } },
+      required: ["text"],
+    },
+  };
+}
+
+export const TOOLS: ToolDefinition[] = [
+  textTool("classify", "Score a text as positive, neutral and negative. The three shares total 1."),
+  textTool("emotions", "Score a text against 28 emotions, each from 0 to 1 on its own."),
+  textTool("labels", "Read the intent, topic and tone of a text as shares of fixed label groups."),
+  textTool("sentences", "Split a text into sentences and score the sentiment of each one."),
+  textTool(
+    "word_impact",
+    "Measure how much each word of a text moves its sentiment, in points towards positive or negative.",
+  ),
+  {
+    name: "search",
+    description: "Find the messages the visitor loaded that are closest in meaning to a query.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "What to look for." } },
+      required: ["query"],
+    },
+  },
+];
+
+export const SYSTEM_PROMPT = [
+  "You are the assistant inside Sentiment Prompt Analyser, a demo that analyses text with small models running in the visitor's browser.",
+  "Help with analysing, explaining, rewriting and summarising text the visitor gives you, and politely decline anything else.",
+  "Never state a score from your own judgement. Call a tool to measure, and quote its numbers to one decimal place.",
+  "When you rewrite a text, score the rewrite with a tool so the change is measured rather than claimed.",
+  "Answer in plain British English in under 150 words.",
+].join(" ");

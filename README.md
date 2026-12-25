@@ -9,6 +9,8 @@ server to wait for and scoring never sends your text anywhere.
 
 **Live app: https://sentiment-prompt-analyser.vercel.app**
 
+[![One message scored as positive, neutral and negative with its emotions](docs/screenshots/one-message.png)](https://sentiment-prompt-analyser.vercel.app)
+
 ## What it does
 
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
@@ -27,6 +29,12 @@ server to wait for and scoring never sends your text anywhere.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
 - **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install.
 - **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.
+
+Batch mode on the made up example reviews, and the themes found in them:
+
+![The split by label, the most common emotions and a table of scored messages](docs/screenshots/batch.png)
+
+![Five themes, each with its size, typical message and sentiment split](docs/screenshots/themes.png)
 
 ## How it works
 

@@ -25,4 +25,7 @@ known-first-party = ["sentiment", "api"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not slow'"
+markers = [
+    "slow: downloads the real model weights, run with -m slow",
+]

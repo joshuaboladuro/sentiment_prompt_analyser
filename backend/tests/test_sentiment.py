@@ -1,9 +1,11 @@
-"""Smoke tests for the sentiment analyser."""
+"""Smoke tests against the real model. Opt in with: pytest -m slow"""
 from __future__ import annotations
 
 import pytest
 
 from sentiment import SentimentAnalyser
+
+pytestmark = pytest.mark.slow
 
 
 @pytest.fixture(scope="module")

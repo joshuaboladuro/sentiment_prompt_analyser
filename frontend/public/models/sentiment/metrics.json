@@ -1,0 +1,7 @@
+{
+  "dataset": "cardiffnlp/tweet_eval (sentiment), test split",
+  "examples": 12284,
+  "accuracy": 0.6798,
+  "macro_recall": 0.6892,
+  "size_mb": 23.1
+}

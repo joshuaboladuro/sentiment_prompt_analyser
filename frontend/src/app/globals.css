@@ -11,3 +11,8 @@ body {
 .dark body {
   background: linear-gradient(180deg, #09090b 0%, #18181b 100%);
 }
+
+:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}

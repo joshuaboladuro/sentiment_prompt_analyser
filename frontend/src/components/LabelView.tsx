@@ -68,7 +68,7 @@ function OwnLabelsForm({ onSubmit }: { onSubmit: (labels: string[]) => void }) {
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           placeholder="refund, late delivery, praise"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:text-zinc-100"
+          className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 dark:border-zinc-700 dark:text-zinc-100"
         />
         <button type="submit" className={QUIET_BUTTON}>
           Score

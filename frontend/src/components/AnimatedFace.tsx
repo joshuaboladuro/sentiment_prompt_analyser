@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { Label } from "@/analysis/types";
 
 export function AnimatedFace({ label, color }: { label: Label; color: string }) {
@@ -122,11 +122,18 @@ function Sparkles() {
   );
 }
 
+const TEAR_PATH = "M 44 62 Q 42 70, 44 76 Q 46 70, 44 62 Z";
+const TEAR_COLOR = "#60a5fa";
+
 function Tear() {
+  // Reduced motion stops the fall but not the fade, which would leave the tear blinking in place.
+  const still = useReducedMotion();
+  if (still) return <path d={TEAR_PATH} fill={TEAR_COLOR} />;
+
   return (
     <motion.path
-      d="M 44 62 Q 42 70, 44 76 Q 46 70, 44 62 Z"
-      fill="#60a5fa"
+      d={TEAR_PATH}
+      fill={TEAR_COLOR}
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: [0, 1, 1, 0], y: [-6, 0, 8, 16] }}
       transition={{ duration: 2.2, delay: 0.7, repeat: Infinity, repeatDelay: 1 }}

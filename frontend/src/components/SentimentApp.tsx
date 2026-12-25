@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { useState } from "react";
 import type { SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
@@ -24,47 +25,49 @@ export function SentimentApp() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <ModeTabs mode={mode} onChange={setMode} />
-        <div className="sm:w-80">
-          <ModelProgress status={status} />
+    <MotionConfig reducedMotion="user">
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <ModeTabs mode={mode} onChange={setMode} />
+          <div className="sm:w-80">
+            <ModelProgress status={status} />
+          </div>
         </div>
-      </div>
 
-      <ModePanel mode="single" active={mode}>
-        <SinglePanel
-          status={status}
-          classify={classify}
-          emotionStatus={embeddingStatus}
-          readEmotions={readEmotions}
-          labelStatus={labelStatus}
-          shareLabels={shareLabels}
-          onAskAi={askAboutMessage}
-        />
-      </ModePanel>
-      <ModePanel mode="compare" active={mode}>
-        <ComparePanel classify={classify} />
-      </ModePanel>
-      <ModePanel mode="batch" active={mode}>
-        <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
-      </ModePanel>
-      <ModePanel mode="search" active={mode}>
-        <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
-      </ModePanel>
-      <ModePanel mode="agent" active={mode}>
-        <AgentPanel
-          open={mode === "agent"}
-          labelStatus={labelStatus}
-          prompt={agentPrompt}
-          onPrompt={setAgentPrompt}
-          classify={classify}
-          readEmotions={readEmotions}
-          shareLabels={shareLabels}
-          embed={embed}
-          searchIndex={searchIndex}
-        />
-      </ModePanel>
-    </div>
+        <ModePanel mode="single" active={mode}>
+          <SinglePanel
+            status={status}
+            classify={classify}
+            emotionStatus={embeddingStatus}
+            readEmotions={readEmotions}
+            labelStatus={labelStatus}
+            shareLabels={shareLabels}
+            onAskAi={askAboutMessage}
+          />
+        </ModePanel>
+        <ModePanel mode="compare" active={mode}>
+          <ComparePanel classify={classify} />
+        </ModePanel>
+        <ModePanel mode="batch" active={mode}>
+          <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
+        </ModePanel>
+        <ModePanel mode="search" active={mode}>
+          <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
+        </ModePanel>
+        <ModePanel mode="agent" active={mode}>
+          <AgentPanel
+            open={mode === "agent"}
+            labelStatus={labelStatus}
+            prompt={agentPrompt}
+            onPrompt={setAgentPrompt}
+            classify={classify}
+            readEmotions={readEmotions}
+            shareLabels={shareLabels}
+            embed={embed}
+            searchIndex={searchIndex}
+          />
+        </ModePanel>
+      </div>
+    </MotionConfig>
   );
 }

@@ -1,21 +1,77 @@
-# sentiment_prompt_analyser
+# Sentiment Prompt Analyser
 
-A web app that takes any sentence you type and predicts whether the sentiment is **positive**, **negative** or **neutral**, with a confidence score. Built around a transformer model trained on hundreds of millions of social media posts, so it handles conversational and informal text well.
+[![CI](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml/badge.svg)](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml)
 
-A FastAPI backend serves the model and a Next.js frontend (TypeScript and Tailwind) renders the result as a colour-coded card with an animated SVG face, a confidence bar and motion transitions.
+Type a message and see how positive, neutral and negative it reads, with exact
+percentages for all three, which words drove the score and how each sentence
+scored. A small open model does the work inside your browser, so there is no
+server to wait for and nothing you type leaves your device.
 
-## Architecture
+**Live app: https://sentiment-prompt-analyser.vercel.app**
 
+## What it does
+
+- **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
+- **Live.** Scores update as you type.
+- **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points.
+- **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read.
+- **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
+- **Compare.** Put two versions of a message side by side and see the change in points for each label.
+- **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
+- **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
+- **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
+- **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
+- **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server.
+- **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.
+
+## How it works
+
+```mermaid
+flowchart LR
+  V["Your browser"] --> UI["Next.js app"]
+  UI --> W["Web worker<br/>Transformers.js"]
+  W --> M["Fine tuned MiniLM<br/>8 bit ONNX, 23.1 MB"]
+  API["FastAPI backend<br/>twitter-roberta-base"] -.->|"optional, for use from code"| C["Your scripts"]
 ```
-backend/    Python FastAPI server. Loads the model once, exposes /analyse.
-frontend/   Next.js with TypeScript and Tailwind. Talks to the backend over HTTP.
+
+The page starts a web worker as soon as it opens. The worker downloads the
+model once (the browser caches it after that), then scores text on request.
+Typing never blocks because the model runs off the main thread, and the app
+itself is a static site.
+
+## The model
+
+The default model is `sentence-transformers/all-MiniLM-L6-v2` fine tuned on the
+[TweetEval](https://huggingface.co/datasets/cardiffnlp/tweet_eval) sentiment
+task and quantised to 8 bit weights.
+
+| Model | Download | Accuracy | Macro recall |
+| --- | --- | --- | --- |
+| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.0% | 68.9% |
+
+Measured on the TweetEval sentiment test split with the same file the browser
+loads. Macro recall is the official measure for the task. The scripts in
+[`training/`](training) rebuild and score the model from scratch.
+
+It was trained on tweets, so it is at its best on short, informal English and
+can miss sarcasm.
+
+## Run it locally
+
+You need Node.js 20 or newer.
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## Run locally
+Open http://localhost:3000. The model file is in the repo, so there is nothing
+else to set up.
 
-You'll need **Python 3.10+** and **Node.js 18+** installed.
+### The API (optional)
 
-### 1. Start the backend
+You need Python 3.10 or newer. The first run downloads the model, around 500 MB.
 
 ```bash
 cd backend
@@ -25,43 +81,38 @@ pip install -r requirements.txt
 uvicorn api:app --reload --port 8000
 ```
 
-First run downloads the model (around 500 MB), then runs on http://localhost:8000.
-
-### 2. Start the frontend
-
-In a second terminal:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:3000 in your browser.
-
-## API
-
 - `GET /` health check
 - `GET /model-info` model name and label list
 - `POST /analyse` takes `{"text": "..."}` (1 to 2000 characters) and returns `text`, `label`, `score` and the `scores` for all three classes
 - `POST /analyse/batch` takes `{"texts": ["..."]}` (1 to 100 texts) and returns one result per text
 
-Backend tests stub the model, so they run without downloading weights. See `backend/README.md`.
+See [`backend/README.md`](backend/README.md) for examples and Docker.
 
-## Deploy
+## Tests
 
-### Backend on Hugging Face Spaces
+```bash
+cd frontend && npm run lint && npm run typecheck && npm test && npm run build
+cd backend && pip install -r requirements-dev.txt && ruff check . && pytest
+```
 
-1. Create a new Space at https://huggingface.co/new-space and choose the **Docker** SDK.
-2. Add a Dockerfile that copies `backend/` and runs `uvicorn api:app --host 0.0.0.0 --port 7860`.
-3. Push. You get a free permanent URL.
+Both sets run in GitHub Actions on every push. The backend tests stub the model,
+so they need no download.
 
-### Frontend on Vercel
+## Project layout
 
-1. Go to https://vercel.com/new and import this repo.
-2. Set the **root directory** to `frontend`.
-3. Add an env variable `NEXT_PUBLIC_API_URL` pointing at your Space URL.
-4. Deploy.
+```
+frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI.
+backend/    FastAPI server for scores over HTTP.
+training/   Scripts that fine tune, export and score the browser model.
+```
+
+## Design decisions and trade offs
+
+- **Model in the browser instead of on a server.** A hosted Python model means a cold start, a bill and visitor text crossing the network. Running it on the visitor's device removes all three. The cost is a one off download on the first visit.
+- **A small model over the most accurate one.** The RoBERTa model the API uses is several times larger. The fine tuned MiniLM gives up some accuracy to be small enough for a phone on mobile data.
+- **Percentages that add up.** Rounding three scores separately can show 99.9% or 100.1%. The app rounds with the largest remainder method so the three always total 100.0%.
+- **Word impact by removal, not attention.** Removing a word and scoring again treats the model as a black box. It shows what changed the score without claiming to read the model's reasoning, and it costs one extra pass per word, so it is capped at 60 words.
+- **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Licence
 

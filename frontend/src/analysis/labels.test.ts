@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
+import metrics from "../../public/models/labels/metrics.json";
 import {
   BUILT_IN_GROUPS,
   MAX_OWN_LABELS,
+  TOPIC,
   inAskedOrder,
   ownLabelGroup,
   parseOwnLabels,
@@ -71,4 +73,10 @@ test("names each group's shares after the group they were asked about", () => {
     ["Intent", "request"],
     ["Tone", "angry"],
   ]);
+});
+
+test("the published topic accuracy was measured with the topics the app offers", () => {
+  // If this fails, run training/evaluate_labels.py again with the new topics.
+  expect(metrics.labels).toEqual(TOPIC.labels);
+  expect(metrics.template).toBe(TOPIC.template);
 });

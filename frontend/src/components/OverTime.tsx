@@ -1,7 +1,7 @@
-import { formatTenths, shareTenths } from "@/analysis/percent";
 import {
-  mostNegative,
+  namedPeriod,
   periodName,
+  worstPeriodLine,
   type Bucket,
   type Period,
   type Timeline,
@@ -11,26 +11,17 @@ import { Card } from "./Card";
 import { LabelKey } from "./LabelKey";
 import { LABEL_STYLE } from "./labelStyle";
 
-const PERIOD_WORDS: Record<Period, { each: string; named: (name: string) => string }> = {
-  day: { each: "day by day", named: (name) => name },
-  week: { each: "week by week", named: (name) => `the week of ${name}` },
-  month: { each: "month by month", named: (name) => name },
+const EACH: Record<Period, string> = {
+  day: "day by day",
+  week: "week by week",
+  month: "month by month",
 };
 
 function describe(bucket: Bucket, period: Period): string {
-  const name = PERIOD_WORDS[period].named(periodName(bucket.start, period));
+  const name = namedPeriod(bucket.start, period);
   const noun = bucket.total === 1 ? "message" : "messages";
   const split = LABELS.map((label) => `${bucket.counts[label]} ${label}`).join(", ");
   return bucket.total === 0 ? `${name}: no messages` : `${name}: ${bucket.total} ${noun}, ${split}`;
-}
-
-/** One sentence naming the period with the largest negative share, or null when nothing read negative. */
-export function worstPeriodLine({ buckets, period }: Timeline): string | null {
-  const worst = mostNegative(buckets);
-  if (!worst) return null;
-  const [share] = shareTenths([worst.counts.negative, worst.total - worst.counts.negative]);
-  const name = PERIOD_WORDS[period].named(periodName(worst.start, period));
-  return `The largest negative share was in ${name}: ${worst.counts.negative} of ${worst.total} (${formatTenths(share)}).`;
 }
 
 /** A bar per period: its height is how many messages arrived, its colours how they read. */
@@ -42,7 +33,7 @@ export function OverTime({ timeline }: { timeline: Timeline }) {
   return (
     <Card aria-label="Over time">
       <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Over time, {PERIOD_WORDS[period].each}
+        Over time, {EACH[period]}
       </h2>
       <div className="mt-4 overflow-x-auto pb-1">
         <ol className="flex min-w-full items-end gap-1.5">

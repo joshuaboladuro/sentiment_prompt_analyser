@@ -1,3 +1,4 @@
+import { formatTenths, shareTenths } from "./percent";
 import { topLabel, type Label, type SentimentResult } from "./types";
 
 export type Period = "day" | "week" | "month";
@@ -119,4 +120,19 @@ const MONTH_FORMAT = new Intl.DateTimeFormat("en-GB", {
 /** "5 Oct" for a day or the first day of a week, "Oct 2026" for a month. */
 export function periodName(start: string, period: Period): string {
   return (period === "month" ? MONTH_FORMAT : DAY_FORMAT).format(new Date(start));
+}
+
+/** The period as it reads inside a sentence: "the week of 5 Oct" for a week, its plain name otherwise. */
+export function namedPeriod(start: string, period: Period): string {
+  const name = periodName(start, period);
+  return period === "week" ? `the week of ${name}` : name;
+}
+
+/** One sentence naming the period with the largest negative share, or null when nothing read negative. */
+export function worstPeriodLine({ buckets, period }: Timeline): string | null {
+  const worst = mostNegative(buckets);
+  if (!worst) return null;
+  const [share] = shareTenths([worst.counts.negative, worst.total - worst.counts.negative]);
+  const name = namedPeriod(worst.start, period);
+  return `The largest negative share was in ${name}: ${worst.counts.negative} of ${worst.total} (${formatTenths(share)}).`;
 }

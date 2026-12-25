@@ -14,7 +14,7 @@ test("shows download progress in megabytes", () => {
 test("says the text stays on the device once the model is ready", () => {
   render(<ModelProgress status={{ phase: "ready" }} />);
 
-  expect(screen.getByText(/never leaves this device/)).toBeTruthy();
+  expect(screen.getByText(/scoring never sends your text anywhere/)).toBeTruthy();
 });
 
 test("tells the visitor what to do when the model fails to load", () => {

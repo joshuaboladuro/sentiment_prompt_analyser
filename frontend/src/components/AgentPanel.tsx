@@ -43,6 +43,8 @@ const STEP_NAMES: Record<string, string> = {
   themes: "Grouped the loaded messages into themes",
 };
 
+const MEASURE = "Measure without AI";
+
 const RESTING_DETAIL: Record<RestingReason, string> = {
   "not-configured": "No AI key has been added to this deployment yet.",
   "visitor-limit": `You have used your ${VISITOR_DAILY_CALLS} AI calls for today. They come back at midnight UTC.`,
@@ -78,15 +80,20 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
       runTool(name, input, { classify, readEmotions, shareLabels, embed, searchIndex }),
     [classify, readEmotions, shareLabels, embed, searchIndex],
   );
-  const { availability, runs, callsLeft, ask, startAgain } = useAgent(open, runBrowserTool);
+  const { availability, runs, callsLeft, ask, measure, startAgain } = useAgent(
+    open,
+    runBrowserTool,
+  );
 
   const running = runs.at(-1)?.outcome === null;
   const request = prompt.trim();
+  const measureOnly = availability.state === "resting" && !canAsk(availability);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     onPrompt("");
-    ask(request);
+    if (measureOnly) measure(request, searchIndex !== null);
+    else ask(request);
   }
 
   return (
@@ -97,7 +104,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
             value={prompt}
             onChange={(event) => onPrompt(event.target.value)}
             placeholder={
-              runs.length > 0
+              runs.length > 0 && !measureOnly
                 ? "Ask a follow up..."
                 : "Ask for something in plain English, with the text in quotes..."
             }
@@ -109,10 +116,10 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
           <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
             <button
               type="submit"
-              disabled={!request || running || !canAsk(availability)}
+              disabled={!request || running || availability.state === "checking"}
               className={BUTTON}
             >
-              {running ? "Working..." : "Ask"}
+              {running ? "Working..." : measureOnly ? MEASURE : "Ask"}
             </button>
             {runs.length > 0 && !running && (
               <button type="button" onClick={startAgain} className={QUIET_BUTTON}>
@@ -152,7 +159,9 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
       </Card>
 
       <Card aria-live="polite" aria-label="AI answer">
-        {availability.state === "resting" && <Resting reason={availability.reason} />}
+        {availability.state === "resting" && (
+          <Resting reason={availability.reason} canMeasure={measureOnly} />
+        )}
         {runs.length === 0 && availability.state !== "resting" && (
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Ask for an explanation, a rewrite or a summary. The model chooses which tools to run,
@@ -173,13 +182,19 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
   );
 }
 
-function Resting({ reason }: { reason: RestingReason }) {
+function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: boolean }) {
   return (
     <div role="status" className="mb-4 last:mb-0">
       <p className="font-medium text-zinc-700 dark:text-zinc-200">
         AI features are resting, the rest still works.
       </p>
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{RESTING_DETAIL[reason]}</p>
+      {canMeasure && (
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          {MEASURE} still runs the same tools on the text you put in quotes and shows their numbers
+          here. You get the measurements, just not a written answer.
+        </p>
+      )}
     </div>
   );
 }
@@ -214,6 +229,12 @@ function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
             {outcome.text}
           </p>
         </div>
+      )}
+      {outcome?.status === "measured" && (
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          No AI wrote an answer and nothing left your browser. These are the numbers the tools
+          measured.
+        </p>
       )}
       {outcome?.status === "failed" && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">

@@ -57,3 +57,22 @@ same probabilities as the original file.
 ```bash
 python export_emotion_head.py
 ```
+
+## The label model
+
+Intent, topic and tone come from a zero shot classifier,
+[MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33](https://huggingface.co/MoritzLaurer/xtremedistil-l6-h256-zeroshot-v1.1-all-33)
+(MIT licence). Nothing is trained here either. The model was trained in 16 bit
+floats, but its ONNX export stores them as 32 bit, which doubles the download
+for no gain. `export_label_model.py` downloads it at a pinned revision, stores
+the weights as 16 bit with a cast back to 32 bit in front of each one, and
+checks that the logits match the original file.
+
+```bash
+python export_label_model.py
+```
+
+| File | Download |
+| --- | --- |
+| Original 32 bit export | 51.1 MB |
+| 16 bit weights, cast on load | 25.6 MB |

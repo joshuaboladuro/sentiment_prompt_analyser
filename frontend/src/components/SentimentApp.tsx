@@ -10,7 +10,8 @@ import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
 
 export function SentimentApp() {
-  const { status, embeddingStatus, classify, readEmotions, embed } = useAnalysis();
+  const { status, embeddingStatus, labelStatus, classify, readEmotions, embed, shareLabels } =
+    useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
 
   return (
@@ -29,6 +30,8 @@ export function SentimentApp() {
           classify={classify}
           emotionStatus={embeddingStatus}
           readEmotions={readEmotions}
+          labelStatus={labelStatus}
+          shareLabels={shareLabels}
         />
       </div>
       <div hidden={mode !== "compare"}>

@@ -1,8 +1,10 @@
+import type { ComponentProps } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import type { Analysis } from "@/analysis/types";
 import type { WordImpact } from "@/analysis/wordImpact";
 import { EmotionView } from "./EmotionView";
+import { LabelView } from "./LabelView";
 import { ResultCard } from "./ResultCard";
 import { SentenceBreakdown } from "./SentenceBreakdown";
 import { WordImpactView } from "./WordImpactView";
@@ -14,6 +16,7 @@ interface Props {
   /** Null while the emotions are still being read. */
   emotions: Emotion[] | null;
   emotionStatus: ModelStatus;
+  labels: ComponentProps<typeof LabelView>;
   error: string | null;
   hasText: boolean;
   status: ModelStatus;
@@ -33,6 +36,7 @@ export function ResultPanel({
   words,
   emotions,
   emotionStatus,
+  labels,
   error,
   hasText,
   status,
@@ -49,6 +53,7 @@ export function ResultPanel({
       <div className="space-y-8">
         <ResultCard result={result.overall} />
         <EmotionView emotions={emotions} status={emotionStatus} />
+        <LabelView {...labels} />
         <WordImpactView words={words} />
         {result.sentences.length > 0 && <SentenceBreakdown sentences={result.sentences} />}
       </div>

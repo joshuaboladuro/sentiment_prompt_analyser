@@ -1,7 +1,8 @@
 import type { Emotion } from "./emotions";
+import type { LabelGroup } from "./labels";
 import type { Scores } from "./types";
 
-export type ModelName = "sentiment" | "embeddings";
+export type ModelName = "sentiment" | "embeddings" | "labels";
 
 /** What each task answers with, one entry per text. */
 export interface TaskOutput {
@@ -9,6 +10,8 @@ export interface TaskOutput {
   emotions: Emotion[][];
   /** One unit length vector per text. */
   embed: number[][];
+  /** For each group, the share of each of its labels, in the order they were asked. */
+  labels: number[][][];
 }
 
 export type Task = keyof TaskOutput;
@@ -17,6 +20,8 @@ export interface AnalysisRequest {
   id: number;
   task: Task;
   texts: string[];
+  /** Read by the labels task only. */
+  groups?: LabelGroup[];
 }
 
 export type WorkerMessage =

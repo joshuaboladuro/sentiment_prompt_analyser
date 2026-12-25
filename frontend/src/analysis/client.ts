@@ -1,4 +1,5 @@
 import type { Emotion } from "./emotions";
+import type { LabelGroup } from "./labels";
 import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
 import type { Scores } from "./types";
 
@@ -11,6 +12,7 @@ export interface AnalysisClient {
   classify(texts: string[]): Promise<Scores[]>;
   readEmotions(texts: string[]): Promise<Emotion[][]>;
   embed(texts: string[]): Promise<number[][]>;
+  shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]>;
   dispose(): void;
 }
 
@@ -26,6 +28,7 @@ const MODEL_FOR_TASK: Record<Task, ModelName> = {
   classify: "sentiment",
   emotions: "embeddings",
   embed: "embeddings",
+  labels: "labels",
 };
 
 /** Wraps the analysis worker so callers get a promise per request instead of raw messages. */
@@ -50,8 +53,12 @@ export function createAnalysisClient(
     }
   }
 
-  function run<T extends Task>(task: T, texts: string[]): Promise<TaskOutput[T]> {
-    const request: AnalysisRequest = { id: nextId++, task, texts };
+  function run<T extends Task>(
+    task: T,
+    texts: string[],
+    groups?: LabelGroup[],
+  ): Promise<TaskOutput[T]> {
+    const request: AnalysisRequest = { id: nextId++, task, texts, groups };
     return new Promise((resolve, reject) => {
       pending.set(request.id, {
         model: MODEL_FOR_TASK[task],
@@ -93,6 +100,7 @@ export function createAnalysisClient(
     classify: (texts) => run("classify", texts),
     readEmotions: (texts) => run("emotions", texts),
     embed: (texts) => run("embed", texts),
+    shareLabels: (texts, groups) => run("labels", texts, groups),
     dispose() {
       failAll(new Error("The analysis worker was stopped."));
       worker.terminate();

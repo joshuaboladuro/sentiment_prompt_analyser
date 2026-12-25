@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatPoints, formatTenths, toTenths } from "./percent";
+import { formatPoints, formatTenths, shareTenths, toTenths } from "./percent";
 import { LABELS, type Scores } from "./types";
 
 function sum(tenths: Record<string, number>): number {
@@ -24,6 +24,15 @@ test("gives the spare tenth to the score that lost the most", () => {
   const tenths = toTenths({ positive: 0.5004, neutral: 0.3001, negative: 0.1995 });
 
   expect(tenths).toEqual({ positive: 500, neutral: 300, negative: 200 });
+});
+
+test("rounds any number of shares so they still total 100.0%", () => {
+  const sevenths = Array.from({ length: 7 }, () => 1 / 7);
+
+  const tenths = shareTenths(sevenths);
+
+  expect(tenths.reduce((total, value) => total + value, 0)).toBe(1000);
+  expect(tenths.toSorted()).toEqual([142, 143, 143, 143, 143, 143, 143]);
 });
 
 test("formats tenths with one decimal place", () => {

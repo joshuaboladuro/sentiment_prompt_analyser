@@ -82,7 +82,7 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
           placeholder="Paste one message per line, then search them by meaning..."
           rows={9}
           aria-label="Messages to search, one per line"
-          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           <button
@@ -95,10 +95,6 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
               ? `Reading ${done} of ${messages.length}`
               : readButtonName(messages.length, index)}
           </button>
-          <label className={`${QUIET_BUTTON} cursor-pointer`}>
-            Upload a .csv or .txt file
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
-          </label>
           <button
             type="button"
             onClick={() => replaceInput(EXAMPLE_MESSAGES.join("\n"))}
@@ -106,6 +102,10 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
           >
             Use made up examples
           </button>
+          <label className={`${QUIET_BUTTON} cursor-pointer`}>
+            Upload a .csv or .txt file
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
+          </label>
         </div>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit

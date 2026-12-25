@@ -1,10 +1,13 @@
+/** Two sentences that pull in opposite directions, so one tap shows every part of a result. */
+export const MIXED_EXAMPLE = "Delivery was a week late. The jacket itself is lovely though.";
+
 export const EXAMPLES = [
   "Honestly, the food was incredible.",
   "The update broke everything again and support never replied.",
   "The meeting has moved to 3pm on Thursday.",
   "Not bad at all, I would actually go back.",
   "Great. Another delay. Just what I needed today.",
-  "Delivery was a week late. The jacket itself is lovely though.",
+  MIXED_EXAMPLE,
 ];
 
 /** The same feedback written bluntly and kindly, for trying the compare view. */

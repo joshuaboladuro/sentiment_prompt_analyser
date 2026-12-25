@@ -3,6 +3,7 @@ import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
+import { QUIET_BUTTON } from "./buttonStyle";
 import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
@@ -18,13 +19,21 @@ interface Props {
   error: string | null;
   hasText: boolean;
   status: ModelStatus;
+  onTryExample: () => void;
 }
 
-function Hint({ title, children }: { title: string; children: React.ReactNode }) {
+interface HintProps {
+  title: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}
+
+function Hint({ title, children, action }: HintProps) {
   return (
     <div className="flex h-full min-h-56 flex-col items-center justify-center text-center">
       <p className="font-medium text-zinc-700 dark:text-zinc-200">{title}</p>
       <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">{children}</p>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -37,6 +46,7 @@ export function ResultPanel({
   error,
   hasText,
   status,
+  onTryExample,
 }: Props) {
   if (error) {
     return (
@@ -68,7 +78,14 @@ export function ResultPanel({
     );
   }
   return (
-    <Hint title="Nothing to score yet">
+    <Hint
+      title="Nothing to score yet"
+      action={
+        <button type="button" onClick={onTryExample} className={QUIET_BUTTON}>
+          Try an example
+        </button>
+      }
+    >
       Type a message or pick an example. The scores update as you type.
     </Hint>
   );

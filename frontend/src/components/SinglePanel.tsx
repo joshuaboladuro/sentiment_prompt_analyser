@@ -14,6 +14,7 @@ import { useWordImpact } from "@/analysis/useWordImpact";
 import { Card } from "./Card";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
+import { MIXED_EXAMPLE } from "./examples";
 import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
 import { ScoreAnnouncement } from "./ScoreAnnouncement";
@@ -112,6 +113,7 @@ export function SinglePanel({
           error={error}
           hasText={text.trim().length > 0}
           status={status}
+          onTryExample={() => setText(MIXED_EXAMPLE)}
         />
       </Card>
 

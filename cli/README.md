@@ -44,6 +44,23 @@ The results file has one row per message with the columns `text`, `label`,
 `emotion_percent`, the same layout the Batch tab of the web app downloads. The
 three percentages always add up to 100.0.
 
+Add `--themes` to group the messages by meaning as well. The summary gains a
+list of themes and the results file gains a `theme` column, blank for a message
+that sits in no theme:
+
+```bash
+spa examples/reviews.csv --themes
+```
+
+```
+Themes: 4, covering 13 of 30 messages
+
+  Similar messages     4   13.3%
+  Similar messages     3   10.0%
+  lid                  3   10.0%
+  colour               3   10.0%
+```
+
 | Option | What it does |
 | --- | --- |
 | `spa messages.txt` | One message per line |
@@ -51,6 +68,7 @@ three percentages always add up to 100.0.
 | `--column NAME` | Read the CSV column with this header instead |
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
+| `--themes` | Group the messages by meaning and add a `theme` column |
 | `--text "..."` | Score one message and print it, without writing a file |
 | `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
 

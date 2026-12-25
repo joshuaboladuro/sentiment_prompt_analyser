@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from spa.models import Emotion
-from spa.report import CSV_HEADER, Scored, summarise, to_row
+from spa.report import CSV_HEADER, Scored, summarise, summarise_themes, to_row
 
 GOOD = Scored(
     "Loved it", {"positive": 0.9, "neutral": 0.07, "negative": 0.03}, Emotion("love", 0.8123)
@@ -60,3 +60,18 @@ def test_summary_shortens_long_messages() -> None:
 
 def test_summary_of_one_message_is_singular() -> None:
     assert summarise([FLAT]).startswith("1 message scored")
+
+
+PARCELS = ["Parcel late", "Lovely colour", "Late parcel again", "My parcel was late"]
+
+
+def test_theme_summary_gives_each_theme_its_size_and_share() -> None:
+    assert summarise_themes(PARCELS, [[0, 2, 3]]).splitlines() == [
+        "Themes: 1, covering 3 of 4 messages",
+        "",
+        "  late, parcel     3   75.0%",
+    ]
+
+
+def test_theme_summary_says_so_when_nothing_groups() -> None:
+    assert summarise_themes(PARCELS, []).startswith("No themes found.")

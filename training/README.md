@@ -25,7 +25,7 @@ Training needs no GPU. Expect roughly an hour on two CPU cores.
 | --- | --- |
 | `train.py` | Fine tunes the whole model for 3 epochs on the 45,615 training tweets (batch 32, learning rate 1e-4 with 6% warm up, max length 96, seed 0) and keeps the epoch with the best macro recall on the validation split. |
 | `export.py` | Exports the checkpoint to ONNX (opset 14), applies dynamic 8 bit quantisation and writes the folder layout Transformers.js expects. |
-| `evaluate.py` | Scores the exported file on the 12,284 test tweets and, with `--save`, writes `metrics.json` beside the model. The app reads its accuracy figures from that file. |
+| `evaluate.py` | Scores the exported file on the 12,284 test tweets, one at a time as the app does, and with `--save` writes `metrics.json` beside the model. The app reads its accuracy figures from that file. |
 
 User names are replaced with `@user` and links with `http` before training and
 before scoring, the same masking TweetEval applies. The browser applies it too
@@ -38,7 +38,7 @@ measure for this task.
 
 | Model | Download | Accuracy | Macro recall |
 | --- | --- | --- | --- |
-| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.0% | 68.9% |
+| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.3% | 69.3% |
 
 These are the figures in `frontend/public/models/sentiment/metrics.json`. A new
 training run can differ slightly from them, because data order and weight

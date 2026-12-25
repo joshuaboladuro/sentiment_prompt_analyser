@@ -2,21 +2,15 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import type { SentimentResult } from "@/analysis/types";
+import { useAnalysis } from "@/analysis/useAnalysis";
+import { ModelStatusLine } from "./ModelStatusLine";
 import { ResultCard } from "./ResultCard";
 
-type Label = "positive" | "neutral" | "negative";
-
-interface Result {
-  text: string;
-  label: Label;
-  score: number;
-}
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
 export function SentimentApp() {
+  const { status, classify } = useAnalysis();
   const [text, setText] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<SentimentResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,22 +18,12 @@ export function SentimentApp() {
     if (!text.trim() || loading) return;
     setLoading(true);
     setError(null);
-    setResult(null);
     try {
-      const res = await fetch(`${API_URL}/analyse`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      if (!res.ok) throw new Error(`API returned ${res.status}`);
-      const data = (await res.json()) as Result;
-      setResult(data);
+      const [scores] = await classify([text]);
+      setResult({ text, scores });
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not reach the API. Is the backend running?",
-      );
+      setResult(null);
+      setError(err instanceof Error ? err.message : "Something went wrong while analysing.");
     } finally {
       setLoading(false);
     }
@@ -71,6 +55,9 @@ export function SentimentApp() {
             {loading ? "Analysing..." : "Analyse"}
           </button>
         </div>
+        <p className="mt-3 text-xs text-zinc-400" aria-live="polite">
+          <ModelStatusLine status={status} />
+        </p>
       </div>
 
       <AnimatePresence mode="wait">
@@ -86,15 +73,15 @@ export function SentimentApp() {
             {error}
           </motion.div>
         )}
-        {result && (
+        {result && !error && (
           <motion.div
-            key={result.text + result.label}
+            key={result.text}
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <ResultCard text={result.text} label={result.label} score={result.score} />
+            <ResultCard result={result} />
           </motion.div>
         )}
       </AnimatePresence>

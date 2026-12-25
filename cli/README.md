@@ -73,7 +73,7 @@ more than one.
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
 | `--themes` | Group the messages by meaning and add a `theme` column |
-| `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the themes when `--themes` is given |
+| `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the themes when `--themes` is given. [Here is one](../examples/reviews.report.md) for the example reviews |
 | `--text "..."` | Score one message and print it, without writing a file |
 | `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
 

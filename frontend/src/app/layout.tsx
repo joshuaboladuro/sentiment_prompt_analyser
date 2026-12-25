@@ -5,10 +5,16 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+const TITLE = "Sentiment Prompt Analyser";
+const DESCRIPTION =
+  "See how positive, neutral and negative any message reads, with exact percentages from a small model that runs in your browser.";
+
 export const metadata: Metadata = {
-  title: "Sentiment Prompt Analyser",
-  description:
-    "See how positive, neutral and negative any message reads, with exact percentages from a small model that runs in your browser.",
+  metadataBase: new URL("https://sentiment-prompt-analyser.vercel.app"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/", type: "website" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

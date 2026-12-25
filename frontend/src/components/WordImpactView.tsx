@@ -16,7 +16,19 @@ function direction(impact: number): string {
   return impact > 0 ? "towards positive" : "towards negative";
 }
 
-export function WordImpactView({ words }: { words: WordImpact[] }) {
+const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400";
+
+/** Pass null while the words are still being measured. */
+export function WordImpactView({ words }: { words: WordImpact[] | null }) {
+  if (!words) {
+    return (
+      <div>
+        <h2 className={HEADING}>What drove the score</h2>
+        <p className="text-sm text-zinc-400">Measuring each word...</p>
+      </div>
+    );
+  }
+
   const measured = words.filter(
     (word): word is WordImpact & { impact: number } => word.impact !== null,
   );
@@ -31,9 +43,7 @@ export function WordImpactView({ words }: { words: WordImpact[] }) {
 
   return (
     <div>
-      <h2 className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-400">
-        What drove the score
-      </h2>
+      <h2 className={HEADING}>What drove the score</h2>
       <p className="leading-8 text-zinc-800 dark:text-zinc-200">
         {words.map((word, index) =>
           word.impact === null ? (

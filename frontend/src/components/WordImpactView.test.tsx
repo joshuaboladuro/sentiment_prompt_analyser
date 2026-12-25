@@ -37,3 +37,9 @@ test("renders nothing when no word could be measured", () => {
 
   expect(container.innerHTML).toBe("");
 });
+
+test("says the words are being measured while the answer is on its way", () => {
+  render(<WordImpactView words={null} />);
+
+  expect(screen.getByText("Measuring each word...")).toBeTruthy();
+});

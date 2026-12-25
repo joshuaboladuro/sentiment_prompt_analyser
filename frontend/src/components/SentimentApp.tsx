@@ -19,7 +19,7 @@ export function SentimentApp() {
   const words = useWordImpact(result?.overall ?? null, classify);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid items-start gap-6 lg:grid-cols-2">
       <section className={`${CARD} flex flex-col gap-4`}>
         <textarea
           value={text}

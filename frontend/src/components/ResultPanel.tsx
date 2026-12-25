@@ -35,7 +35,7 @@ export function ResultPanel({ result, words, error, hasText, status }: Props) {
     return (
       <div className="space-y-8">
         <ResultCard result={result.overall} />
-        {words && <WordImpactView words={words} />}
+        <WordImpactView words={words} />
         {result.sentences.length > 0 && <SentenceBreakdown sentences={result.sentences} />}
       </div>
     );

@@ -73,7 +73,8 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
         </ul>
       )}
       <p className="mt-3 text-xs text-zinc-400">
-        Each word is removed in turn and the text is scored again. Green words pushed it towards
+        Each word is removed in turn and the text is scored again. Points are the change in positive
+        minus negative, so a single word can move it by up to 200. Green words pushed it towards
         positive, red towards negative.
         {wordCount > MAX_WORDS && ` Only the first ${MAX_WORDS} words are tested.`}
       </p>

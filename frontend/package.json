@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-onnx-runtime.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-onnx-runtime.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -11,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "next": "14.2.35",

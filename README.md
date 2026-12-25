@@ -37,9 +37,9 @@ One message with its scores and emotions:
 
 Batch mode on the made up example reviews, and the themes found in them:
 
-![The split by label, the most common emotions and a table of scored messages](docs/screenshots/batch.png)
+![The split by label, the most common emotions and the table of scored messages sorted with the most negative first](docs/screenshots/batch.png)
 
-![Five themes, each with its size, typical message and sentiment split](docs/screenshots/themes.png)
+![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
 
 ## How it works
 

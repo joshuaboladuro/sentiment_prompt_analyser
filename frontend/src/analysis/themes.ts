@@ -118,3 +118,21 @@ export function distinctiveWords(messages: string[], theme: Theme, count: number
     .slice(0, count)
     .map(({ word }) => word);
 }
+
+const WORDS_IN_NAME = 3;
+
+/** A short name made from the words that set the theme apart. */
+export function themeName(messages: string[], theme: Theme): string {
+  const words = distinctiveWords(messages, theme, WORDS_IN_NAME);
+  return words.length > 0 ? words.join(", ") : "Similar messages";
+}
+
+/** The name of the theme each message fell into, or null for a message outside every theme. */
+export function themeOfEachMessage(messages: string[], themes: Theme[]): (string | null)[] {
+  const names: (string | null)[] = messages.map(() => null);
+  for (const theme of themes) {
+    const name = themeName(messages, theme);
+    for (const member of theme.members) names[member] = name;
+  }
+  return names;
+}

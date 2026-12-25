@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { distinctiveWords, findThemes } from "./themes";
+import { distinctiveWords, findThemes, themeName, themeOfEachMessage } from "./themes";
 
 /** A unit vector at the given angle, so the similarity of two is the cosine of the gap. */
 function at(degrees: number): number[] {
@@ -56,4 +56,22 @@ test("names a theme by the words it uses more than the other messages do", () =>
 test("ignores words used once and words the other messages use as much", () => {
   expect(distinctiveWords(MESSAGES, { members: [3, 4] }, 3)).toEqual(["app", "great"]);
   expect(distinctiveWords(["good good", "bad", "good"], { members: [0, 1] }, 3)).toEqual([]);
+});
+
+test("names a theme by its distinctive words, or plainly when it has none", () => {
+  const messages = ["Parcel late", "Late parcel again", "My parcel was late", "Lovely colour"];
+
+  expect(themeName(messages, { members: [0, 1, 2] })).toBe("late, parcel");
+  expect(themeName(["Fine", "Good", "Okay"], { members: [0, 1, 2] })).toBe("Similar messages");
+});
+
+test("gives each message the name of its theme and leaves the rest without one", () => {
+  const messages = ["Parcel late", "Lovely colour", "Late parcel again", "My parcel was late"];
+
+  expect(themeOfEachMessage(messages, [{ members: [0, 2, 3] }])).toEqual([
+    "late, parcel",
+    null,
+    "late, parcel",
+    "late, parcel",
+  ]);
 });

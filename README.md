@@ -181,6 +181,11 @@ training/   Scripts that fine tune, export and score the browser models.
 - **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
+## Contributing
+
+Fixes and ideas are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers set
+up, the checks to run and a few things to pick up.
+
 ## Licence
 
 MIT.

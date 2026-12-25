@@ -39,7 +39,11 @@ export function BatchTable({ results, counts }: Props) {
             }`}
           >
             {option === "all" ? "All" : LABEL_STYLE[option].name}{" "}
-            <span className="tabular-nums opacity-70">{countOf(option)}</span>
+            <span
+              className={`tabular-nums ${filter === option ? "opacity-70" : "text-zinc-500 dark:text-zinc-400"}`}
+            >
+              {countOf(option)}
+            </span>
           </button>
         ))}
       </div>

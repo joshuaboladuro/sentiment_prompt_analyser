@@ -1,0 +1,55 @@
+import type { ModelStatus } from "@/analysis/client";
+
+const BYTES_IN_MB = 1_000_000;
+
+function megabytes(bytes: number): string {
+  return (bytes / BYTES_IN_MB).toFixed(1);
+}
+
+export function ModelProgress({ status }: { status: ModelStatus }) {
+  if (status.phase === "ready") {
+    return (
+      <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+        <span className="h-2 w-2 rounded-full bg-positive" aria-hidden />
+        Model ready. It runs in your browser, so your text never leaves this device.
+      </p>
+    );
+  }
+
+  if (status.phase === "error") {
+    return (
+      <p role="alert" className="text-xs text-negative">
+        The model could not load. Refresh the page to try again.
+      </p>
+    );
+  }
+
+  const known = status.totalBytes > 0;
+  const percent = known ? Math.round((status.loadedBytes / status.totalBytes) * 100) : 0;
+
+  return (
+    <div className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="flex justify-between">
+        <span>Downloading the model to your browser</span>
+        {known && (
+          <span className="tabular-nums">
+            {megabytes(status.loadedBytes)} of {megabytes(status.totalBytes)} MB
+          </span>
+        )}
+      </p>
+      <div
+        role="progressbar"
+        aria-label="Model download"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+      >
+        <div
+          className="h-full rounded-full bg-zinc-900 transition-[width] duration-200 dark:bg-zinc-100"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}

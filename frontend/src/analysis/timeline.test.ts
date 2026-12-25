@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildTimeline, mostNegative, parseDay, periodName } from "./timeline";
+import { buildTimeline, mostNegative, parseDay, periodName, worstPeriodLine } from "./timeline";
 import type { Scores, SentimentResult } from "./types";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
@@ -101,4 +101,18 @@ test("names a day or week by its first day and a month by its name", () => {
   expect(periodName("2026-10-05", "day")).toBe("5 Oct");
   expect(periodName("2026-10-05", "week")).toBe("5 Oct");
   expect(periodName("2026-10-01", "month")).toBe("Oct 2026");
+});
+
+test("names the period with the largest negative share in a sentence", () => {
+  const tense = { positive: 1, neutral: 0, negative: 2 };
+  const quiet = { positive: 3, neutral: 1, negative: 0 };
+  const buckets = [
+    { start: "2026-10-05", total: 4, counts: quiet },
+    { start: "2026-10-12", total: 3, counts: tense },
+  ];
+
+  expect(worstPeriodLine({ period: "week", buckets, undated: 0 })).toBe(
+    "The largest negative share was in the week of 12 Oct: 2 of 3 (66.7%).",
+  );
+  expect(worstPeriodLine({ period: "day", buckets: buckets.slice(0, 1), undated: 0 })).toBeNull();
 });

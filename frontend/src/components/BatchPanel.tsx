@@ -7,12 +7,12 @@ import {
   describeLoad,
   messagesFromFile,
   messagesFromLines,
-  resultsToCsv,
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
-import { MIN_THEME_SIZE, themeOfEachMessage, type Theme } from "@/analysis/themes";
+import { MIN_THEME_SIZE, type Theme } from "@/analysis/themes";
 import { buildTimeline } from "@/analysis/timeline";
+import { BatchDownloads } from "./BatchDownloads";
 import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
@@ -22,23 +22,6 @@ import { OverTime } from "./OverTime";
 import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
 
 type Days = (string | null)[];
-
-function csvOf(results: BatchResult[], days: Days | null, themes: Theme[] | null): string {
-  const messages = results.map((result) => result.text);
-  return resultsToCsv(results, {
-    days,
-    themes: themes && themeOfEachMessage(messages, themes),
-  });
-}
-
-function download(filename: string, contents: string): void {
-  const url = URL.createObjectURL(new Blob([contents], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {}
 
@@ -149,13 +132,12 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
             Use made up examples
           </button>
           {results && (
-            <button
-              type="button"
-              onClick={() => download("sentiment-results.csv", csvOf(results, resultDays, themes))}
-              className={QUIET_BUTTON}
-            >
-              Download results as CSV
-            </button>
+            <BatchDownloads
+              results={results}
+              days={resultDays}
+              themes={themes}
+              timeline={timeline}
+            />
           )}
         </div>
         {running && (

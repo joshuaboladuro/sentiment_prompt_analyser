@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import type { Timeline } from "@/analysis/timeline";
-import { OverTime, worstPeriodLine } from "./OverTime";
+import { OverTime } from "./OverTime";
 
 const WEEKS: Timeline = {
   period: "week",
@@ -38,7 +38,6 @@ test("names the period with the largest negative share and counts what was left 
 test("says so when nothing read negative", () => {
   const calm: Timeline = { period: "day", buckets: WEEKS.buckets.slice(0, 2), undated: 0 };
 
-  expect(worstPeriodLine(calm)).toBeNull();
   render(<OverTime timeline={calm} />);
   expect(screen.getByText("No message read negative in any period.")).toBeTruthy();
 });

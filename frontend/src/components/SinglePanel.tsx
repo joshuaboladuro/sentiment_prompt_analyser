@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import type { LabelGroup } from "@/analysis/labels";
@@ -42,9 +42,12 @@ export function SinglePanel({
 }: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
+  const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    const shared = readSharedText(window.location.hash, MAX_LENGTH);
-    if (shared) setText(shared);
+    // On a slow connection the box can be typed in before the scripts arrive.
+    // That text is on the page but not in state, and the next render would wipe it.
+    const alreadyThere = readSharedText(window.location.hash, MAX_LENGTH) ?? box.current?.value;
+    if (alreadyThere) setText(alreadyThere);
   }, []);
 
   const words = useWordImpact(result?.overall ?? null, classify);
@@ -56,6 +59,7 @@ export function SinglePanel({
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
       <Card className="flex flex-col gap-4">
         <textarea
+          ref={box}
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="Type or paste a message..."

@@ -9,9 +9,13 @@ interface Props {
   value: () => string;
   label: string;
   copiedLabel: string;
+  className?: string;
 }
 
-export function CopyButton({ value, label, copiedLabel }: Props) {
+const LINK_STYLE =
+  "text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
+
+export function CopyButton({ value, label, copiedLabel, className = LINK_STYLE }: Props) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -26,11 +30,7 @@ export function CopyButton({ value, label, copiedLabel }: Props) {
   };
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-    >
+    <button type="button" onClick={copy} className={className}>
       {copied ? copiedLabel : label}
     </button>
   );

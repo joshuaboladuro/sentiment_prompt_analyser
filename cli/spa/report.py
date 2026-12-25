@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from .files import neutralise_formula
 from .models import LABELS, Emotion
 from .percent import format_tenths, share_tenths
-from .themes import MIN_THEME_SIZE, theme_name
+from .themes import MIN_THEME_SIZE, theme_names
 
 CSV_HEADER = [
     "text",
@@ -87,7 +87,7 @@ def summarise_themes(texts: list[str], themes: list[list[int]]) -> str:
     if not themes:
         return f"No themes found. A theme needs at least {MIN_THEME_SIZE} messages that are alike."
 
-    names = [theme_name(texts, theme) for theme in themes]
+    names = theme_names(texts, themes)
     width = max(map(len, names))
     grouped = sum(map(len, themes))
     lines = [f"Themes: {len(themes)}, covering {grouped} of {len(texts)} messages", ""]

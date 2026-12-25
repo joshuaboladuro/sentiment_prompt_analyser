@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createAnalysisClient, type AnalysisClient, type ModelStatus } from "./client";
 import type { Scores } from "./types";
 
@@ -21,10 +21,10 @@ export function useAnalysis() {
     };
   }, []);
 
-  function classify(texts: string[]): Promise<Scores[]> {
+  const classify = useCallback((texts: string[]): Promise<Scores[]> => {
     if (!client.current) return Promise.reject(new Error("The model has not started yet."));
     return client.current.classify(texts);
-  }
+  }, []);
 
   return { status, classify };
 }

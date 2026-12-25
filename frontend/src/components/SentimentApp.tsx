@@ -52,7 +52,12 @@ export function SentimentApp() {
           <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
         </ModePanel>
         <ModePanel mode="search" active={mode}>
-          <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
+          <SearchPanel
+            embed={embed}
+            classify={classify}
+            index={searchIndex}
+            onIndex={setSearchIndex}
+          />
         </ModePanel>
         <ModePanel mode="agent" active={mode}>
           <AgentPanel

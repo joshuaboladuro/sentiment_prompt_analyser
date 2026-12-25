@@ -29,6 +29,14 @@ export const EXAMPLE_MESSAGES = [
   "I have been waiting on hold for forty minutes and nobody has answered.",
 ];
 
+/** Descriptions to search for that share few or no words with the messages they should find. */
+export const EXAMPLE_QUERIES = [
+  "late delivery",
+  "billing problem",
+  "the software is buggy",
+  "happy customer",
+];
+
 /** Made up reviews for trying batch mode. Several share a subject so themes have something to find. */
 export const EXAMPLE_REVIEWS = [
   ...EXAMPLE_MESSAGES,

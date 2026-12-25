@@ -28,6 +28,7 @@ function Panel({ open }: { open: boolean }) {
       readEmotions={vi.fn()}
       shareLabels={vi.fn()}
       embed={vi.fn()}
+      groupByMeaning={vi.fn()}
       searchIndex={null}
     />
   );

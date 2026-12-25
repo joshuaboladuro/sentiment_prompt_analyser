@@ -1,0 +1,100 @@
+import { expect, test, vi } from "vitest";
+import type { LabelGroup } from "@/analysis/labels";
+import { runTool, type Analysers } from "./runTool";
+
+const NEGATIVE = { positive: 0.1, neutral: 0.2, negative: 0.7 };
+const POSITIVE = { positive: 0.8, neutral: 0.15, negative: 0.05 };
+
+function analysers(overrides: Partial<Analysers> = {}): Analysers {
+  return {
+    classify: vi.fn(async (texts: string[]) => texts.map(() => NEGATIVE)),
+    readEmotions: vi.fn(async () => [[{ label: "anger", score: 0.7, detected: true }]]),
+    shareLabels: vi.fn(async (_texts: string[], groups: LabelGroup[]) => [
+      groups.map(({ labels }) => labels.map((_, index) => (index === 0 ? 1 : 0))),
+    ]),
+    embed: vi.fn(async () => [[1, 0]]),
+    searchIndex: null,
+    ...overrides,
+  };
+}
+
+test("classify answers with all three shares", async () => {
+  expect(await runTool("classify", { text: "It broke." }, analysers())).toBe(
+    "positive 10.0%, neutral 20.0%, negative 70.0%",
+  );
+});
+
+test("emotions answers with the strongest emotions", async () => {
+  expect(await runTool("emotions", { text: "It broke." }, analysers())).toMatch(
+    /^anger 70\.0% \(clear\)/,
+  );
+});
+
+test("labels reads intent, topic and tone", async () => {
+  const result = await runTool("labels", { text: "Where is my parcel?" }, analysers());
+
+  expect(result.split("\n").map((line) => line.split(":")[0])).toEqual(["Intent", "Topic", "Tone"]);
+  expect(result).toContain("Intent: complaint about a problem 100.0%");
+});
+
+test("sentences scores each sentence on its own", async () => {
+  const classify = vi.fn(async () => [POSITIVE, NEGATIVE]);
+
+  const result = await runTool("sentences", { text: "Lovely food. Slow service." }, analysers({ classify }));
+
+  expect(classify).toHaveBeenCalledWith(["Lovely food.", "Slow service."]);
+  expect(result.split("\n")).toHaveLength(2);
+  expect(result).toContain('2. "Slow service." positive 10.0%, neutral 20.0%, negative 70.0%');
+});
+
+test("word_impact names the word that moved the score most", async () => {
+  const classify = vi.fn(async (texts: string[]) =>
+    texts.map((text) => (text.includes("broke") ? NEGATIVE : POSITIVE)),
+  );
+
+  const result = await runTool("word_impact", { text: "It broke again" }, analysers({ classify }));
+
+  expect(result).toMatch(/largest first: "broke" \u2212135\.0/);
+});
+
+test("search ranks the loaded messages against the query", async () => {
+  const searchIndex = {
+    messages: ["Love the phone", "Parcel is late"],
+    embeddings: [
+      [0, 1],
+      [1, 0],
+    ],
+  };
+
+  const result = await runTool("search", { query: "slow delivery" }, analysers({ searchIndex }));
+
+  expect(result.split("\n").slice(1)).toEqual(['1.000 "Parcel is late"', '0.000 "Love the phone"']);
+});
+
+test("search explains how to load messages when there are none", async () => {
+  expect(await runTool("search", { query: "refunds" }, analysers())).toMatch(/^No messages are loaded/);
+});
+
+test("refuses a tool it does not have without touching a model", async () => {
+  const models = analysers();
+
+  expect(await runTool("constructor", { text: "hello" }, models)).toBe(
+    "There is no tool called constructor.",
+  );
+  expect(models.classify).not.toHaveBeenCalled();
+});
+
+test("asks for the input a tool needs", async () => {
+  expect(await runTool("classify", { text: "  " }, analysers())).toBe("This tool needs a text.");
+  expect(await runTool("search", { text: "refunds" }, analysers())).toBe("This tool needs a query.");
+});
+
+test("reports a failing model as a result instead of throwing", async () => {
+  const classify = vi.fn(async () => {
+    throw new Error("The model could not load.");
+  });
+
+  expect(await runTool("classify", { text: "hello" }, analysers({ classify }))).toBe(
+    "The tool could not run: The model could not load.",
+  );
+});

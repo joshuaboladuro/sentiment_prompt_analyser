@@ -4,6 +4,7 @@ export const EXAMPLES = [
   "The meeting has moved to 3pm on Thursday.",
   "Not bad at all, I would actually go back.",
   "Great. Another delay. Just what I needed today.",
+  "Delivery was a week late. The jacket itself is lovely though.",
 ];
 
 /** Made up customer messages for trying search without a file to hand. */

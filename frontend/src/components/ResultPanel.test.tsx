@@ -78,3 +78,19 @@ test("shows emotions, then labels, then the word view under the scores", () => {
   expect(headings).toEqual(["Emotions", "Intent, topic and tone", "What drove the score"]);
   expect(screen.getByText("gratitude")).toBeTruthy();
 });
+
+test("flags a message whose sentences pull in opposite directions", () => {
+  const liked = { positive: 0.9, neutral: 0.07, negative: 0.03 };
+  const disliked = { positive: 0.02, neutral: 0.08, negative: 0.9 };
+  const result = {
+    overall: { text: "Late. Lovely.", scores: liked },
+    sentences: [
+      { text: "Late.", scores: disliked },
+      { text: "Lovely.", scores: liked },
+    ],
+  };
+
+  renderPanel({ result, hasText: true });
+
+  expect(screen.getByText("Mixed message.")).toBeTruthy();
+});

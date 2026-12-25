@@ -20,6 +20,12 @@ const nextConfig = {
       type: "javascript/auto",
       parser: { url: false },
     });
+    // The runtime's optional Node code path raises a "critical dependency" warning
+    // that does not apply in the browser.
+    config.ignoreWarnings = [
+      ...(config.ignoreWarnings ?? []),
+      { module: /node_modules\/onnxruntime-web/ },
+    ];
     return config;
   },
   headers: async () => [

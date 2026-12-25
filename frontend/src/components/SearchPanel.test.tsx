@@ -1,7 +1,16 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { expect, test, vi } from "vitest";
+import type { SearchIndex } from "@/analysis/search";
 import { DEBOUNCE_MS } from "@/analysis/useSearch";
-import { SearchPanel } from "./SearchPanel";
+import { SearchPanel as ControlledSearchPanel } from "./SearchPanel";
+
+type Embed = (texts: string[]) => Promise<number[][]>;
+
+function SearchPanel({ embed }: { embed: Embed }) {
+  const [index, setIndex] = useState<SearchIndex | null>(null);
+  return <ControlledSearchPanel embed={embed} index={index} onIndex={setIndex} />;
+}
 
 const VECTORS: Record<string, number[]> = {
   "Parcel is late": [1, 0],

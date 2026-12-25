@@ -11,7 +11,7 @@ export function ModelProgress({ status }: { status: ModelStatus }) {
     return (
       <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
         <span className="h-2 w-2 rounded-full bg-positive" aria-hidden />
-        Model ready. It runs in your browser, so your text never leaves this device.
+        Model ready. It runs in your browser, so scoring never sends your text anywhere.
       </p>
     );
   }

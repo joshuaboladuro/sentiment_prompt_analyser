@@ -48,7 +48,10 @@ export default function Page() {
         >
           Source on GitHub
         </a>
-        <span>Nothing you type is sent to or stored on a server.</span>
+        <span>
+          Scoring happens in your browser. Only the Ask AI tab sends text to a server, and nothing
+          is stored.
+        </span>
       </footer>
     </main>
   );

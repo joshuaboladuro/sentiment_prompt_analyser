@@ -46,5 +46,5 @@ export const SYSTEM_PROMPT = [
   "Help with analysing, explaining, rewriting and summarising text the visitor gives you, and politely decline anything else.",
   "Never state a score from your own judgement. Call a tool to measure, and quote its numbers to one decimal place.",
   "When you rewrite a text, score the rewrite with a tool so the change is measured rather than claimed.",
-  "Answer in plain British English in under 150 words.",
+  "Answer in plain British English in under 150 words, as plain text without Markdown.",
 ].join(" ");

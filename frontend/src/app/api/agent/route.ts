@@ -1,17 +1,19 @@
 import { blobUsageStore, hasBlobStore } from "@/agent/blobUsageStore";
 import { askClaude } from "@/agent/claude";
 import { InvalidRequest, parseMessages } from "@/agent/messages";
+import type { AgentResponse, RestingReason } from "@/agent/protocol";
 import { claimCall } from "@/agent/usage";
 import { callerAddress, today, visitorKey } from "@/agent/visitor";
 
 // The answer depends on settings read at request time, so it must never be built ahead.
 export const dynamic = "force-dynamic";
 
-/** Why the AI features are not answering. The rest of the app never depends on this route. */
-type RestingReason = "not-configured" | "visitor-limit" | "daily-cap" | "unavailable";
+function answer(body: AgentResponse, status = 200): Response {
+  return Response.json(body, { status });
+}
 
 function resting(reason: RestingReason, status: number): Response {
-  return Response.json({ status: "resting", reason }, { status });
+  return answer({ status: "resting", reason }, status);
 }
 
 /** The key and the counter store are both needed: without the counter there is no spending cap. */
@@ -34,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
     messages = parseMessages(await request.json().catch(() => null));
   } catch (error) {
     if (error instanceof InvalidRequest) {
-      return Response.json({ status: "invalid", message: error.message }, { status: 400 });
+      return answer({ status: "invalid", message: error.message }, 400);
     }
     throw error;
   }
@@ -46,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!claim.allowed) return resting(claim.reason, 429);
 
     const reply = await askClaude(messages, apiKey);
-    return Response.json({ status: "ok", ...reply, visitorCallsLeft: claim.visitorCallsLeft });
+    return answer({ status: "ok", ...reply, visitorCallsLeft: claim.visitorCallsLeft });
   } catch (error) {
     console.error("The agent route could not answer:", error);
     return resting("unavailable", 503);

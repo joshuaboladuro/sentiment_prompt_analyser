@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import type { SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
+import { AgentPanel } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
@@ -13,6 +15,7 @@ export function SentimentApp() {
   const { status, embeddingStatus, labelStatus, classify, readEmotions, embed, shareLabels } =
     useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
+  const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
 
   return (
     <div className="space-y-6">
@@ -41,7 +44,18 @@ export function SentimentApp() {
         <BatchPanel classify={classify} readEmotions={readEmotions} />
       </div>
       <div hidden={mode !== "search"}>
-        <SearchPanel embed={embed} />
+        <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
+      </div>
+      <div hidden={mode !== "agent"}>
+        <AgentPanel
+          open={mode === "agent"}
+          labelStatus={labelStatus}
+          classify={classify}
+          readEmotions={readEmotions}
+          shareLabels={shareLabels}
+          embed={embed}
+          searchIndex={searchIndex}
+        />
       </div>
     </div>
   );

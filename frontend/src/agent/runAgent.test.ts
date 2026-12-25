@@ -154,3 +154,29 @@ test("sends the model's own words back in a form the route accepts", async () =>
   expect(() => parseMessages({ messages: sent[1] })).not.toThrow();
   expect(sent[1][1].content).toHaveLength(2);
 });
+
+test("puts the previous request and answer in front of a follow up", async () => {
+  const { send, sent } = scripted(ANSWER);
+  const previous = { prompt: "Score this: It broke.", answer: "It reads as negative." };
+
+  await runAgent("Now make it kinder.", { ...hooks(send), previous });
+
+  expect(sent[0]).toEqual([
+    { role: "user", content: [{ type: "text", text: "Score this: It broke." }] },
+    { role: "assistant", content: [{ type: "text", text: "It reads as negative." }] },
+    { role: "user", content: [{ type: "text", text: "Now make it kinder." }] },
+  ]);
+});
+
+test("a follow up stops a step sooner so the conversation still fits", async () => {
+  const send = vi.fn(async (messages: AgentMessage[]) => {
+    parseMessages({ messages });
+    return turn([toolCall(`call_${messages.length}`, "Again.")], "tool_use");
+  });
+  const previous = { prompt: "x".repeat(MAX_TEXT_LENGTH), answer: "y".repeat(MAX_TEXT_LENGTH + 1) };
+
+  const outcome = await runAgent("Keep going.", { ...hooks(send), previous });
+
+  expect(send).toHaveBeenCalledTimes(MAX_STEPS - 1);
+  expect(outcome).toMatchObject({ message: expect.stringContaining("5 steps") });
+});

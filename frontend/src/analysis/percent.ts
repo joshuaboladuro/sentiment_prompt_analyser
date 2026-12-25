@@ -29,3 +29,9 @@ export function toTenths(scores: Scores): Record<Label, number> {
 export function formatTenths(tenths: number): string {
   return `${(tenths / 10).toFixed(1)}%`;
 }
+
+/** Formats a change in score as signed percentage points, for example "+12.3". */
+export function formatPoints(change: number): string {
+  const points = (Math.abs(change) * 100).toFixed(1);
+  return `${change < 0 ? "\u2212" : "+"}${points}`;
+}

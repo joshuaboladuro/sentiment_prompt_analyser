@@ -52,15 +52,6 @@ that sits in no theme:
 spa examples/reviews.csv --themes
 ```
 
-```
-Themes: 4, covering 13 of 30 messages
-
-  Similar messages     4   13.3%
-  Similar messages     3   10.0%
-  lid                  3   10.0%
-  colour               3   10.0%
-```
-
 | Option | What it does |
 | --- | --- |
 | `spa messages.txt` | One message per line |
@@ -79,12 +70,15 @@ Themes: 4, covering 13 of 30 messages
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
 
+- Themes use the same average linkage clustering, threshold and naming as the Batch tab.
+
 8 bit arithmetic is not identical on every runtime, so a score here can differ
 slightly from the one the browser shows for the same message. On the 45
-messages in [`examples/`](../examples), every label matched Chromium's, the
-sentiment percentages were within 0.7 points and the emotion percentages within
-3.3. Two messages had an emotion just over its threshold here and just under it
-in the browser.
+messages in [`examples/`](../examples), every label matched Chromium's. Across
+the two machines I compared on, the sentiment percentages were within 1.6
+points and the emotion percentages within 3.3, and one or two messages had an
+emotion just over its threshold on one side and just under it on the other.
+The themes came out the same for every message.
 
 ## Tests
 

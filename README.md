@@ -31,7 +31,7 @@ server to wait for and scoring never sends your text anywhere.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Keyboard and screen reader friendly.** Tabs move with the arrow keys, every control shows its focus, text contrast is checked against WCAG AA in both themes, and motion is cut back when the device asks for that.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
-- **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install. Add `--themes` to group them by meaning too.
+- **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install. Add `--themes` to group them by meaning too. `--report report.md` writes the same kind of report the Batch tab downloads.
 - **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.
 
 One message with its scores and emotions:

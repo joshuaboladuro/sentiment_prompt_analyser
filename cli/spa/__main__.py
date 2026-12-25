@@ -3,6 +3,7 @@
 spa reviews.csv
 spa reviews.csv --column review -o scored.csv
 spa reviews.csv --themes
+spa reviews.csv --themes --report report.md
 spa --text "Thanks so much, the new update is brilliant"
 """
 
@@ -14,6 +15,7 @@ import sys
 from pathlib import Path
 
 from .files import Loaded, read_file, write_csv
+from .markdown import markdown_report
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
 from .report import CSV_HEADER, Scored, summarise, summarise_themes, to_row
 from .themes import find_themes, theme_of_each_message
@@ -44,6 +46,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--themes",
         action="store_true",
         help="group the messages by meaning and add a theme column",
+    )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        metavar="FILE",
+        help="also write the summary as a Markdown report, with the themes when --themes is given",
     )
     parser.add_argument(
         "--models",
@@ -79,9 +87,10 @@ def score(
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.themes and args.text is not None:
-        print("spa: --themes needs a file of messages, not --text", file=sys.stderr)
-        return 1
+    for option in ("themes", "report"):
+        if getattr(args, option) and args.text is not None:
+            print(f"spa: --{option} needs a file of messages, not --text", file=sys.stderr)
+            return 1
     if not (args.models / "sentiment").is_dir():
         print(f"spa: no models found in {args.models}", file=sys.stderr)
         return 1
@@ -116,6 +125,9 @@ def main(argv: list[str] | None = None) -> int:
     if themes is not None:
         print("\n" + summarise_themes(texts, themes))
     print(f"\nWrote {output}")
+    if args.report:
+        args.report.write_text(markdown_report(results, themes), encoding="utf-8")
+        print(f"Wrote {args.report}")
     return 0
 
 

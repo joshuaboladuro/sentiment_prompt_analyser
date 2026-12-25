@@ -73,6 +73,7 @@ more than one.
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
 | `--themes` | Group the messages by meaning and add a `theme` column |
+| `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the themes when `--themes` is given |
 | `--text "..."` | Score one message and print it, without writing a file |
 | `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
 
@@ -84,6 +85,7 @@ more than one.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
 
 - Themes use the same average linkage clustering, threshold and naming as the Batch tab.
+- The report has the same sections and wording as the one the Batch tab downloads, apart from the table over time, which only the web app writes.
 
 8 bit arithmetic is not identical on every runtime, so a score here can differ
 slightly from the one the browser shows for the same message. On the 45

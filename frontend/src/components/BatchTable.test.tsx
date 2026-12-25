@@ -52,3 +52,73 @@ test("says so when no message has the label that was picked", () => {
 
   expect(screen.getByText("No message in this batch has that label.")).toBeTruthy();
 });
+
+function manyResults(count: number): BatchResult[] {
+  return Array.from({ length: count }, (_, index) => ({
+    text: `Message ${index + 1}`,
+    scores:
+      index % 2 === 0
+        ? { positive: 0.9, neutral: 0.07, negative: 0.03 }
+        : { positive: 0.05, neutral: 0.15, negative: 0.8 },
+    emotion: null,
+  }));
+}
+
+test("lists a long batch fifty messages at a time", () => {
+  render(
+    <BatchTable results={manyResults(120)} counts={{ positive: 60, neutral: 0, negative: 60 }} />,
+  );
+
+  expect(messagesShown()).toHaveLength(50);
+  expect(screen.getByRole("status").textContent).toContain("Showing 50 of 120 messages.");
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 50 more" }));
+  expect(messagesShown()).toHaveLength(100);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show 20 more" }));
+  expect(messagesShown()).toHaveLength(120);
+  expect(screen.queryByRole("button", { name: /^Show/ })).toBeNull();
+});
+
+test("can list a long batch in full", () => {
+  render(
+    <BatchTable results={manyResults(120)} counts={{ positive: 60, neutral: 0, negative: 60 }} />,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Show all 120" }));
+
+  expect(messagesShown()).toHaveLength(120);
+});
+
+test("sorts the whole batch, not only the messages on show", () => {
+  const results = manyResults(60);
+  results[59] = {
+    ...results[59],
+    text: "Worst",
+    scores: { positive: 0, neutral: 0.01, negative: 0.99 },
+  };
+  render(<BatchTable results={results} counts={{ positive: 30, neutral: 0, negative: 30 }} />);
+
+  const heading = screen.getByRole("columnheader", { name: /Negative/ });
+  fireEvent.click(within(heading).getByRole("button"));
+
+  expect(messagesShown()[0]).toBe("Worst");
+});
+
+test("goes back to the first fifty when another label is picked", () => {
+  render(
+    <BatchTable results={manyResults(120)} counts={{ positive: 60, neutral: 0, negative: 60 }} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Show all 120" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Positive 60" }));
+
+  expect(messagesShown()).toHaveLength(50);
+  expect(screen.getByRole("status").textContent).toContain("Showing 50 of 60 messages.");
+});
+
+test("says nothing about how many are shown when the batch fits", () => {
+  render(<BatchTable results={RESULTS} counts={COUNTS} />);
+
+  expect(screen.queryByRole("status")).toBeNull();
+});

@@ -5,10 +5,13 @@ import type { BatchResult } from "@/analysis/batch";
 import { rowOrder, type LabelFilter } from "@/analysis/batchRows";
 import { formatTenths, toTenths } from "@/analysis/percent";
 import { LABELS, topLabel, type Label } from "@/analysis/types";
+import { QUIET_BUTTON } from "./buttonStyle";
 import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 
 const FILTERS: LabelFilter[] = ["all", ...LABELS];
+/** A long batch would otherwise push everything under the table dozens of screens down a phone. */
+const PAGE_SIZE = 50;
 
 interface Props {
   results: BatchResult[];
@@ -19,8 +22,14 @@ interface Props {
 export function BatchTable({ results, counts }: Props) {
   const [filter, setFilter] = useState<LabelFilter>("all");
   const [sortBy, setSortBy] = useState<Label | null>(null);
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const rows = rowOrder(results, filter, sortBy);
+  const shown = rows.slice(0, limit);
+  const showFiltered = (option: LabelFilter) => {
+    setFilter(option);
+    setLimit(PAGE_SIZE);
+  };
   const countOf = (option: LabelFilter) => (option === "all" ? results.length : counts[option]);
 
   return (
@@ -31,7 +40,7 @@ export function BatchTable({ results, counts }: Props) {
             key={option}
             type="button"
             aria-pressed={filter === option}
-            onClick={() => setFilter(option)}
+            onClick={() => showFiltered(option)}
             className={`rounded-full border px-3 py-1 text-sm transition ${
               filter === option
                 ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
@@ -83,7 +92,7 @@ export function BatchTable({ results, counts }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {rows.map((position) => (
+            {shown.map((position) => (
               <ResultRow key={position} result={results[position]} />
             ))}
           </tbody>
@@ -94,6 +103,28 @@ export function BatchTable({ results, counts }: Props) {
           </p>
         )}
       </div>
+
+      {rows.length > PAGE_SIZE && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">
+            Showing {shown.length} of {rows.length} messages. The download has every one.
+          </p>
+          {shown.length < rows.length && (
+            <>
+              <button
+                type="button"
+                onClick={() => setLimit(limit + PAGE_SIZE)}
+                className={QUIET_BUTTON}
+              >
+                Show {Math.min(PAGE_SIZE, rows.length - shown.length)} more
+              </button>
+              <button type="button" onClick={() => setLimit(rows.length)} className={QUIET_BUTTON}>
+                Show all {rows.length}
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

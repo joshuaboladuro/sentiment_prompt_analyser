@@ -5,8 +5,6 @@ import { LABELS, type Scores } from "@/analysis/types";
 import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 
-export const DEFAULT_MINIMUM = 0.3;
-
 interface Props {
   /** The messages at or above the minimum similarity. */
   matches: SearchHit[];

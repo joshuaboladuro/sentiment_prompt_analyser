@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ChangeEvent } from "react";
 import { MAX_MESSAGES, messagesFromFile, messagesFromLines } from "@/analysis/batch";
-import { atLeast, buildIndex, type SearchIndex } from "@/analysis/search";
+import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
 import { useScoresFor } from "@/analysis/useScoresFor";
 import { useSearch } from "@/analysis/useSearch";
@@ -10,7 +10,7 @@ import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_MESSAGES, EXAMPLE_QUERIES } from "./examples";
 import { SearchHits } from "./SearchHits";
-import { DEFAULT_MINIMUM, SearchMatches } from "./SearchMatches";
+import { SearchMatches } from "./SearchMatches";
 
 const HITS_PER_PAGE = 5;
 

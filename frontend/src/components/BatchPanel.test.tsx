@@ -61,6 +61,35 @@ test("loads the message column of an uploaded CSV and says which it read", async
   expect(note.isConnected).toBe(false);
 });
 
+test("charts the results over time when an uploaded CSV has dates", async () => {
+  const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
+  const readEmotions = vi.fn().mockResolvedValue([[], []]);
+  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  const file = new File(["date,review\n2026-10-05,Loved it\n2026-10-06,Awful\n"], "dated.csv");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Analyse 2 messages" }));
+
+  const chart = await screen.findByRole("region", { name: "Over time" });
+  expect(within(chart).getAllByRole("listitem")).toHaveLength(2);
+  expect(within(chart).getByText(/6 Oct: 1 of 1 \(100.0%\)/)).toBeTruthy();
+});
+
+test("draws no chart once the dated messages have been edited", async () => {
+  const classify = vi.fn().mockResolvedValue([POSITIVE]);
+  const readEmotions = vi.fn().mockResolvedValue([[]]);
+  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
+  type("Loved it");
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 1 message" }));
+
+  await screen.findByRole("region", { name: "Batch results" });
+  expect(screen.queryByRole("region", { name: "Over time" })).toBeNull();
+});
+
 test("does not offer themes for a batch too small to have one", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);

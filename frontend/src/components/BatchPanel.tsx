@@ -12,10 +12,12 @@ import {
   type BatchResult,
 } from "@/analysis/batch";
 import { MIN_THEME_SIZE, themeOfEachMessage, type Theme } from "@/analysis/themes";
+import { buildTimeline, type Timeline } from "@/analysis/timeline";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_REVIEWS } from "./examples";
+import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS } from "./examples";
+import { OverTime } from "./OverTime";
 import { ThemePanel } from "./ThemePanel";
 
 function csvOf(results: BatchResult[], themes: Theme[] | null): string {
@@ -44,23 +46,28 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
+  /** The day of each message in the box, while the box still holds exactly what came with them. */
+  const [days, setDays] = useState<(string | null)[] | null>(null);
+  const [timeline, setTimeline] = useState<Timeline | null>(null);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
   const running = done !== null;
 
-  const replaceInput = (text: string) => {
+  const replaceInput = (text: string, itsDays: (string | null)[] | null = null) => {
     setInput(text);
     setFileNote(null);
+    setDays(itsDays);
     setResults(null);
     setThemes(null);
+    setTimeline(null);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"));
+    replaceInput(loaded.messages.join("\n"), loaded.dates?.days);
     setFileNote(describeLoad(file.name, loaded));
     event.target.value = "";
   };
@@ -71,7 +78,9 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
     // Themes only describe the results they were found in.
     setThemes(null);
     try {
-      setResults(await analyseInChunks(messages, { classify, readEmotions }, setDone));
+      const scored = await analyseInChunks(messages, { classify, readEmotions }, setDone);
+      setResults(scored);
+      setTimeline(days?.length === scored.length ? buildTimeline(scored, days) : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
     } finally {
@@ -87,6 +96,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           onChange={(event) => {
             setInput(event.target.value);
             setFileNote(null);
+            setDays(null);
           }}
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
@@ -112,7 +122,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           </label>
           <button
             type="button"
-            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"))}
+            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLE_REVIEW_DAYS)}
             className={QUIET_BUTTON}
           >
             Use made up examples
@@ -130,7 +140,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
-            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column. Files are read in your browser and never uploaded.`}
+            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column, and a date column adds a chart over time. Files are read in your browser and never uploaded.`}
         </p>
         {fileNote && (
           <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -145,6 +155,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
       </Card>
 
       {results && <BatchResults results={results} />}
+      {timeline && <OverTime timeline={timeline} />}
       {results && results.length >= MIN_THEME_SIZE && (
         <ThemePanel results={results} themes={themes} onThemes={setThemes} embed={embed} />
       )}

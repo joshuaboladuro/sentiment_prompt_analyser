@@ -75,7 +75,7 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
           }
           rows={7}
           aria-label="Messages to analyse, one per line"
-          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           <button

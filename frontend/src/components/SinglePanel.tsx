@@ -62,7 +62,7 @@ export function SinglePanel({
           rows={5}
           maxLength={MAX_LENGTH}
           aria-label="Text to analyse"
-          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
           <span className="tabular-nums">

@@ -104,7 +104,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
             rows={5}
             maxLength={MAX_TEXT_LENGTH}
             aria-label="What to ask the AI"
-            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 dark:text-zinc-100"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
           />
           <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
             <button

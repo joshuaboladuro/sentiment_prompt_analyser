@@ -63,7 +63,7 @@ function CompareInput({ name, value, onChange }: InputProps) {
         placeholder="Type or paste a message..."
         rows={3}
         maxLength={MAX_LENGTH}
-        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 dark:text-zinc-100"
+        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
       />
     </label>
   );

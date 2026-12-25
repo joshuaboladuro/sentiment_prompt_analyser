@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { MAX_MESSAGES } from "@/analysis/batch";
+import { parseCsv } from "@/analysis/csv";
 import type { Emotion } from "@/analysis/emotions";
 import type { Scores } from "@/analysis/types";
 import { BatchPanel } from "./BatchPanel";
@@ -75,6 +76,30 @@ test("charts the results over time when an uploaded CSV has dates", async () => 
   const chart = await screen.findByRole("region", { name: "Over time" });
   expect(within(chart).getAllByRole("listitem")).toHaveLength(2);
   expect(within(chart).getByText(/6 Oct: 1 of 1 \(100.0%\)/)).toBeTruthy();
+});
+
+test("keeps the dates in the download after the box is edited", async () => {
+  const downloads: Blob[] = [];
+  URL.createObjectURL = (blob: Blob) => (downloads.push(blob), "blob:results");
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
+  const readEmotions = vi.fn().mockResolvedValue([[], []]);
+  render(<BatchPanel classify={classify} readEmotions={readEmotions} embed={vi.fn()} />);
+  const file = new File(["date,review\n2026-10-05,Loved it\n,Awful\n"], "dated.csv");
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Analyse 2 messages" }));
+  await screen.findByRole("region", { name: "Batch results" });
+
+  type("Something else");
+  fireEvent.click(screen.getByRole("button", { name: "Download results as CSV" }));
+
+  const [header, loved, awful] = parseCsv(await downloads[0].text());
+  expect(header.at(-1)).toBe("date");
+  expect([loved[0], loved.at(-1)]).toEqual(["Loved it", "2026-10-05"]);
+  expect([awful[0], awful.at(-1)]).toEqual(["Awful", ""]);
 });
 
 test("draws no chart once the dated messages have been edited", async () => {

@@ -174,17 +174,26 @@ export function countEmotions(results: BatchResult[]): [label: string, count: nu
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
+export interface ExtraColumns {
+  /** The day of each message, in the same order as the results. */
+  days?: (string | null)[] | null;
+  /** The theme of each message, in the same order as the results. */
+  themes?: (string | null)[] | null;
+}
+
 /**
- * Pass the theme of each message, in the same order as the results, to add a theme column.
- * Without it the layout matches the file the command line tool writes.
+ * Without extra columns the layout matches the file the command line tool writes.
+ * A date column is only added when at least one day could be read.
  */
-export function resultsToCsv(results: BatchResult[], themes?: (string | null)[]): string {
+export function resultsToCsv(results: BatchResult[], { days, themes }: ExtraColumns = {}): string {
+  const dated = days?.some((day) => day !== null) ? days : null;
   const header = [
     "text",
     "label",
     ...LABELS.map((label) => `${label}_percent`),
     "emotion",
     "emotion_percent",
+    ...(dated ? ["date"] : []),
     ...(themes ? ["theme"] : []),
   ];
   const rows = results.map(({ text, scores, emotion }, position) => {
@@ -195,6 +204,7 @@ export function resultsToCsv(results: BatchResult[], themes?: (string | null)[])
       ...LABELS.map((label) => (tenths[label] / 10).toFixed(1)),
       emotion?.label ?? "",
       emotion ? (emotion.score * 100).toFixed(1) : "",
+      ...(dated ? [dated[position] ?? ""] : []),
       ...(themes ? [themes[position] ?? ""] : []),
     ];
   });

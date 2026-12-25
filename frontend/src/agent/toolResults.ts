@@ -1,3 +1,4 @@
+import type { BatchSummary } from "@/analysis/batch";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
 import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
@@ -60,6 +61,13 @@ export function describeWordImpact(words: WordImpact[]): string {
 
   const moves = measured.map(({ text, impact }) => `"${text}" ${formatPoints(impact)}`).join(", ");
   return `Points each word moves the text towards positive (+) or negative (\u2212), largest first: ${moves}`;
+}
+
+/** How many loaded messages are close to a query, and how those ones read. */
+export function describeMatches(split: BatchSummary, searched: number, minimum: number): string {
+  const count = `${split.total} of the ${searched} loaded messages are at ${minimum.toFixed(2)} similarity or closer`;
+  if (split.total === 0) return `${count}, so the ones below are only loosely related.`;
+  return `${count}. By top label those read ${describeScores(split.shares)}.`;
 }
 
 export function describeHits(hits: SearchHit[]): string {

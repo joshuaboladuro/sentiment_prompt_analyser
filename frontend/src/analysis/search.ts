@@ -1,5 +1,8 @@
 const CHUNK_SIZE = 25;
 
+/** Where a match begins unless the visitor moves the line. */
+export const DEFAULT_MINIMUM = 0.3;
+
 type Embed = (texts: string[]) => Promise<number[][]>;
 
 export interface SearchIndex {

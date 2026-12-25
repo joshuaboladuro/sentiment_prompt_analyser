@@ -1,7 +1,7 @@
 import type { Emotion } from "@/analysis/emotions";
 import { summarise } from "@/analysis/batch";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
-import { rank, type SearchIndex } from "@/analysis/search";
+import { atLeast, DEFAULT_MINIMUM, rank, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
 import { distinctiveWords, findThemes } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
@@ -10,6 +10,7 @@ import { MAX_TEXT_LENGTH } from "./limits";
 import {
   describeEmotions,
   describeHits,
+  describeMatches,
   describeLabels,
   describeScores,
   describeSentences,
@@ -62,10 +63,17 @@ const TOOLS: Record<string, Tool> = {
     const [scores] = await classify([text]);
     return describeWordImpact(await measureWordImpact(text, scores, classify));
   },
-  async search(query, { embed, searchIndex }) {
+  async search(query, { classify, embed, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;
     const [vector] = await embed([query]);
-    return describeHits(rank(searchIndex, vector).slice(0, HITS_RETURNED));
+    const ranked = rank(searchIndex, vector);
+    const matches = atLeast(ranked, DEFAULT_MINIMUM);
+    const scores = await classify(matches.map((match) => match.text));
+    const split = summarise(matches.map(({ text }, index) => ({ text, scores: scores[index] })));
+    return [
+      describeMatches(split, ranked.length, DEFAULT_MINIMUM),
+      describeHits(ranked.slice(0, HITS_RETURNED)),
+    ].join("\n");
   },
   async themes(_noInput, { classify, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;

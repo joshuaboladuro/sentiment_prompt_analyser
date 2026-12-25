@@ -1,3 +1,5 @@
+import { Card } from "@/components/Card";
+import { ModelFacts } from "@/components/ModelFacts";
 import { SentimentApp } from "@/components/SentimentApp";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -20,6 +22,10 @@ export default function Page() {
       </header>
 
       <SentimentApp />
+
+      <Card className="mt-6" aria-label="About the model">
+        <ModelFacts />
+      </Card>
 
       <footer className="mt-12 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
         <span>

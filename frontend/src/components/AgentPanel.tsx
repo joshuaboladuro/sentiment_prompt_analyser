@@ -45,6 +45,11 @@ const STEP_NAMES: Record<string, string> = {
 
 const MEASURE = "Measure without AI";
 
+const PRIVACY_WHEN_ASKING =
+  "This tab is the one place where text leaves your browser: your request and the tool results go to the Claude API to be answered, and nothing is stored on a server. Claude plans and writes. Every number is still measured by the small models in your browser.";
+const PRIVACY_WHILE_RESTING =
+  "While the AI is resting, nothing you type here leaves your browser. The small models on this page do the measuring. When the AI is back, this tab sends your request and the tool results to the Claude API to be answered, and nothing is stored on a server.";
+
 const RESTING_DETAIL: Record<RestingReason, string> = {
   "not-configured": "No AI key has been added to this deployment yet.",
   "visitor-limit": `You have used your ${VISITOR_DAILY_CALLS} AI calls for today. They come back at midnight UTC.`,
@@ -152,9 +157,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
         </div>
 
         <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-400">
-          This tab is the one place where text leaves your browser: your request and the tool
-          results go to the Claude API to be answered, and nothing is stored on a server. Claude
-          plans and writes. Every number is still measured by the small models in your browser.
+          {measureOnly ? PRIVACY_WHILE_RESTING : PRIVACY_WHEN_ASKING}
         </p>
       </Card>
 

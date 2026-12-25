@@ -74,3 +74,25 @@ def test_request_accepts_max_length(api: ModuleType) -> None:
     req = api.AnalyseRequest(text="x" * 2000)
     assert len(req.text) == 2000
 
+
+def test_batch_returns_one_result_per_text_in_order(api: ModuleType) -> None:
+    resp = api.analyse_batch(api.BatchRequest(texts=["first", "second"]))
+    assert [result.text for result in resp.results] == ["first", "second"]
+    assert resp.results[0].scores.positive == pytest.approx(0.9)
+
+
+def test_batch_whitespace_returns_400(api: ModuleType) -> None:
+    with pytest.raises(HTTPException) as exc:
+        api.analyse_batch(api.BatchRequest(texts=["fine", "   "]))
+    assert exc.value.status_code == 400
+
+
+@pytest.mark.parametrize("count", [0, 101])
+def test_batch_size_limits(api: ModuleType, count: int) -> None:
+    with pytest.raises(ValidationError):
+        api.BatchRequest(texts=["x"] * count)
+
+
+def test_batch_rejects_an_over_long_text(api: ModuleType) -> None:
+    with pytest.raises(ValidationError):
+        api.BatchRequest(texts=["ok", "x" * 2001])

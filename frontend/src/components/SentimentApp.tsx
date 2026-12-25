@@ -7,7 +7,7 @@ import { AgentPanel, explainRequest } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ModelProgress } from "./ModelProgress";
-import { ModeTabs, type Mode } from "./ModeTabs";
+import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
 import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
 
@@ -32,8 +32,7 @@ export function SentimentApp() {
         </div>
       </div>
 
-      {/* Every panel stays mounted so switching tabs keeps what was typed in each. */}
-      <div hidden={mode !== "single"}>
+      <ModePanel mode="single" active={mode}>
         <SinglePanel
           status={status}
           classify={classify}
@@ -43,17 +42,17 @@ export function SentimentApp() {
           shareLabels={shareLabels}
           onAskAi={askAboutMessage}
         />
-      </div>
-      <div hidden={mode !== "compare"}>
+      </ModePanel>
+      <ModePanel mode="compare" active={mode}>
         <ComparePanel classify={classify} />
-      </div>
-      <div hidden={mode !== "batch"}>
+      </ModePanel>
+      <ModePanel mode="batch" active={mode}>
         <BatchPanel classify={classify} readEmotions={readEmotions} embed={embed} />
-      </div>
-      <div hidden={mode !== "search"}>
+      </ModePanel>
+      <ModePanel mode="search" active={mode}>
         <SearchPanel embed={embed} index={searchIndex} onIndex={setSearchIndex} />
-      </div>
-      <div hidden={mode !== "agent"}>
+      </ModePanel>
+      <ModePanel mode="agent" active={mode}>
         <AgentPanel
           open={mode === "agent"}
           labelStatus={labelStatus}
@@ -65,7 +64,7 @@ export function SentimentApp() {
           embed={embed}
           searchIndex={searchIndex}
         />
-      </div>
+      </ModePanel>
     </div>
   );
 }

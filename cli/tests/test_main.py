@@ -60,6 +60,25 @@ def test_themes_option_adds_a_theme_column_and_a_summary(
     assert f"  {themes[0]}     3   75.0%" in out
 
 
+def test_keeps_the_date_of_each_message_before_the_theme(tmp_path: Path) -> None:
+    dated = tmp_path / "dated.csv"
+    dated.write_text(
+        "date,review\n2026-10-05,Thank you, I love it!\nlast week,It broke.\n", encoding="utf-8"
+    )
+    assert main([str(dated), "--themes"]) == 0
+
+    rows = _rows(dated.with_suffix(".scored.csv"))
+    assert list(rows[0])[-2:] == ["date", "theme"]
+    assert [row["date"] for row in rows] == ["2026-10-05", ""]
+
+
+def test_a_file_with_no_readable_dates_has_no_date_column(tmp_path: Path) -> None:
+    dated = tmp_path / "dated.csv"
+    dated.write_text("date,review\nlast week,It broke.\n", encoding="utf-8")
+    assert main([str(dated)]) == 0
+    assert "date" not in _rows(dated.with_suffix(".scored.csv"))[0]
+
+
 def test_without_the_themes_option_the_file_has_no_theme_column(reviews: Path) -> None:
     assert main([str(reviews)]) == 0
     assert "theme" not in _rows(reviews.with_suffix(".scored.csv"))[0]

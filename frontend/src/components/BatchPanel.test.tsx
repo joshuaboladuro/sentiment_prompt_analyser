@@ -143,6 +143,51 @@ test("forgets its themes when the batch is analysed again", async () => {
   expect(screen.queryByText("late, parcel")).toBeNull();
 });
 
+/** A classifier that scores a chunk only when the test lets it, so a stop can land mid batch. */
+function heldClassifier() {
+  const releases: (() => void)[] = [];
+  const classify = vi.fn(
+    (texts: string[]) =>
+      new Promise<Scores[]>((resolve) => releases.push(() => resolve(texts.map(() => POSITIVE)))),
+  );
+  return { classify, releaseChunk: () => releases.shift()?.() };
+}
+
+const noEmotions = async (texts: string[]) => texts.map(() => []);
+
+test("stops a long batch on request and keeps what was scored", async () => {
+  const { classify, releaseChunk } = heldClassifier();
+  render(<BatchPanel classify={classify} readEmotions={noEmotions} embed={vi.fn()} />);
+  type(Array.from({ length: 60 }, (_, index) => `line ${index}`).join("\n"));
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 60 messages" }));
+
+  const bar = await screen.findByRole("progressbar", { name: "Messages analysed" });
+  expect(bar.getAttribute("aria-valuemax")).toBe("60");
+  const box = screen.getByLabelText("Messages to analyse, one per line") as HTMLTextAreaElement;
+  expect(box.readOnly).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Stop here" }));
+  releaseChunk();
+
+  const results = await screen.findByRole("region", { name: "Batch results" });
+  expect(within(results).getByText("25 of 25")).toBeTruthy();
+  expect(screen.getByText(/Stopped after 25 of 60 messages/)).toBeTruthy();
+  expect(classify).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});
+
+test("keeps the dates of the messages scored before a stop", async () => {
+  const { classify, releaseChunk } = heldClassifier();
+  render(<BatchPanel classify={classify} readEmotions={noEmotions} embed={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 30 messages" }));
+
+  fireEvent.click(await screen.findByRole("button", { name: "Stop here" }));
+  releaseChunk();
+
+  await screen.findByText(/Stopped after 25 of 30 messages/);
+  expect(screen.getByRole("region", { name: "Over time" })).toBeTruthy();
+});
+
 test("will not run with nothing to analyse", () => {
   render(<BatchPanel classify={vi.fn()} readEmotions={vi.fn()} embed={vi.fn()} />);
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatTenths, toTenths } from "./percent";
+import { formatPoints, formatTenths, toTenths } from "./percent";
 import { LABELS, type Scores } from "./types";
 
 function sum(tenths: Record<string, number>): number {
@@ -30,4 +30,9 @@ test("formats tenths with one decimal place", () => {
   expect(formatTenths(912)).toBe("91.2%");
   expect(formatTenths(70)).toBe("7.0%");
   expect(formatTenths(1000)).toBe("100.0%");
+});
+
+test("formats a change as signed percentage points", () => {
+  expect(formatPoints(0.1234)).toBe("+12.3");
+  expect(formatPoints(-0.05)).toBe("\u22125.0");
 });

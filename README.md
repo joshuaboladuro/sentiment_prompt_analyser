@@ -16,7 +16,7 @@ server to wait for and scoring never sends your text anywhere.
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
 - **Live.** Scores update as you type.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200.
-- **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read.
+- **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read. When one sentence reads positive and another negative, a note says so, because a single overall label would hide it.
 - **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it. On 12,952 public customer support requests it picked the right topic 72.5% of the time with all seven on offer, measured by [`training/evaluate_labels.py`](training/README.md#how-often-it-picks-the-right-topic). Intent and tone are not measured yet.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label.

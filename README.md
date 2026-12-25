@@ -43,7 +43,8 @@ Open http://localhost:3000 in your browser.
 
 - `GET /` health check
 - `GET /model-info` model name and label list
-- `POST /analyse` takes `{"text": "..."}` (1 to 2000 characters) and returns `text`, `label` and `score`
+- `POST /analyse` takes `{"text": "..."}` (1 to 2000 characters) and returns `text`, `label`, `score` and the `scores` for all three classes
+- `POST /analyse/batch` takes `{"texts": ["..."]}` (1 to 100 texts) and returns one result per text
 
 Backend tests stub the model, so they run without downloading weights. See `backend/README.md`.
 

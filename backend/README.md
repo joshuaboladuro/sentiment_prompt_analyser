@@ -7,9 +7,18 @@ FastAPI server that wraps a pre-trained transformer sentiment model
 
 - `GET /`: health check.
 - `GET /model-info`: returns the model name and the three sentiment labels.
-- `POST /analyse`: body `{"text": "..."}`, returns `{"text", "label", "score"}`.
-  `label` is one of `positive`, `neutral`, `negative`. `score` is the model
-  confidence in `[0, 1]`.
+- `POST /analyse`: body `{"text": "..."}` (1 to 2000 characters), returns
+  `{"text", "label", "score", "scores"}`. `scores` holds the model probability
+  for each of `positive`, `neutral` and `negative`. `label` is the highest of
+  the three and `score` is its probability.
+- `POST /analyse/batch`: body `{"texts": ["...", "..."]}` (1 to 100 texts),
+  returns `{"results": [...]}` with one `/analyse` style result per text, in
+  the same order.
+
+```bash
+curl -s localhost:8000/analyse -H 'content-type: application/json' \
+  -d '{"text": "Honestly, the food was incredible."}'
+```
 
 ## Run locally
 
@@ -28,13 +37,17 @@ requests reuse the cached weights.
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 pytest
 ```
+
+The default run stubs the model, so it needs no download. `pytest -m slow`
+also runs the smoke tests against the real weights.
 
 ## Docker
 
 ```bash
 cd backend
 docker build -t spa-backend .
-docker run --rm -p 8000:8000 spa-backend
+docker run --rm -p 8000:7860 spa-backend
 ```

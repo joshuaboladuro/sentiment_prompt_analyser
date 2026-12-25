@@ -1,7 +1,7 @@
 """Sentiment analyser backed by a pre-trained transformer.
 
 Wraps a Hugging Face pipeline and returns a structured ``SentimentResult``
-with a 3-class label (positive, neutral, negative) and a confidence score.
+with the score for each of the three classes (positive, neutral, negative).
 """
 from __future__ import annotations
 
@@ -26,8 +26,15 @@ _LABEL_MAP: dict[str, Sentiment] = {
 @dataclass(frozen=True)
 class SentimentResult:
     text: str
-    label: Sentiment
-    score: float
+    scores: dict[Sentiment, float]
+
+    @property
+    def label(self) -> Sentiment:
+        return max(self.scores, key=self.scores.__getitem__)
+
+    @property
+    def score(self) -> float:
+        return self.scores[self.label]
 
 
 class SentimentAnalyser:
@@ -35,9 +42,17 @@ class SentimentAnalyser:
         self._pipe = pipeline("sentiment-analysis", model=model_name, top_k=None)
 
     def analyse(self, text: str) -> SentimentResult:
-        if not isinstance(text, str) or not text.strip():
-            raise ValueError("text must be a non-empty string")
-        raw = self._pipe(text)[0]
-        top = max(raw, key=lambda r: r["score"])
-        label = _LABEL_MAP.get(top["label"], top["label"].lower())
-        return SentimentResult(text=text, label=label, score=float(top["score"]))
+        return self.analyse_many([text])[0]
+
+    def analyse_many(self, texts: list[str]) -> list[SentimentResult]:
+        for text in texts:
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("text must be a non-empty string")
+        return [
+            SentimentResult(text=text, scores=_to_scores(raw))
+            for text, raw in zip(texts, self._pipe(texts), strict=True)
+        ]
+
+
+def _to_scores(raw: list[dict[str, object]]) -> dict[Sentiment, float]:
+    return {_LABEL_MAP.get(r["label"], r["label"].lower()): float(r["score"]) for r in raw}

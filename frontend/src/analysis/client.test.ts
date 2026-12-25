@@ -45,6 +45,18 @@ test("sends each task to the worker by name", async () => {
   expect(await emotions).toEqual([grateful]);
 });
 
+test("sends the label groups along with a labels request", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+  const groups = [{ name: "Intent", template: "This is a {}.", labels: ["question", "request"] }];
+
+  const shares = client.shareLabels(["where is my order?"], groups);
+  worker.emit({ type: "result", id: worker.sent[0].id, output: [[[0.9, 0.1]]] });
+
+  expect(worker.sent[0]).toMatchObject({ task: "labels", groups });
+  expect(await shares).toEqual([[[0.9, 0.1]]]);
+});
+
 test("reports download progress and readiness for each model", () => {
   const worker = fakeWorker();
   const statuses: [ModelName, ModelStatus][] = [];

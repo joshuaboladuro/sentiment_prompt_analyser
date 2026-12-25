@@ -3,8 +3,10 @@ import {
   pipeline,
   type FeatureExtractionPipeline,
   type ProgressInfo,
+  type ZeroShotClassificationPipeline,
 } from "@huggingface/transformers";
 import { scoreEmotions, type EmotionHead } from "./emotions";
+import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
 import { normalise } from "./normalise";
 import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
 import { toScores, type LabelScore } from "./scores";
@@ -84,13 +86,44 @@ const embeddingModel = classifier
   .catch(() => undefined)
   .then(() => announce("embeddings", loadEmbeddingModel()));
 
+let labeller: Promise<ZeroShotClassificationPipeline> | undefined;
+
+/** The label model is the largest download, so it is only fetched the first time it is asked for. */
+function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
+  labeller ??= announce(
+    "labels",
+    pipeline("zero-shot-classification", "labels", {
+      // The file holds 16 bit weights that are cast to 32 bit as it loads.
+      dtype: "fp32",
+      progress_callback: progressReporter("labels"),
+    }),
+  );
+  return labeller;
+}
+
 async function embed(texts: string[]): Promise<number[][]> {
   const { extract } = await embeddingModel;
   const embeddings = await extract(texts, { pooling: "mean", normalize: true });
   return embeddings.tolist() as number[][];
 }
 
-const TASKS: { [T in Task]: (texts: string[]) => Promise<TaskOutput[T]> } = {
+async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]> {
+  const label = await loadLabeller();
+  const shares: number[][][] = [];
+  for (const text of texts) {
+    const perGroup: number[][] = [];
+    for (const { labels, template } of groups) {
+      const ranked = await label(text, labels, { hypothesis_template: template });
+      perGroup.push(inAskedOrder(labels, ranked as RankedLabels));
+    }
+    shares.push(perGroup);
+  }
+  return shares;
+}
+
+type TaskRunner<T extends Task> = (texts: string[], groups: LabelGroup[]) => Promise<TaskOutput[T]>;
+
+const TASKS: { [T in Task]: TaskRunner<T> } = {
   async classify(texts) {
     const classify = await classifier;
     const output = await classify(texts.map(normalise), { top_k: null });
@@ -101,12 +134,13 @@ const TASKS: { [T in Task]: (texts: string[]) => Promise<TaskOutput[T]> } = {
     return embeddings.map((embedding) => scoreEmotions(embedding, emotionHead));
   },
   embed,
+  labels: shareLabels,
 };
 
 self.addEventListener("message", async (event: MessageEvent<AnalysisRequest>) => {
-  const { id, task, texts } = event.data;
+  const { id, task, texts, groups = [] } = event.data;
   try {
-    post({ type: "result", id, output: await TASKS[task](texts) });
+    post({ type: "result", id, output: await TASKS[task](texts, groups) });
   } catch (error) {
     post({ type: "error", id, message: String(error) });
   }

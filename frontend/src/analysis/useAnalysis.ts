@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createAnalysisClient, type AnalysisClient, type ModelStatus } from "./client";
 import type { Emotion } from "./emotions";
+import type { LabelGroup } from "./labels";
 import type { ModelName } from "./protocol";
 import type { Scores } from "./types";
 
@@ -17,6 +18,7 @@ export function useAnalysis() {
   const [statuses, setStatuses] = useState<Record<ModelName, ModelStatus>>({
     sentiment: STARTING,
     embeddings: STARTING,
+    labels: STARTING,
   });
   const client = useRef<AnalysisClient | null>(null);
 
@@ -45,12 +47,19 @@ export function useAnalysis() {
     (texts: string[]): Promise<number[][]> => client.current?.embed(texts) ?? notStarted(),
     [],
   );
+  const shareLabels = useCallback(
+    (texts: string[], groups: LabelGroup[]): Promise<number[][][]> =>
+      client.current?.shareLabels(texts, groups) ?? notStarted(),
+    [],
+  );
 
   return {
     status: statuses.sentiment,
     embeddingStatus: statuses.embeddings,
+    labelStatus: statuses.labels,
     classify,
     readEmotions,
     embed,
+    shareLabels,
   };
 }

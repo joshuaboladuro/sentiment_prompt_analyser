@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-
-type Label = "positive" | "neutral" | "negative";
+import type { Label } from "@/analysis/types";
 
 export function AnimatedFace({ label, color }: { label: Label; color: string }) {
   return (

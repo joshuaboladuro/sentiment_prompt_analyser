@@ -46,3 +46,9 @@ test("says the words are being measured while the answer is on its way", () => {
 
   expect(screen.getByText("Measuring each word...")).toBeTruthy();
 });
+
+test("explains what a point is, since one word can move the score by more than 100", () => {
+  render(<WordImpactView words={[{ text: "broke", isWord: true, impact: -1.35 }]} />);
+
+  expect(screen.getByText(/Points are the change in positive minus negative/)).toBeTruthy();
+});

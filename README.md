@@ -13,7 +13,7 @@ server to wait for and scoring never sends your text anywhere.
 
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
 - **Live.** Scores update as you type.
-- **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points.
+- **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200.
 - **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read.
 - **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it.

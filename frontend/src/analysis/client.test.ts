@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createAnalysisClient, type ModelStatus } from "./client";
-import type { ClassifyRequest, WorkerMessage } from "./protocol";
+import type { AnalysisRequest, ModelName, WorkerMessage } from "./protocol";
 import type { Scores } from "./types";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
@@ -8,11 +8,11 @@ const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
 
 function fakeWorker() {
   let listener: (event: MessageEvent<WorkerMessage>) => void = () => {};
-  const sent: ClassifyRequest[] = [];
+  const sent: AnalysisRequest[] = [];
   return {
     sent,
     terminate: vi.fn(),
-    postMessage: (request: ClassifyRequest) => sent.push(request),
+    postMessage: (request: AnalysisRequest) => sent.push(request),
     addEventListener: (_type: string, handler: unknown) => {
       listener = handler as typeof listener;
     },
@@ -26,24 +26,38 @@ test("resolves each request with its own result, whatever order they come back i
 
   const first = client.classify(["lovely"]);
   const second = client.classify(["awful"]);
-  worker.emit({ type: "result", id: worker.sent[1].id, scores: [NEGATIVE] });
-  worker.emit({ type: "result", id: worker.sent[0].id, scores: [POSITIVE] });
+  worker.emit({ type: "result", id: worker.sent[1].id, output: [NEGATIVE] });
+  worker.emit({ type: "result", id: worker.sent[0].id, output: [POSITIVE] });
 
   expect(await first).toEqual([POSITIVE]);
   expect(await second).toEqual([NEGATIVE]);
 });
 
-test("reports download progress and readiness", () => {
+test("sends each task to the worker by name", async () => {
   const worker = fakeWorker();
-  const statuses: ModelStatus[] = [];
-  createAnalysisClient(worker, (status) => statuses.push(status));
+  const client = createAnalysisClient(worker, () => {});
+  const grateful = [{ label: "gratitude", score: 0.87, detected: true }];
 
-  worker.emit({ type: "progress", loadedBytes: 5, totalBytes: 20 });
-  worker.emit({ type: "ready" });
+  const emotions = client.readEmotions(["thanks"]);
+  worker.emit({ type: "result", id: worker.sent[0].id, output: [grateful] });
+
+  expect(worker.sent[0]).toMatchObject({ task: "emotions", texts: ["thanks"] });
+  expect(await emotions).toEqual([grateful]);
+});
+
+test("reports download progress and readiness for each model", () => {
+  const worker = fakeWorker();
+  const statuses: [ModelName, ModelStatus][] = [];
+  createAnalysisClient(worker, (model, status) => statuses.push([model, status]));
+
+  worker.emit({ type: "progress", model: "sentiment", loadedBytes: 5, totalBytes: 20 });
+  worker.emit({ type: "ready", model: "sentiment" });
+  worker.emit({ type: "progress", model: "emotions", loadedBytes: 1, totalBytes: 9 });
 
   expect(statuses).toEqual([
-    { phase: "loading", loadedBytes: 5, totalBytes: 20 },
-    { phase: "ready" },
+    ["sentiment", { phase: "loading", loadedBytes: 5, totalBytes: 20 }],
+    ["sentiment", { phase: "ready" }],
+    ["emotions", { phase: "loading", loadedBytes: 1, totalBytes: 9 }],
   ]);
 });
 
@@ -54,22 +68,25 @@ test("rejects only the request that failed", async () => {
   const failing = client.classify(["a"]);
   const working = client.classify(["b"]);
   worker.emit({ type: "error", id: worker.sent[0].id, message: "bad input" });
-  worker.emit({ type: "result", id: worker.sent[1].id, scores: [POSITIVE] });
+  worker.emit({ type: "result", id: worker.sent[1].id, output: [POSITIVE] });
 
   await expect(failing).rejects.toThrow("bad input");
   expect(await working).toEqual([POSITIVE]);
 });
 
-test("rejects everything waiting when the model fails to load", async () => {
+test("rejects only the requests waiting on the model that failed to load", async () => {
   const worker = fakeWorker();
-  const statuses: ModelStatus[] = [];
-  const client = createAnalysisClient(worker, (status) => statuses.push(status));
+  const statuses: [ModelName, ModelStatus][] = [];
+  const client = createAnalysisClient(worker, (model, status) => statuses.push([model, status]));
 
-  const waiting = client.classify(["a"]);
-  worker.emit({ type: "error", message: "model missing" });
+  const scores = client.classify(["a"]);
+  const emotions = client.readEmotions(["a"]);
+  worker.emit({ type: "load-error", model: "emotions", message: "model missing" });
+  worker.emit({ type: "result", id: worker.sent[0].id, output: [POSITIVE] });
 
-  await expect(waiting).rejects.toThrow("model missing");
-  expect(statuses).toEqual([{ phase: "error", message: "model missing" }]);
+  await expect(emotions).rejects.toThrow("model missing");
+  expect(await scores).toEqual([POSITIVE]);
+  expect(statuses).toEqual([["emotions", { phase: "error", message: "model missing" }]]);
 });
 
 test("stops the worker on dispose", () => {

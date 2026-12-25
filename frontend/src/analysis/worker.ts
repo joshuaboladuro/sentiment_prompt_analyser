@@ -1,9 +1,15 @@
-import { env, pipeline, type ProgressInfo } from "@huggingface/transformers";
+import {
+  env,
+  pipeline,
+  type FeatureExtractionPipeline,
+  type ProgressInfo,
+} from "@huggingface/transformers";
+import { scoreEmotions, type EmotionHead } from "./emotions";
 import { normalise } from "./normalise";
-import type { ClassifyRequest, WorkerMessage } from "./protocol";
+import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
 import { toScores, type LabelScore } from "./scores";
 
-// The model and the ONNX runtime are served by this app, so nothing is fetched from a third party.
+// The models and the ONNX runtime are served by this app, so nothing is fetched from a third party.
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = "/models/";
@@ -11,41 +17,90 @@ if (env.backends.onnx.wasm) {
   env.backends.onnx.wasm.wasmPaths = "/ort/";
 }
 
-const fileProgress = new Map<string, { loaded: number; total: number }>();
+const EMOTION_HEAD_URL = "/models/emotions/head.json";
+
+interface EmotionModel {
+  embed: FeatureExtractionPipeline;
+  head: EmotionHead;
+}
 
 function post(message: WorkerMessage): void {
   self.postMessage(message);
 }
 
-function reportProgress(info: ProgressInfo): void {
-  if (info.status !== "progress") return;
-  fileProgress.set(info.file, { loaded: info.loaded, total: info.total });
+/** Adds up the bytes of every file a model downloads and reports the running total. */
+function progressReporter(model: ModelName) {
+  const files = new Map<string, { loaded: number; total: number }>();
 
-  let loadedBytes = 0;
-  let totalBytes = 0;
-  for (const file of fileProgress.values()) {
-    loadedBytes += file.loaded;
-    totalBytes += file.total;
-  }
-  post({ type: "progress", loadedBytes, totalBytes });
+  return (info: ProgressInfo): void => {
+    if (info.status !== "progress") return;
+    files.set(info.file, { loaded: info.loaded, total: info.total });
+
+    let loadedBytes = 0;
+    let totalBytes = 0;
+    for (const file of files.values()) {
+      loadedBytes += file.loaded;
+      totalBytes += file.total;
+    }
+    post({ type: "progress", model, loadedBytes, totalBytes });
+  };
 }
 
-const classifier = pipeline("text-classification", "sentiment", {
-  dtype: "q8",
-  progress_callback: reportProgress,
-});
+function announce<T>(model: ModelName, loading: Promise<T>): Promise<T> {
+  loading.then(
+    () => post({ type: "ready", model }),
+    (error: unknown) => post({ type: "load-error", model, message: String(error) }),
+  );
+  return loading;
+}
 
-classifier.then(
-  () => post({ type: "ready" }),
-  (error: unknown) => post({ type: "error", message: String(error) }),
+async function loadEmotionHead(): Promise<EmotionHead> {
+  const response = await fetch(EMOTION_HEAD_URL);
+  if (!response.ok) throw new Error(`Could not load the emotion head: HTTP ${response.status}`);
+  return response.json();
+}
+
+async function loadEmotionModel(): Promise<EmotionModel> {
+  const [embed, head] = await Promise.all([
+    pipeline("feature-extraction", "embeddings", {
+      dtype: "q8",
+      progress_callback: progressReporter("emotions"),
+    }),
+    loadEmotionHead(),
+  ]);
+  return { embed, head };
+}
+
+const classifier = announce(
+  "sentiment",
+  pipeline("text-classification", "sentiment", {
+    dtype: "q8",
+    progress_callback: progressReporter("sentiment"),
+  }),
 );
 
-self.addEventListener("message", async (event: MessageEvent<ClassifyRequest>) => {
-  const { id, texts } = event.data;
-  try {
+// Waits for the sentiment model so a second download never slows down the first score.
+const emotionModel = classifier
+  .catch(() => undefined)
+  .then(() => announce("emotions", loadEmotionModel()));
+
+const TASKS: { [T in Task]: (texts: string[]) => Promise<TaskOutput[T]> } = {
+  async classify(texts) {
     const classify = await classifier;
     const output = await classify(texts.map(normalise), { top_k: null });
-    post({ type: "result", id, scores: (output as LabelScore[][]).map(toScores) });
+    return (output as LabelScore[][]).map(toScores);
+  },
+  async emotions(texts) {
+    const { embed, head } = await emotionModel;
+    const embeddings = await embed(texts, { pooling: "mean", normalize: true });
+    return (embeddings.tolist() as number[][]).map((embedding) => scoreEmotions(embedding, head));
+  },
+};
+
+self.addEventListener("message", async (event: MessageEvent<AnalysisRequest>) => {
+  const { id, task, texts } = event.data;
+  try {
+    post({ type: "result", id, output: await TASKS[task](texts) });
   } catch (error) {
     post({ type: "error", id, message: String(error) });
   }

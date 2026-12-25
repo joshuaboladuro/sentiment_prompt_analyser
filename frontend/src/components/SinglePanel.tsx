@@ -16,6 +16,7 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
 import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
+import { ScoreAnnouncement } from "./ScoreAnnouncement";
 
 const MAX_LENGTH = 2000;
 
@@ -90,11 +91,8 @@ export function SinglePanel({
       </Card>
 
       {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
-      <Card
-        className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        aria-live="polite"
-        aria-label="Result"
-      >
+      <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Result">
+        <ScoreAnnouncement result={result?.overall ?? null} />
         <ResultPanel
           result={result}
           words={words}

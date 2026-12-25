@@ -12,9 +12,15 @@ const HITS_SHOWN = 5;
 
 type Embed = (texts: string[]) => Promise<number[][]>;
 
-export function SearchPanel({ embed }: { embed: Embed }) {
+interface Props {
+  embed: Embed;
+  /** Held by the app rather than here, so the Ask AI tab can search the same messages. */
+  index: SearchIndex | null;
+  onIndex: (index: SearchIndex | null) => void;
+}
+
+export function SearchPanel({ embed, index, onIndex }: Props) {
   const [input, setInput] = useState("");
-  const [index, setIndex] = useState<SearchIndex | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -27,7 +33,7 @@ export function SearchPanel({ embed }: { embed: Embed }) {
   // An index only matches the messages it was built from, so any edit throws it away.
   const replaceInput = (text: string) => {
     setInput(text);
-    setIndex(null);
+    onIndex(null);
   };
 
   const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -41,7 +47,7 @@ export function SearchPanel({ embed }: { embed: Embed }) {
     setError(null);
     setDone(0);
     try {
-      setIndex(await buildIndex(messages, embed, setDone));
+      onIndex(await buildIndex(messages, embed, setDone));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be read.");
     } finally {

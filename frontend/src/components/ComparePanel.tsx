@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+import { compareScores } from "@/analysis/compare";
+import { formatPoints, formatTenths } from "@/analysis/percent";
+import type { Scores } from "@/analysis/types";
+import { useLiveSentiment } from "@/analysis/useLiveSentiment";
+import { Card } from "./Card";
+import { LABEL_STYLE } from "./labelStyle";
+import { ResultCard } from "./ResultCard";
+
+type Classify = (texts: string[]) => Promise<Scores[]>;
+
+const MAX_LENGTH = 2000;
+
+export function ComparePanel({ classify }: { classify: Classify }) {
+  const [first, setFirst] = useState("");
+  const [second, setSecond] = useState("");
+  const firstResult = useLiveSentiment(first, classify).result?.overall;
+  const secondResult = useLiveSentiment(second, classify).result?.overall;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card className="flex flex-col gap-6">
+          <CompareInput name="First version" value={first} onChange={setFirst} />
+          {firstResult && <ResultCard result={firstResult} />}
+        </Card>
+        <Card className="flex flex-col gap-6">
+          <CompareInput name="Second version" value={second} onChange={setSecond} />
+          {secondResult && <ResultCard result={secondResult} />}
+        </Card>
+      </div>
+
+      <Card aria-label="Difference">
+        {firstResult && secondResult ? (
+          <ChangeTable before={firstResult.scores} after={secondResult.scores} />
+        ) : (
+          <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
+            Write two versions of a message to see how the wording changes the score.
+          </p>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+interface InputProps {
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function CompareInput({ name, value, onChange }: InputProps) {
+  return (
+    <label className="block">
+      <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">{name}</span>
+      <textarea
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="Type or paste a message..."
+        rows={3}
+        maxLength={MAX_LENGTH}
+        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
+      />
+    </label>
+  );
+}
+
+function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
+  return (
+    <table className="w-full text-left text-sm">
+      <caption className="mb-3 text-left text-xs font-medium uppercase tracking-wide text-zinc-400">
+        From the first version to the second
+      </caption>
+      <thead className="text-xs uppercase tracking-wide text-zinc-400">
+        <tr>
+          <th className="pb-2 font-medium">Label</th>
+          <th className="pb-2 text-right font-medium">First</th>
+          <th className="pb-2 text-right font-medium">Second</th>
+          <th className="pb-2 text-right font-medium">Change in points</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-zinc-100 tabular-nums dark:divide-zinc-800">
+        {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
+          <tr key={label}>
+            <th className="py-2 font-medium" style={{ color: LABEL_STYLE[label].color }}>
+              {LABEL_STYLE[label].name}
+            </th>
+            <td className="py-2 text-right">{formatTenths(beforeTenths)}</td>
+            <td className="py-2 text-right">{formatTenths(afterTenths)}</td>
+            <td className="py-2 text-right font-semibold text-zinc-900 dark:text-zinc-100">
+              {formatPoints(changeTenths / 1000)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

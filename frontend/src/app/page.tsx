@@ -15,7 +15,8 @@ export default function Page() {
           </h1>
           <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400">
             Type anything and see how positive, neutral and negative it reads, to one decimal
-            place. A small open model does the scoring inside your browser.
+            place, with the emotions, intent, topic and tone behind it. Small open models do the
+            scoring inside your browser.
           </p>
         </div>
         <ThemeToggle />

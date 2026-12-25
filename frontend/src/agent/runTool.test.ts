@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { groupByMeaning } from "@/analysis/grouping";
 import type { LabelGroup } from "@/analysis/labels";
 import { runTool, type Analysers } from "./runTool";
 
@@ -13,6 +14,7 @@ function analysers(overrides: Partial<Analysers> = {}): Analysers {
       groups.map(({ labels }) => labels.map((_, index) => (index === 0 ? 1 : 0))),
     ]),
     embed: vi.fn(async () => [[1, 0]]),
+    groupByMeaning: vi.fn(async (embeddings: number[][]) => groupByMeaning(embeddings)),
     searchIndex: null,
     ...overrides,
   };
@@ -130,8 +132,10 @@ test("themes groups the loaded messages and scores each group", async () => {
     texts.map((text) => (text.includes("never") ? POSITIVE : NEGATIVE)),
   );
 
-  const result = await runTool("themes", {}, analysers({ classify, searchIndex }));
+  const models = analysers({ classify, searchIndex });
+  const result = await runTool("themes", {}, models);
 
+  expect(models.groupByMeaning).toHaveBeenCalledWith(searchIndex.embeddings);
   expect(result.split("\n")).toEqual([
     "Largest themes among the 4 loaded messages:",
     '1. parcel, late: 3 messages, positive 33.3%, neutral 0.0%, negative 66.7% by top label. Typical: "Parcel is late"',

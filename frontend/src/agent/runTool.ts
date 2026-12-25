@@ -3,7 +3,8 @@ import { summarise } from "@/analysis/batch";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
 import { atLeast, DEFAULT_MINIMUM, rank, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
-import { distinctiveWords, findThemes } from "@/analysis/themes";
+import type { Grouping } from "@/analysis/grouping";
+import { distinctiveWords } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
 import { measureWordImpact } from "@/analysis/wordImpact";
 import { MAX_TEXT_LENGTH } from "./limits";
@@ -31,6 +32,7 @@ export interface Analysers {
   readEmotions: (texts: string[]) => Promise<Emotion[][]>;
   shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
   embed: (texts: string[]) => Promise<number[][]>;
+  groupByMeaning: (embeddings: number[][]) => Promise<Grouping>;
   searchIndex: SearchIndex | null;
 }
 
@@ -75,11 +77,12 @@ const TOOLS: Record<string, Tool> = {
       describeHits(ranked.slice(0, HITS_RETURNED)),
     ].join("\n");
   },
-  async themes(_noInput, { classify, searchIndex }) {
+  async themes(_noInput, { classify, groupByMeaning, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;
     const { messages, embeddings } = searchIndex;
+    const { themes } = await groupByMeaning(embeddings);
     const summaries = [];
-    for (const theme of findThemes(embeddings).slice(0, THEMES_RETURNED)) {
+    for (const theme of themes.slice(0, THEMES_RETURNED)) {
       const members = theme.members.map((position) => messages[position]);
       const scores = await classify(members);
       summaries.push({

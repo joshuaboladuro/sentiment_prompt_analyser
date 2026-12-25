@@ -82,6 +82,7 @@ export function SentimentApp() {
             readEmotions={readEmotions}
             shareLabels={shareLabels}
             embed={embed}
+            groupByMeaning={groupByMeaning}
             searchIndex={searchIndex}
           />
         </ModePanel>

@@ -79,11 +79,18 @@ function canAsk(availability: Availability): boolean {
 }
 
 export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }: Props) {
-  const { classify, readEmotions, shareLabels, embed, searchIndex } = analysers;
+  const { classify, readEmotions, shareLabels, embed, groupByMeaning, searchIndex } = analysers;
   const runBrowserTool = useCallback(
     (name: string, input: Record<string, unknown>) =>
-      runTool(name, input, { classify, readEmotions, shareLabels, embed, searchIndex }),
-    [classify, readEmotions, shareLabels, embed, searchIndex],
+      runTool(name, input, {
+        classify,
+        readEmotions,
+        shareLabels,
+        embed,
+        groupByMeaning,
+        searchIndex,
+      }),
+    [classify, readEmotions, shareLabels, embed, groupByMeaning, searchIndex],
   );
   const { availability, runs, callsLeft, ask, measure, startAgain } = useAgent(
     open,

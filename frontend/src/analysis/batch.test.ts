@@ -1,16 +1,20 @@
 import { expect, test, vi } from "vitest";
 import {
-  classifyInChunks,
+  analyseInChunks,
+  countEmotions,
   messagesFromCsv,
   messagesFromLines,
   resultsToCsv,
   summarise,
 } from "./batch";
 import { parseCsv } from "./csv";
+import type { Emotion } from "./emotions";
 import type { Scores } from "./types";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
 const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
+const GRATITUDE: Emotion = { label: "gratitude", score: 0.8694, detected: true };
+const ANNOYANCE: Emotion = { label: "annoyance", score: 0.55, detected: true };
 
 test("takes one message per line and drops blank lines", () => {
   expect(messagesFromLines("first\r\n\n  second  \n")).toEqual(["first", "second"]);
@@ -26,15 +30,41 @@ test("keeps the first CSV row when it is not a header", () => {
   expect(messagesFromCsv("Loved it\nNever again\n")).toEqual(["Loved it", "Never again"]);
 });
 
-test("scores every message in order and reports progress after each chunk", async () => {
+test("analyses every message in order and reports progress after each chunk", async () => {
   const messages = Array.from({ length: 60 }, (_, index) => `message ${index}`);
   const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
+  const readEmotions = vi.fn(async (texts: string[]) => texts.map(() => [GRATITUDE]));
   const progress: number[] = [];
 
-  const results = await classifyInChunks(messages, classify, (done) => progress.push(done));
+  const results = await analyseInChunks(messages, { classify, readEmotions }, (done) =>
+    progress.push(done),
+  );
 
   expect(results.map((result) => result.text)).toEqual(messages);
+  expect(results.every((result) => result.emotion === GRATITUDE)).toBe(true);
   expect(progress).toEqual([25, 50, 60]);
+});
+
+test("still scores sentiment when the emotions cannot be read", async () => {
+  const classify = vi.fn().mockResolvedValue([NEGATIVE]);
+  const readEmotions = vi.fn().mockRejectedValue(new Error("model missing"));
+
+  const results = await analyseInChunks(["Awful"], { classify, readEmotions }, () => {});
+
+  expect(results).toEqual([{ text: "Awful", scores: NEGATIVE, emotion: null }]);
+});
+
+test("counts the clearest emotions, most common first", () => {
+  const results = [ANNOYANCE, GRATITUDE, null, ANNOYANCE].map((emotion) => ({
+    text: "x",
+    scores: NEGATIVE,
+    emotion,
+  }));
+
+  expect(countEmotions(results)).toEqual([
+    ["annoyance", 2],
+    ["gratitude", 1],
+  ]);
 });
 
 test("summarises how many messages got each top label", () => {
@@ -47,21 +77,31 @@ test("summarises how many messages got each top label", () => {
   });
 });
 
-test("exports one row per message with its label and exact percentages", () => {
+test("exports one row per message with its label, exact percentages and emotion", () => {
   const csv = resultsToCsv([
-    { text: 'Said "wow", twice', scores: POSITIVE },
-    { text: "Awful", scores: NEGATIVE },
+    { text: 'Said "wow", twice', scores: POSITIVE, emotion: GRATITUDE },
+    { text: "Awful", scores: NEGATIVE, emotion: null },
   ]);
 
   expect(parseCsv(csv)).toEqual([
-    ["text", "label", "positive_percent", "neutral_percent", "negative_percent"],
-    ['Said "wow", twice', "positive", "90.0", "7.0", "3.0"],
-    ["Awful", "negative", "5.0", "15.0", "80.0"],
+    [
+      "text",
+      "label",
+      "positive_percent",
+      "neutral_percent",
+      "negative_percent",
+      "emotion",
+      "emotion_percent",
+    ],
+    ['Said "wow", twice', "positive", "90.0", "7.0", "3.0", "gratitude", "86.9"],
+    ["Awful", "negative", "5.0", "15.0", "80.0", "", ""],
   ]);
 });
 
 test("stops spreadsheet formulas in exported text from running", () => {
-  const csv = resultsToCsv([{ text: "=HYPERLINK(\"http://bad.example\")", scores: NEGATIVE }]);
+  const csv = resultsToCsv([
+    { text: "=HYPERLINK(\"http://bad.example\")", scores: NEGATIVE, emotion: null },
+  ]);
 
   expect(parseCsv(csv)[1][0]).toBe("'=HYPERLINK(\"http://bad.example\")");
 });

@@ -3,16 +3,15 @@
 import { useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
-  classifyInChunks,
+  analyseInChunks,
   messagesFromCsv,
   messagesFromLines,
   resultsToCsv,
+  type BatchModels,
+  type BatchResult,
 } from "@/analysis/batch";
-import type { Scores, SentimentResult } from "@/analysis/types";
 import { BatchResults } from "./BatchResults";
 import { Card } from "./Card";
-
-type Classify = (texts: string[]) => Promise<Scores[]>;
 
 const BUTTON =
   "rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900";
@@ -28,9 +27,9 @@ function download(filename: string, contents: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function BatchPanel({ classify }: { classify: Classify }) {
+export function BatchPanel({ classify, readEmotions }: BatchModels) {
   const [input, setInput] = useState("");
-  const [results, setResults] = useState<SentimentResult[] | null>(null);
+  const [results, setResults] = useState<BatchResult[] | null>(null);
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,7 +54,7 @@ export function BatchPanel({ classify }: { classify: Classify }) {
     setError(null);
     setDone(0);
     try {
-      setResults(await classifyInChunks(messages, classify, setDone));
+      setResults(await analyseInChunks(messages, { classify, readEmotions }, setDone));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
     } finally {

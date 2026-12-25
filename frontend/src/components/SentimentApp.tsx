@@ -34,7 +34,7 @@ export function SentimentApp() {
         <ComparePanel classify={classify} />
       </div>
       <div hidden={mode !== "batch"}>
-        <BatchPanel classify={classify} />
+        <BatchPanel classify={classify} readEmotions={readEmotions} />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import type { Emotion } from "@/analysis/emotions";
 import { summarise } from "@/analysis/batch";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
-import { search, type SearchIndex } from "@/analysis/search";
+import { rank, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
 import { distinctiveWords, findThemes } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
@@ -65,7 +65,7 @@ const TOOLS: Record<string, Tool> = {
   async search(query, { embed, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;
     const [vector] = await embed([query]);
-    return describeHits(search(searchIndex, vector, HITS_RETURNED));
+    return describeHits(rank(searchIndex, vector).slice(0, HITS_RETURNED));
   },
   async themes(_noInput, { classify, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { buildIndex, search, similarity, type SearchIndex } from "./search";
+import { atLeast, buildIndex, rank, similarity, type SearchIndex } from "./search";
 
 const INDEX: SearchIndex = {
   messages: ["late parcel", "great phone", "slow courier"],
@@ -27,9 +27,17 @@ test("measures similarity as the dot product of unit vectors", () => {
   expect(similarity([1, 0], [0, 1])).toBe(0);
 });
 
-test("returns the closest messages first, up to the count asked for", () => {
-  expect(search(INDEX, [1, 0], 2)).toEqual([
+test("ranks every message, closest first", () => {
+  expect(rank(INDEX, [1, 0])).toEqual([
     { text: "late parcel", similarity: 1 },
     { text: "slow courier", similarity: 0.8 },
+    { text: "great phone", similarity: 0 },
   ]);
+});
+
+test("keeps the hits at or above a similarity", () => {
+  const hits = rank(INDEX, [1, 0]);
+
+  expect(atLeast(hits, 0.8).map((hit) => hit.text)).toEqual(["late parcel", "slow courier"]);
+  expect(atLeast(hits, 1.1)).toEqual([]);
 });

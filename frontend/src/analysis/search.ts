@@ -33,10 +33,14 @@ export function similarity(a: number[], b: number[]): number {
   return a.reduce((sum, value, index) => sum + value * b[index], 0);
 }
 
-/** The messages closest in meaning to the query, closest first. */
-export function search(index: SearchIndex, query: number[], count: number): SearchHit[] {
+/** Every message with its similarity to the query, closest first. */
+export function rank(index: SearchIndex, query: number[]): SearchHit[] {
   return index.messages
     .map((text, position) => ({ text, similarity: similarity(query, index.embeddings[position]) }))
-    .sort((a, b) => b.similarity - a.similarity)
-    .slice(0, count);
+    .sort((a, b) => b.similarity - a.similarity);
+}
+
+/** The hits at or above a similarity, for counting how many messages are about the query. */
+export function atLeast(hits: SearchHit[], minimum: number): SearchHit[] {
+  return hits.filter((hit) => hit.similarity >= minimum);
 }

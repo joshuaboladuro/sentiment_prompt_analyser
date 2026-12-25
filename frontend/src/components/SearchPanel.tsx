@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ChangeEvent } from "react";
 import { MAX_MESSAGES, messagesFromFile, messagesFromLines } from "@/analysis/batch";
-import { buildIndex, type SearchIndex } from "@/analysis/search";
+import { atLeast, buildIndex, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
 import { useScoresFor } from "@/analysis/useScoresFor";
 import { useSearch } from "@/analysis/useSearch";
@@ -10,6 +10,7 @@ import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_MESSAGES, EXAMPLE_QUERIES } from "./examples";
 import { SearchHits } from "./SearchHits";
+import { DEFAULT_MINIMUM, SearchMatches } from "./SearchMatches";
 
 const HITS_PER_PAGE = 5;
 
@@ -27,9 +28,15 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(HITS_PER_PAGE);
-  const hits = useSearch(query, index, embed, shown);
-  const hitTexts = useMemo(() => hits?.map((hit) => hit.text) ?? [], [hits]);
-  const scores = useScoresFor(hitTexts, classify);
+  const [minimum, setMinimum] = useState(DEFAULT_MINIMUM);
+  const ranked = useSearch(query, index, embed);
+  const hits = useMemo(() => ranked?.slice(0, shown) ?? null, [ranked, shown]);
+  const matches = useMemo(() => atLeast(ranked ?? [], minimum), [ranked, minimum]);
+  const textsToScore = useMemo(
+    () => [...(hits ?? []), ...matches].map((hit) => hit.text),
+    [hits, matches],
+  );
+  const scores = useScoresFor(textsToScore, classify);
 
   const messages = messagesFromLines(input);
   const overLimit = messages.length > MAX_MESSAGES;
@@ -119,6 +126,13 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
         />
         {hits && index ? (
           <>
+            <SearchMatches
+              matches={matches}
+              total={index.messages.length}
+              minimum={minimum}
+              onMinimum={setMinimum}
+              scores={scores}
+            />
             <SearchHits hits={hits} total={index.messages.length} scores={scores} />
             {hits.length === shown && shown < index.messages.length && (
               <button

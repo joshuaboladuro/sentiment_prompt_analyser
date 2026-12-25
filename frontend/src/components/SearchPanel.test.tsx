@@ -31,6 +31,7 @@ const VECTORS: Record<string, number[]> = {
   "Parcel is late": [1, 0],
   "Love the phone": [0, 1],
   "slow delivery": [0.8, 0.6],
+  "where is my order": [0.98, 0.2],
 };
 
 function embedByLookup(texts: string[]) {
@@ -74,6 +75,21 @@ test("ranks the messages by how close they are to the query", async () => {
     "Love the phone0.600Positive 95.0%",
   ]);
   expect(screen.getByText("Closest 2 of 2")).toBeTruthy();
+});
+
+test("counts the messages close to the query and moves with the line", async () => {
+  render(<SearchPanel embed={vi.fn(embedByLookup)} />);
+  typeMessages("Parcel is late\nLove the phone");
+  await readMessages(2);
+  await searchFor("where is my order");
+  const matches = screen.getByRole("region", { name: "Matches" });
+  await waitFor(() => expect(matches.textContent).toContain("Negative100.0%1 of 1"));
+  expect(matches.textContent).toContain("1 of 2 messages at 0.30 or closer");
+
+  fireEvent.change(screen.getByLabelText(/Count as a match from/), { target: { value: "0.2" } });
+
+  await waitFor(() => expect(matches.textContent).toContain("2 of 2 messages at 0.20 or closer"));
+  expect(matches.textContent).toContain("Negative50.0%1 of 2");
 });
 
 test("shows five hits at first and more on request", async () => {

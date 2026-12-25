@@ -53,7 +53,13 @@ export function BatchResults({ results }: { results: BatchResult[] }) {
         </div>
       )}
 
-      <div className="mt-8 overflow-x-auto">
+      {/* Focusable so the table can be scrolled sideways from the keyboard on a narrow screen. */}
+      <div
+        role="region"
+        aria-label="Scores for each message"
+        tabIndex={0}
+        className="mt-8 overflow-x-auto"
+      >
         <table className="w-full min-w-[42rem] text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
             <tr>

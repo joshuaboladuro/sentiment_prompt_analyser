@@ -57,6 +57,18 @@ test("sends the label groups along with a labels request", async () => {
   expect(await shares).toEqual([[[0.9, 0.1]]]);
 });
 
+test("sends embeddings, not texts, to be grouped", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+  const grouping = { themes: [], projection: { points: [[0, 0]] as [number, number][], kept: 0 } };
+
+  const answer = client.groupByMeaning([[1, 0]]);
+  worker.emit({ type: "result", id: worker.sent[0].id, output: grouping });
+
+  expect(worker.sent[0]).toMatchObject({ task: "themes", texts: [], vectors: [[1, 0]] });
+  expect(await answer).toEqual(grouping);
+});
+
 test("reports download progress and readiness for each model", () => {
   const worker = fakeWorker();
   const statuses: [ModelName, ModelStatus][] = [];

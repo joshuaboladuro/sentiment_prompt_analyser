@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { summarise, type BatchResult } from "@/analysis/batch";
 import { formatTenths, toTenths } from "@/analysis/percent";
-import { projectToPlane, type Projection } from "@/analysis/projection";
+import type { Grouping } from "@/analysis/grouping";
+import type { Projection } from "@/analysis/projection";
 import { buildIndex } from "@/analysis/search";
 import {
   MIN_SIMILARITY,
   MIN_THEME_SIZE,
-  findThemes,
   themeNames,
   themeOfEachMessage,
   type Theme,
@@ -20,15 +20,16 @@ import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 import { MessageMap } from "./MessageMap";
 
-interface Props {
+export interface ThemePanelProps {
   results: BatchResult[];
   /** Null until the messages have been grouped. */
   themes: Theme[] | null;
   onThemes: (themes: Theme[]) => void;
   embed: (texts: string[]) => Promise<number[][]>;
+  groupByMeaning: (embeddings: number[][]) => Promise<Grouping>;
 }
 
-export function ThemePanel({ results, themes, onThemes, embed }: Props) {
+export function ThemePanel({ results, themes, onThemes, embed, groupByMeaning }: ThemePanelProps) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [projection, setProjection] = useState<Projection | null>(null);
@@ -40,8 +41,9 @@ export function ThemePanel({ results, themes, onThemes, embed }: Props) {
     setDone(0);
     try {
       const { embeddings } = await buildIndex(messages, embed, setDone);
-      setProjection(projectToPlane(embeddings));
-      onThemes(findThemes(embeddings));
+      const grouping = await groupByMeaning(embeddings);
+      setProjection(grouping.projection);
+      onThemes(grouping.themes);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be grouped.");
     } finally {

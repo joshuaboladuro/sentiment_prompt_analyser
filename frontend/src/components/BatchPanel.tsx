@@ -19,7 +19,7 @@ import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS } from "./examples";
 import { OverTime } from "./OverTime";
-import { ThemePanel } from "./ThemePanel";
+import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
 
 type Days = (string | null)[];
 
@@ -40,11 +40,9 @@ function download(filename: string, contents: string): void {
   URL.revokeObjectURL(url);
 }
 
-interface Props extends BatchModels {
-  embed: (texts: string[]) => Promise<number[][]>;
-}
+interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {}
 
-export function BatchPanel({ classify, readEmotions, embed }: Props) {
+export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Props) {
   const [input, setInput] = useState("");
   const [results, setResults] = useState<BatchResult[] | null>(null);
   const [themes, setThemes] = useState<Theme[] | null>(null);
@@ -193,7 +191,13 @@ export function BatchPanel({ classify, readEmotions, embed }: Props) {
       {results && <BatchResults results={results} />}
       {timeline && <OverTime timeline={timeline} />}
       {results && results.length >= MIN_THEME_SIZE && (
-        <ThemePanel results={results} themes={themes} onThemes={setThemes} embed={embed} />
+        <ThemePanel
+          results={results}
+          themes={themes}
+          onThemes={setThemes}
+          embed={embed}
+          groupByMeaning={groupByMeaning}
+        />
       )}
     </div>
   );

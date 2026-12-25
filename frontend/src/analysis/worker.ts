@@ -6,6 +6,7 @@ import {
   type ZeroShotClassificationPipeline,
 } from "@huggingface/transformers";
 import { scoreEmotions, type EmotionHead } from "./emotions";
+import { groupByMeaning } from "./grouping";
 import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
 import { normalise } from "./normalise";
 import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
@@ -146,7 +147,11 @@ async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<numbe
   return shares;
 }
 
-type TaskRunner<T extends Task> = (texts: string[], groups: LabelGroup[]) => Promise<TaskOutput[T]>;
+type TaskRunner<T extends Task> = (
+  texts: string[],
+  groups: LabelGroup[],
+  vectors: number[][],
+) => Promise<TaskOutput[T]>;
 
 const TASKS: { [T in Task]: TaskRunner<T> } = {
   async classify(texts) {
@@ -162,12 +167,13 @@ const TASKS: { [T in Task]: TaskRunner<T> } = {
   },
   embed,
   labels: shareLabels,
+  themes: async (_texts, _groups, vectors) => groupByMeaning(vectors),
 };
 
 self.addEventListener("message", async (event: MessageEvent<AnalysisRequest>) => {
-  const { id, task, texts, groups = [] } = event.data;
+  const { id, task, texts, groups = [], vectors = [] } = event.data;
   try {
-    post({ type: "result", id, output: await TASKS[task](texts, groups) });
+    post({ type: "result", id, output: await TASKS[task](texts, groups, vectors) });
   } catch (error) {
     post({ type: "error", id, message: String(error) });
   }

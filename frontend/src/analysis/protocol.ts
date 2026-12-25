@@ -1,10 +1,11 @@
 import type { Emotion } from "./emotions";
+import type { Grouping } from "./grouping";
 import type { LabelGroup } from "./labels";
 import type { Scores } from "./types";
 
 export type ModelName = "sentiment" | "embeddings" | "labels";
 
-/** What each task answers with, one entry per text. */
+/** What each task answers with, one entry per text except for themes. */
 export interface TaskOutput {
   classify: Scores[];
   emotions: Emotion[][];
@@ -12,6 +13,7 @@ export interface TaskOutput {
   embed: number[][];
   /** For each group, the share of each of its labels, in the order they were asked. */
   labels: number[][][];
+  themes: Grouping;
 }
 
 export type Task = keyof TaskOutput;
@@ -22,6 +24,8 @@ export interface AnalysisRequest {
   texts: string[];
   /** Read by the labels task only. */
   groups?: LabelGroup[];
+  /** Read by the themes task only, which works on embeddings and leaves texts empty. */
+  vectors?: number[][];
 }
 
 export type WorkerMessage =

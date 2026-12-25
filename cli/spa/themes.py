@@ -104,11 +104,28 @@ def theme_name(messages: list[str], theme: list[int]) -> str:
     return ", ".join(distinctive_words(messages, theme, WORDS_IN_NAME)) or UNNAMED
 
 
+def theme_names(messages: list[str], themes: list[list[int]]) -> list[str]:
+    """A name for every theme, in order.
+
+    Themes that would share a name are numbered, so each one can still be told
+    apart in the summary and in the CSV column.
+    """
+    names = [theme_name(messages, theme) for theme in themes]
+    uses: Counter[str] = Counter()
+    unique = []
+    for name in names:
+        if names.count(name) == 1:
+            unique.append(name)
+        else:
+            uses[name] += 1
+            unique.append(f"{name} {uses[name]}")
+    return unique
+
+
 def theme_of_each_message(messages: list[str], themes: list[list[int]]) -> list[str | None]:
     """The name of the theme each message fell into, or None for one outside every theme."""
-    names: list[str | None] = [None] * len(messages)
-    for theme in themes:
-        name = theme_name(messages, theme)
+    of_each: list[str | None] = [None] * len(messages)
+    for name, theme in zip(theme_names(messages, themes), themes, strict=True):
         for member in theme:
-            names[member] = name
-    return names
+            of_each[member] = name
+    return of_each

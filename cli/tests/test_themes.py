@@ -6,7 +6,13 @@ import math
 
 import numpy as np
 
-from spa.themes import distinctive_words, find_themes, theme_name, theme_of_each_message
+from spa.themes import (
+    distinctive_words,
+    find_themes,
+    theme_name,
+    theme_names,
+    theme_of_each_message,
+)
 
 
 def at(degrees: float) -> np.ndarray:
@@ -76,3 +82,15 @@ def test_gives_each_message_the_name_of_its_theme_and_leaves_the_rest_without_on
         "late, parcel",
         "late, parcel",
     ]
+
+
+def test_numbers_themes_that_would_otherwise_share_a_name() -> None:
+    messages = ["Fine", "Good", "Okay", "Parcel late", "Late parcel", "Hm", "Right", "Sure"]
+    themes = [[0, 1, 2], [3, 4], [5, 6, 7]]
+
+    assert theme_names(messages, themes) == [
+        "Similar messages 1",
+        "late, parcel",
+        "Similar messages 2",
+    ]
+    assert theme_of_each_message(messages, themes)[7] == "Similar messages 2"

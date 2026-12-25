@@ -37,7 +37,7 @@ export function SinglePanel({ status, classify, emotionStatus, readEmotions }: P
   const { history, clear } = useHistory(result?.overall ?? null);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
       <Card className="flex flex-col gap-4">
         <textarea
           value={text}

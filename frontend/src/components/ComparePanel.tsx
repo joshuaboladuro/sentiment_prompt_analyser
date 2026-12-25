@@ -21,7 +21,7 @@ export function ComparePanel({ classify }: { classify: Classify }) {
 
   return (
     <div className="space-y-6">
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-6">
           <CompareInput name="First version" value={first} onChange={setFirst} />
           {firstResult && <ResultCard result={firstResult} />}

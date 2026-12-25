@@ -111,10 +111,25 @@ function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
   return labeller;
 }
 
+/**
+ * Runs texts through a model one at a time. The 8 bit models set their number ranges from
+ * everything they are given at once, padding included, so a message scored in a batch can
+ * come out several points away from the same message scored alone.
+ */
+async function eachAlone<T>(texts: string[], run: (text: string) => Promise<T>): Promise<T[]> {
+  const outputs: T[] = [];
+  for (const text of texts) {
+    outputs.push(await run(text));
+  }
+  return outputs;
+}
+
 async function embed(texts: string[]): Promise<number[][]> {
   const { extract } = await embeddingModel;
-  const embeddings = await extract(texts, { pooling: "mean", normalize: true });
-  return embeddings.tolist() as number[][];
+  return eachAlone(texts, async (text) => {
+    const embedding = await extract(text, { pooling: "mean", normalize: true });
+    return (embedding.tolist() as number[][])[0];
+  });
 }
 
 async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]> {
@@ -136,8 +151,10 @@ type TaskRunner<T extends Task> = (texts: string[], groups: LabelGroup[]) => Pro
 const TASKS: { [T in Task]: TaskRunner<T> } = {
   async classify(texts) {
     const classify = await classifier;
-    const output = await classify(texts.map(normalise), { top_k: null });
-    return (output as LabelScore[][]).map(toScores);
+    return eachAlone(texts, async (text) => {
+      const output = await classify(normalise(text), { top_k: null });
+      return toScores(output as LabelScore[]);
+    });
   },
   async emotions(texts) {
     const [{ emotionHead }, embeddings] = await Promise.all([embeddingModel, embed(texts)]);

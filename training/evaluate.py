@@ -19,20 +19,22 @@ from transformers import AutoTokenizer
 
 from common import DATASET, DATASET_CONFIG, MAX_LENGTH, normalise
 
-BATCH_SIZE = 64
-
 
 def predict(session: ort.InferenceSession, tokenizer, texts: list[str]) -> list[int]:
+    """Score each text on its own, as the app does.
+
+    The 8 bit model sets its number ranges from the whole input, padding
+    included, so scoring in padded batches gives slightly different answers.
+    """
     input_names = {node.name for node in session.get_inputs()}
     predictions: list[int] = []
-    for start in range(0, len(texts), BATCH_SIZE):
-        batch = [normalise(text) for text in texts[start : start + BATCH_SIZE]]
+    for text in texts:
         encoded = tokenizer(
-            batch, padding=True, truncation=True, max_length=MAX_LENGTH, return_tensors="np"
+            normalise(text), truncation=True, max_length=MAX_LENGTH, return_tensors="np"
         )
         feeds = {name: encoded[name].astype(np.int64) for name in input_names}
         logits = session.run(None, feeds)[0]
-        predictions += logits.argmax(axis=-1).tolist()
+        predictions.append(int(logits.argmax(axis=-1)[0]))
     return predictions
 
 

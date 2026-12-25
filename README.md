@@ -54,10 +54,11 @@ task and quantised to 8 bit weights.
 
 | Model | Download | Accuracy | Macro recall |
 | --- | --- | --- | --- |
-| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.0% | 68.9% |
+| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.3% | 69.3% |
 
 Measured on the TweetEval sentiment test split with the same file the browser
-loads. Macro recall is the official measure for the task. The scripts in
+loads, one tweet at a time, which is how the app scores. Macro recall is the
+official measure for the task. The scripts in
 [`training/`](training) rebuild and score the model from scratch.
 
 It was trained on tweets, so it is at its best on short, informal English and
@@ -147,6 +148,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **Half the download for the same answers.** The zero shot model was trained in 16 bit floats but published as a 32 bit ONNX file of 51.1 MB, and its 8 bit file gave poor labels. `training/export_label_model.py` stores the weights as 16 bit with a cast back to 32 bit on load, which gives a 25.6 MB file whose logits match the original.
 - **Limits before features.** A public page that can call a paid API needs its ceiling built first. The agent route validates and counts every call before it reaches the model, uses a conditional write so two calls at once cannot both slip under the cap, and refuses to answer if its counter is unreachable.
 - **The large model plans, the small models measure.** Claude never states a score itself. It asks for a tool, the browser runs it and sends back one plain sentence of numbers, and the visitor sees that same sentence. A rewrite is scored again rather than described as better.
+- **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Licence

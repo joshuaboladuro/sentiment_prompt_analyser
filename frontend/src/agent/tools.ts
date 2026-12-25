@@ -32,7 +32,8 @@ export const TOOLS: ToolDefinition[] = [
   ),
   {
     name: "search",
-    description: "Find the messages the visitor loaded that are closest in meaning to a query.",
+    description:
+      "Find the messages the visitor loaded that are closest in meaning to a query. Also counts how many are close and how those ones split by sentiment.",
     input_schema: {
       type: "object",
       properties: { query: { type: "string", description: "What to look for." } },

@@ -72,7 +72,42 @@ test("search ranks the loaded messages against the query", async () => {
 
   const result = await runTool("search", { query: "slow delivery" }, analysers({ searchIndex }));
 
-  expect(result.split("\n").slice(1)).toEqual(['1.000 "Parcel is late"', '0.000 "Love the phone"']);
+  expect(result.split("\n").slice(2)).toEqual(['1.000 "Parcel is late"', '0.000 "Love the phone"']);
+});
+
+test("search counts the close messages and says how they read", async () => {
+  const searchIndex = {
+    messages: ["Love the phone", "Parcel is late", "Late parcel again"],
+    embeddings: [
+      [0, 1],
+      [1, 0],
+      [0.8, 0.6],
+    ],
+  };
+  const classify = vi.fn(async (texts: string[]) =>
+    texts.map((text) => (text.includes("again") ? POSITIVE : NEGATIVE)),
+  );
+
+  const result = await runTool(
+    "search",
+    { query: "slow delivery" },
+    analysers({ classify, searchIndex }),
+  );
+
+  expect(result.split("\n")[0]).toBe(
+    "2 of the 3 loaded messages are at 0.30 similarity or closer. By top label those read positive 50.0%, neutral 0.0%, negative 50.0%.",
+  );
+  expect(classify).toHaveBeenCalledWith(["Parcel is late", "Late parcel again"]);
+});
+
+test("search says when nothing loaded is close to the query", async () => {
+  const searchIndex = { messages: ["Love the phone"], embeddings: [[0, 1]] };
+
+  const result = await runTool("search", { query: "slow delivery" }, analysers({ searchIndex }));
+
+  expect(result.split("\n")[0]).toBe(
+    "0 of the 1 loaded messages are at 0.30 similarity or closer, so the ones below are only loosely related.",
+  );
 });
 
 test("search explains how to load messages when there are none", async () => {

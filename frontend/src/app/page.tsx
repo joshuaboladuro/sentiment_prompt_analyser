@@ -8,13 +8,13 @@ const REPO_URL = "https://github.com/joshuaboladuro/sentiment_prompt_analyser";
 
 export default function Page() {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-10 sm:py-16">
-      <header className="mb-10 flex items-start justify-between gap-4">
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-6 sm:py-16">
+      <header className="mb-6 flex items-start justify-between gap-4 sm:mb-10">
         <div className="max-w-2xl">
-          <h1 className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl">
             Sentiment Prompt Analyser
           </h1>
-          <p className="mt-3 text-lg text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-base text-zinc-500 dark:text-zinc-400 sm:mt-3 sm:text-lg">
             Type anything and see how positive, neutral and negative it reads, to one decimal place,
             with the emotions, intent, topic and tone behind it. Small open models do the scoring
             inside your browser.

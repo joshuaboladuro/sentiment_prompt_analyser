@@ -154,3 +154,16 @@ test("reports a failure to read the messages", async () => {
 
   expect((await screen.findByRole("alert")).textContent).toBe("model missing");
 });
+
+test("says which column an uploaded CSV was read from, without its dates", async () => {
+  render(<SearchPanel embed={vi.fn()} />);
+  const file = new File(["date,review\n2026-10-05,Loved it\n"], "dated.csv");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+
+  expect(
+    await screen.findByText("Read 1 message from the review column of dated.csv."),
+  ).toBeTruthy();
+});

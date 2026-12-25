@@ -6,6 +6,7 @@ import {
   ownLabelGroup,
   parseOwnLabels,
   rankShares,
+  readGroups,
 } from "./labels";
 
 test("every built in group has a template with one slot and no repeated labels", () => {
@@ -52,5 +53,22 @@ test("ranks labels by share, in tenths that total 100.0%", () => {
     { label: "praise", tenths: 500 },
     { label: "question", tenths: 333 },
     { label: "request", tenths: 167 },
+  ]);
+});
+
+test("names each group's shares after the group they were asked about", () => {
+  const groups = [
+    { name: "Intent", template: "This is a {}.", labels: ["question", "request"] },
+    { name: "Tone", template: "The tone is {}.", labels: ["angry", "polite"] },
+  ];
+
+  const readings = readGroups(groups, [
+    [0.25, 0.75],
+    [0.9, 0.1],
+  ]);
+
+  expect(readings.map((reading) => [reading.name, reading.ranked[0].label])).toEqual([
+    ["Intent", "request"],
+    ["Tone", "angry"],
   ]);
 });

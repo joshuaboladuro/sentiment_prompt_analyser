@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
+import type { LabelGroup } from "@/analysis/labels";
 import { readSharedText } from "@/analysis/shareLink";
 import type { Scores } from "@/analysis/types";
 import { useReading } from "@/analysis/useReading";
 import { useHistory } from "@/analysis/useHistory";
+import { useLabels } from "@/analysis/useLabels";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
 import { Card } from "./Card";
@@ -22,9 +24,18 @@ interface Props {
   classify: (texts: string[]) => Promise<Scores[]>;
   emotionStatus: ModelStatus;
   readEmotions: (texts: string[]) => Promise<Emotion[][]>;
+  labelStatus: ModelStatus;
+  shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
 }
 
-export function SinglePanel({ status, classify, emotionStatus, readEmotions }: Props) {
+export function SinglePanel({
+  status,
+  classify,
+  emotionStatus,
+  readEmotions,
+  labelStatus,
+  shareLabels,
+}: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
   useEffect(() => {
@@ -34,6 +45,7 @@ export function SinglePanel({ status, classify, emotionStatus, readEmotions }: P
 
   const words = useWordImpact(result?.overall ?? null, classify);
   const emotions = useReading(result?.overall.text ?? null, readEmotions);
+  const labels = useLabels(result?.overall.text ?? null, shareLabels);
   const { history, clear } = useHistory(result?.overall ?? null);
 
   return (
@@ -78,6 +90,13 @@ export function SinglePanel({ status, classify, emotionStatus, readEmotions }: P
           words={words}
           emotions={emotions}
           emotionStatus={emotionStatus}
+          labels={{
+            requested: labels.requested,
+            onRequest: labels.request,
+            readings: labels.readings,
+            status: labelStatus,
+            onOwnLabels: labels.setOwnLabels,
+          }}
           error={error}
           hasText={text.trim().length > 0}
           status={status}

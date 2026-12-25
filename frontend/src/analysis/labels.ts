@@ -49,14 +49,15 @@ const MAX_LABEL_LENGTH = 40;
 
 /** Splits what the visitor typed into labels, dropping blanks and repeats. */
 export function parseOwnLabels(input: string): string[] {
-  const labels = input
-    .split(",")
-    .map((label) => label.trim().slice(0, MAX_LABEL_LENGTH))
-    .filter(Boolean);
-  const unique = labels.filter(
-    (label, index) => labels.findIndex((other) => other.toLowerCase() === label.toLowerCase()) === index,
-  );
-  return unique.slice(0, MAX_OWN_LABELS);
+  const seen = new Set<string>();
+  const labels: string[] = [];
+  for (const part of input.split(",")) {
+    const label = part.trim().slice(0, MAX_LABEL_LENGTH);
+    if (!label || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    labels.push(label);
+  }
+  return labels.slice(0, MAX_OWN_LABELS);
 }
 
 /** A group needs at least two labels, because the scores are shared out between them. */
@@ -88,4 +89,18 @@ export function rankShares(labels: string[], shares: number[]): LabelShare[] {
   return labels
     .map((label, index) => ({ label, tenths: tenths[index] }))
     .sort((a, b) => b.tenths - a.tenths);
+}
+
+/** One group's labels with their shares, ready to show. */
+export interface GroupReading {
+  name: string;
+  ranked: LabelShare[];
+}
+
+/** Pairs the model's shares for one text with the groups they were asked about. */
+export function readGroups(groups: LabelGroup[], shares: number[][]): GroupReading[] {
+  return groups.map((group, index) => ({
+    name: group.name,
+    ranked: rankShares(group.labels, shares[index]),
+  }));
 }

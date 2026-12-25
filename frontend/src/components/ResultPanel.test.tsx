@@ -6,6 +6,13 @@ import { ResultPanel } from "./ResultPanel";
 
 const READY: ModelStatus = { phase: "ready" };
 const LOADING: ModelStatus = { phase: "loading", loadedBytes: 1, totalBytes: 2 };
+const LABELS_NOT_REQUESTED = {
+  requested: false,
+  onRequest: () => {},
+  readings: null,
+  status: READY,
+  onOwnLabels: () => {},
+};
 
 function renderPanel(props: Partial<ComponentProps<typeof ResultPanel>>) {
   return render(
@@ -14,6 +21,7 @@ function renderPanel(props: Partial<ComponentProps<typeof ResultPanel>>) {
       words={null}
       emotions={null}
       emotionStatus={READY}
+      labels={LABELS_NOT_REQUESTED}
       error={null}
       hasText={false}
       status={READY}
@@ -60,13 +68,13 @@ test("lists each sentence under the overall result", () => {
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
 
-test("shows the emotions between the scores and the word view", () => {
+test("shows emotions, then labels, then the word view under the scores", () => {
   const overall = { text: "Thanks!", scores: { positive: 0.9, neutral: 0.07, negative: 0.03 } };
   const emotions = [{ label: "gratitude", score: 0.87, detected: true }];
 
   renderPanel({ result: { overall, sentences: [] }, emotions, hasText: true });
 
   const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-  expect(headings).toEqual(["Emotions", "What drove the score"]);
+  expect(headings).toEqual(["Emotions", "Intent, topic and tone", "What drove the score"]);
   expect(screen.getByText("gratitude")).toBeTruthy();
 });

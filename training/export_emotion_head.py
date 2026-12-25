@@ -5,8 +5,7 @@ published as ONNX by SamLowe (MIT licence). A linear layer is a few lines of
 arithmetic, so the app reads the weights as JSON rather than starting a second
 ONNX session for a 0.1 MB model.
 
-    pip install onnx onnxruntime numpy
-    python scripts/export_emotion_head.py
+    python export_emotion_head.py
 """
 
 import json

@@ -43,3 +43,17 @@ measure for this task.
 These are the figures in `frontend/public/models/sentiment/metrics.json`. A new
 training run can differ slightly from them, because data order and weight
 initialisation vary between library versions.
+
+## The emotion head
+
+Emotions come from a separate, much smaller model: 28 logistic regressions over
+`all-MiniLM-L6-v2` sentence embeddings, published by
+[SamLowe](https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx)
+under the MIT licence. Nothing is trained here. `export_emotion_head.py`
+downloads it at a pinned revision, writes the weights to
+`frontend/public/models/emotions/head.json` and checks that the JSON gives the
+same probabilities as the original file.
+
+```bash
+python export_emotion_head.py
+```

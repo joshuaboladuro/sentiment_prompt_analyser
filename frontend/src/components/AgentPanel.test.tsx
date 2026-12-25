@@ -70,6 +70,19 @@ test("says the AI features are resting when no key is set, and offers to measure
   expect(screen.getByRole("button", { name: "Measure without AI" })).toBeTruthy();
 });
 
+test("only says text leaves the browser when the AI can be asked", async () => {
+  stubRoute({ status: "ready" });
+  const { unmount } = renderPanel();
+  expect(await screen.findByText(/one place where text leaves your browser/)).toBeTruthy();
+  unmount();
+
+  stubRoute({ status: "resting", reason: "not-configured" });
+  renderPanel();
+
+  expect(await screen.findByText(/nothing you type here leaves your browser/)).toBeTruthy();
+  expect(screen.queryByText(/one place where text leaves your browser/)).toBeNull();
+});
+
 test("measures the quoted text in the browser while resting, without sending it", async () => {
   const fetchMock = stubRoute({ status: "resting", reason: "not-configured" });
   renderPanel();

@@ -24,6 +24,7 @@ server to wait for and scoring never sends your text anywhere.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
+- **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install.
 - **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.
 
 ## How it works
@@ -76,6 +77,22 @@ npm run dev
 Open http://localhost:3000. The model file is in the repo, so there is nothing
 else to set up.
 
+### The command line tool (optional)
+
+You need Python 3.10 or newer.
+
+```bash
+pip install -e cli
+spa examples/reviews.csv
+```
+
+It prints the split by label, the most common emotions and the strongest
+messages, and writes `examples/reviews.scored.csv` in the same layout the Batch
+tab downloads. Everything runs on your machine with the model files already in
+the repo. See [`cli/README.md`](cli/README.md) for the options, and
+[`examples/`](examples) for the sample files, which are made up and free to
+reuse.
+
 ### The API (optional)
 
 You need Python 3.10 or newer. The first run downloads the model, around 500 MB.
@@ -125,16 +142,20 @@ No text is written anywhere on the server.
 ```bash
 cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 cd backend && pip install -r requirements-dev.txt && ruff check . && pytest
+pip install -e "cli[dev]" && cd cli && ruff check . && pytest
 ```
 
-Both sets run in GitHub Actions on every push. The backend tests stub the model,
-so they need no download.
+All three sets run in GitHub Actions on every push. The backend tests stub the
+model, so they need no download. The command line tests run the real model
+files from the repo.
 
 ## Project layout
 
 ```
 frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI route, its limits and the tool loop.
+cli/        Python command line tool that scores a file with the same model files.
 backend/    FastAPI server for scores over HTTP.
+examples/   Made up sample reviews and support messages to try it with.
 training/   Scripts that fine tune, export and score the browser models.
 ```
 

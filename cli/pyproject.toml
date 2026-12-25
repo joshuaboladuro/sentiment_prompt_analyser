@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentiment-prompt-analyser"
+version = "1.0.0"
+description = "Score a file of messages for sentiment and emotion from the command line."
+requires-python = ">=3.10"
+authors = [
+    { name = "Joshua Boladuro", email = "joshb971@outlook.com" },
+]
+license = "MIT"
+dependencies = [
+    "numpy>=1.26",
+    "onnxruntime>=1.19.0",
+    "tokenizers>=0.20,<1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "ruff>=0.6.0"]
+
+[project.scripts]
+spa = "spa.__main__:main"
+
+[tool.setuptools]
+packages = ["spa"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

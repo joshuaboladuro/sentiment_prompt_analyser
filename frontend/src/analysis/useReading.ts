@@ -1,30 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Emotion } from "./emotions";
 
-type ReadEmotions = (texts: string[]) => Promise<Emotion[][]>;
-
-/** Reads the emotions of a scored text. Null until the answer for this text has arrived. */
-export function useEmotions(text: string | null, readEmotions: ReadEmotions) {
-  const [emotions, setEmotions] = useState<Emotion[] | null>(null);
+/** Asks a model about one text. Null until the answer for this text has arrived. */
+export function useReading<T>(text: string | null, read: (texts: string[]) => Promise<T[]>) {
+  const [reading, setReading] = useState<T | null>(null);
 
   useEffect(() => {
-    setEmotions(null);
+    setReading(null);
     if (!text) return;
 
     let outOfDate = false;
-    readEmotions([text]).then(
-      ([read]) => {
-        if (!outOfDate) setEmotions(read);
+    read([text]).then(
+      ([answer]) => {
+        if (!outOfDate) setReading(answer);
       },
-      // The emotion model's own status already tells the visitor it could not load.
+      // The model's own status already tells the visitor it could not load.
       () => {},
     );
     return () => {
       outOfDate = true;
     };
-  }, [text, readEmotions]);
+  }, [text, read]);
 
-  return emotions;
+  return reading;
 }

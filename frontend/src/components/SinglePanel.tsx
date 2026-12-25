@@ -5,7 +5,7 @@ import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import { readSharedText } from "@/analysis/shareLink";
 import type { Scores } from "@/analysis/types";
-import { useEmotions } from "@/analysis/useEmotions";
+import { useReading } from "@/analysis/useReading";
 import { useHistory } from "@/analysis/useHistory";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
@@ -33,7 +33,7 @@ export function SinglePanel({ status, classify, emotionStatus, readEmotions }: P
   }, []);
 
   const words = useWordImpact(result?.overall ?? null, classify);
-  const emotions = useEmotions(result?.overall.text ?? null, readEmotions);
+  const emotions = useReading(result?.overall.text ?? null, readEmotions);
   const { history, clear } = useHistory(result?.overall ?? null);
 
   return (

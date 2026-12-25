@@ -47,7 +47,9 @@ const TOOLS: Record<string, Tool> = {
   async sentences(text, { classify }) {
     const sentences = splitSentences(text);
     const scores = await classify(sentences);
-    return describeSentences(sentences.map((sentence, index) => ({ text: sentence, scores: scores[index] })));
+    return describeSentences(
+      sentences.map((sentence, index) => ({ text: sentence, scores: scores[index] })),
+    );
   },
   async word_impact(text, { classify }) {
     const [scores] = await classify([text]);

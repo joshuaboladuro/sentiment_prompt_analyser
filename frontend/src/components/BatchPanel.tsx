@@ -107,7 +107,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           rows={7}
           readOnly={running}
           aria-label="Messages to analyse, one per line"
-          className="w-full resize-y bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           <button
@@ -120,10 +120,6 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
               ? `Analysing ${done} of ${messages.length}`
               : `Analyse ${messages.length} ${messages.length === 1 ? "message" : "messages"}`}
           </button>
-          <label className={`${QUIET_BUTTON} cursor-pointer`}>
-            Upload a .csv or .txt file
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
-          </label>
           <button
             type="button"
             onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLE_REVIEW_DAYS)}
@@ -131,6 +127,10 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           >
             Use made up examples
           </button>
+          <label className={`${QUIET_BUTTON} cursor-pointer`}>
+            Upload a .csv or .txt file
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
+          </label>
           {results && (
             <BatchDownloads
               results={results}

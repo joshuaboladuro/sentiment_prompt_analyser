@@ -43,6 +43,10 @@ Batch mode on the made up example reviews, and the themes found in them:
 
 ![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
 
+The same example reviews over time, with their made up dates:
+
+![Six weekly bars, each as tall as the number of messages that week and split into positive, neutral and negative, with the week that had the largest negative share named underneath](docs/screenshots/over-time.png)
+
 Two versions of the same feedback in Compare, and a search by meaning over the made up example messages:
 
 ![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, and how much of the meaning was kept](docs/screenshots/compare.png)

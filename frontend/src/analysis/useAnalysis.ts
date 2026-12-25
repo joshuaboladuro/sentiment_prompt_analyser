@@ -16,7 +16,7 @@ function notStarted(): Promise<never> {
 export function useAnalysis() {
   const [statuses, setStatuses] = useState<Record<ModelName, ModelStatus>>({
     sentiment: STARTING,
-    emotions: STARTING,
+    embeddings: STARTING,
   });
   const client = useRef<AnalysisClient | null>(null);
 
@@ -41,5 +41,16 @@ export function useAnalysis() {
     [],
   );
 
-  return { status: statuses.sentiment, emotionStatus: statuses.emotions, classify, readEmotions };
+  const embed = useCallback(
+    (texts: string[]): Promise<number[][]> => client.current?.embed(texts) ?? notStarted(),
+    [],
+  );
+
+  return {
+    status: statuses.sentiment,
+    embeddingStatus: statuses.embeddings,
+    classify,
+    readEmotions,
+    embed,
+  };
 }

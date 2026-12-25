@@ -9,7 +9,7 @@ import { ModeTabs, type Mode } from "./ModeTabs";
 import { SinglePanel } from "./SinglePanel";
 
 export function SentimentApp() {
-  const { status, emotionStatus, classify, readEmotions } = useAnalysis();
+  const { status, embeddingStatus, classify, readEmotions } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
 
   return (
@@ -26,7 +26,7 @@ export function SentimentApp() {
         <SinglePanel
           status={status}
           classify={classify}
-          emotionStatus={emotionStatus}
+          emotionStatus={embeddingStatus}
           readEmotions={readEmotions}
         />
       </div>

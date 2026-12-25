@@ -10,6 +10,7 @@ export type ModelStatus =
 export interface AnalysisClient {
   classify(texts: string[]): Promise<Scores[]>;
   readEmotions(texts: string[]): Promise<Emotion[][]>;
+  embed(texts: string[]): Promise<number[][]>;
   dispose(): void;
 }
 
@@ -21,7 +22,11 @@ interface Pending {
   reject: (error: Error) => void;
 }
 
-const MODEL_FOR_TASK: Record<Task, ModelName> = { classify: "sentiment", emotions: "emotions" };
+const MODEL_FOR_TASK: Record<Task, ModelName> = {
+  classify: "sentiment",
+  emotions: "embeddings",
+  embed: "embeddings",
+};
 
 /** Wraps the analysis worker so callers get a promise per request instead of raw messages. */
 export function createAnalysisClient(
@@ -87,6 +92,7 @@ export function createAnalysisClient(
   return {
     classify: (texts) => run("classify", texts),
     readEmotions: (texts) => run("emotions", texts),
+    embed: (texts) => run("embed", texts),
     dispose() {
       failAll(new Error("The analysis worker was stopped."));
       worker.terminate();

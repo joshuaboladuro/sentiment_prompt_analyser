@@ -52,12 +52,12 @@ test("reports download progress and readiness for each model", () => {
 
   worker.emit({ type: "progress", model: "sentiment", loadedBytes: 5, totalBytes: 20 });
   worker.emit({ type: "ready", model: "sentiment" });
-  worker.emit({ type: "progress", model: "emotions", loadedBytes: 1, totalBytes: 9 });
+  worker.emit({ type: "progress", model: "embeddings", loadedBytes: 1, totalBytes: 9 });
 
   expect(statuses).toEqual([
     ["sentiment", { phase: "loading", loadedBytes: 5, totalBytes: 20 }],
     ["sentiment", { phase: "ready" }],
-    ["emotions", { phase: "loading", loadedBytes: 1, totalBytes: 9 }],
+    ["embeddings", { phase: "loading", loadedBytes: 1, totalBytes: 9 }],
   ]);
 });
 
@@ -81,12 +81,14 @@ test("rejects only the requests waiting on the model that failed to load", async
 
   const scores = client.classify(["a"]);
   const emotions = client.readEmotions(["a"]);
-  worker.emit({ type: "load-error", model: "emotions", message: "model missing" });
+  const vectors = client.embed(["a"]);
+  worker.emit({ type: "load-error", model: "embeddings", message: "model missing" });
   worker.emit({ type: "result", id: worker.sent[0].id, output: [POSITIVE] });
 
   await expect(emotions).rejects.toThrow("model missing");
+  await expect(vectors).rejects.toThrow("model missing");
   expect(await scores).toEqual([POSITIVE]);
-  expect(statuses).toEqual([["emotions", { phase: "error", message: "model missing" }]]);
+  expect(statuses).toEqual([["embeddings", { phase: "error", message: "model missing" }]]);
 });
 
 test("stops the worker on dispose", () => {

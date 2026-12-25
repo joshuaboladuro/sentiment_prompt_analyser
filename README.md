@@ -15,8 +15,10 @@ server to wait for and nothing you type leaves your device.
 - **Live.** Scores update as you type.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points.
 - **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read.
+- **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
+- **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server.

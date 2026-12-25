@@ -1,0 +1,13 @@
+# docker compose up                 the web app on http://localhost:3000
+# docker compose --profile api up   the web app and the HTTP API on http://localhost:8000
+services:
+  web:
+    build: frontend
+    ports:
+      - "3000:3000"
+
+  api:
+    profiles: [api]
+    build: backend
+    ports:
+      - "8000:7860"

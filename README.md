@@ -34,7 +34,7 @@ server to wait for and scoring never sends your text anywhere.
 
 One message with its scores and emotions:
 
-![One message scored as positive, neutral and negative, summed up in plain words, with its emotions](docs/screenshots/one-message.png)
+![One message scored as positive, neutral and negative and summed up in plain words, with the words that drove the score and each sentence beside it](docs/screenshots/one-message.png)
 
 Batch mode on the made up example reviews, and the themes found in them:
 

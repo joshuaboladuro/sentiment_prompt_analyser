@@ -129,7 +129,7 @@ function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
           <th className="pb-2 text-right font-medium">Change in points</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-100 tabular-nums dark:divide-zinc-800">
+      <tbody className="divide-y divide-zinc-100 tabular-nums text-zinc-700 dark:divide-zinc-800 dark:text-zinc-300">
         {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
           <tr key={label}>
             <th className={`py-2 font-medium ${LABEL_STYLE[label].text}`}>

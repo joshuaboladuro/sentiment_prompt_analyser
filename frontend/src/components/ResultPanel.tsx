@@ -1,10 +1,12 @@
 import type { ComponentProps } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
+import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
 import type { WordImpact } from "@/analysis/wordImpact";
 import { EmotionView } from "./EmotionView";
 import { LabelView } from "./LabelView";
+import { MixedNote } from "./MixedNote";
 import { ResultCard } from "./ResultCard";
 import { SentenceBreakdown } from "./SentenceBreakdown";
 import { WordImpactView } from "./WordImpactView";
@@ -49,9 +51,11 @@ export function ResultPanel({
     );
   }
   if (result) {
+    const mixed = readMixed(result.sentences);
     return (
       <div className="space-y-8">
         <ResultCard result={result.overall} />
+        {mixed && <MixedNote mixed={mixed} />}
         <EmotionView emotions={emotions} status={emotionStatus} />
         <LabelView {...labels} />
         <WordImpactView words={words} />

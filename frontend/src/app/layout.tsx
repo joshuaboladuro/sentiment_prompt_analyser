@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "Sentiment Prompt Analyser",
   description:
-    "Type any sentence and see whether the sentiment is positive, neutral or negative.",
+    "See how positive, neutral and negative any message reads, with exact percentages from a small model that runs in your browser.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,90 +1,67 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import type { SentimentResult } from "@/analysis/types";
 import { useAnalysis } from "@/analysis/useAnalysis";
-import { ModelStatusLine } from "./ModelStatusLine";
-import { ResultCard } from "./ResultCard";
+import { useLiveSentiment } from "@/analysis/useLiveSentiment";
+import { ExampleChips } from "./ExampleChips";
+import { ModelProgress } from "./ModelProgress";
+import { ResultPanel } from "./ResultPanel";
+
+const MAX_LENGTH = 2000;
+const CARD =
+  "rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 
 export function SentimentApp() {
   const { status, classify } = useAnalysis();
   const [text, setText] = useState("");
-  const [result, setResult] = useState<SentimentResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const analyse = async () => {
-    if (!text.trim() || loading) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const [scores] = await classify([text]);
-      setResult({ text, scores });
-    } catch (err) {
-      setResult(null);
-      setError(err instanceof Error ? err.message : "Something went wrong while analysing.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { result, error } = useLiveSentiment(text, classify);
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm p-6">
+    <div className="grid gap-6 lg:grid-cols-2">
+      <section className={`${CARD} flex flex-col gap-4`}>
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) analyse();
-          }}
-          placeholder="Type a sentence... e.g. Honestly, the food was incredible."
-          rows={4}
-          maxLength={2000}
+          onChange={(event) => setText(event.target.value)}
+          placeholder="Type or paste a message..."
+          rows={5}
+          maxLength={MAX_LENGTH}
           aria-label="Text to analyse"
-          className="w-full resize-none bg-transparent text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none text-lg leading-relaxed"
-          autoFocus
+          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100"
         />
-        <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-          <span className="text-xs text-zinc-400">{text.length}/2000</span>
-          <button
-            onClick={analyse}
-            disabled={!text.trim() || loading}
-            className="px-5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium text-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition"
-          >
-            {loading ? "Analysing..." : "Analyse"}
-          </button>
+        <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-400 dark:border-zinc-800">
+          <span className="tabular-nums">
+            {text.length}/{MAX_LENGTH}
+          </span>
+          {text && (
+            <button
+              type="button"
+              onClick={() => setText("")}
+              className="font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
+              Clear
+            </button>
+          )}
         </div>
-        <p className="mt-3 text-xs text-zinc-400" aria-live="polite">
-          <ModelStatusLine status={status} />
-        </p>
-      </div>
+        <ModelProgress status={status} />
+      </section>
 
-      <AnimatePresence mode="wait">
-        {error && (
-          <motion.div
-            key="error"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-900 p-4 text-sm text-red-700 dark:text-red-300"
-          >
-            {error}
-          </motion.div>
-        )}
-        {result && !error && (
-          <motion.div
-            key={result.text}
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <ResultCard result={result} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Sits second in the markup so that on a phone the scores appear right under the text box. */}
+      <section
+        className={`${CARD} lg:col-start-2 lg:row-span-2 lg:row-start-1`}
+        aria-live="polite"
+        aria-label="Result"
+      >
+        <ResultPanel
+          result={result}
+          error={error}
+          hasText={text.trim().length > 0}
+          status={status}
+        />
+      </section>
+
+      <section className={CARD}>
+        <ExampleChips onPick={setText} />
+      </section>
     </div>
   );
 }

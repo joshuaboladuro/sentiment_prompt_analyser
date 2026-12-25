@@ -21,7 +21,7 @@ server to wait for and scoring never sends your text anywhere.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, get the split by label and download the results as a CSV.
 - **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser.
-- **Ask AI.** Ask in plain English for an explanation, a rewrite or a summary. Claude picks which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. Follow up questions carry the last answer, an Ask AI link on any message opens it with that message, and questions about messages loaded in Search are answered from the closest ones, quoted. It rests politely when no key is set or the daily allowance is used.
+- **Ask AI.** Ask in plain English for an explanation, a rewrite or a summary. Claude picks which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. Follow up questions carry the last answer, an Ask AI link on any message opens it with that message, and questions about messages loaded in Search are answered from the closest ones, quoted. Ask for a summary and it groups them into themes first. It rests politely when no key is set or the daily allowance is used.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
@@ -128,7 +128,7 @@ See [`backend/README.md`](backend/README.md) for examples and Docker.
 `POST /api/agent` relays one capped request at a time to the Claude API, so a
 large model can plan and write while the small models in the browser do the
 measuring. The tools it may ask for (classify, emotions, labels, sentences,
-word impact, search) run in the visitor's browser, not on the server. The Ask
+word impact, search, themes) run in the visitor's browser, not on the server. The Ask
 AI tab loops between the two for up to six model turns and shows each tool
 result on screen. Everything else works without it.
 

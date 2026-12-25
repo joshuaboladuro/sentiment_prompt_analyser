@@ -9,7 +9,7 @@ import { ModeTabs, type Mode } from "./ModeTabs";
 import { SinglePanel } from "./SinglePanel";
 
 export function SentimentApp() {
-  const { status, classify } = useAnalysis();
+  const { status, emotionStatus, classify, readEmotions } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
 
   return (
@@ -23,7 +23,12 @@ export function SentimentApp() {
 
       {/* Every panel stays mounted so switching tabs keeps what was typed in each. */}
       <div hidden={mode !== "single"}>
-        <SinglePanel status={status} classify={classify} />
+        <SinglePanel
+          status={status}
+          classify={classify}
+          emotionStatus={emotionStatus}
+          readEmotions={readEmotions}
+        />
       </div>
       <div hidden={mode !== "compare"}>
         <ComparePanel classify={classify} />

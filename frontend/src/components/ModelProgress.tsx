@@ -2,7 +2,7 @@ import type { ModelStatus } from "@/analysis/client";
 
 const BYTES_IN_MB = 1_000_000;
 
-function megabytes(bytes: number): string {
+export function megabytes(bytes: number): string {
   return (bytes / BYTES_IN_MB).toFixed(1);
 }
 

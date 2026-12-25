@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
+import { useWordImpact } from "@/analysis/useWordImpact";
 import { ExampleChips } from "./ExampleChips";
 import { ModelProgress } from "./ModelProgress";
 import { ResultPanel } from "./ResultPanel";
@@ -15,6 +16,7 @@ export function SentimentApp() {
   const { status, classify } = useAnalysis();
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
+  const words = useWordImpact(result?.overall ?? null, classify);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -53,6 +55,7 @@ export function SentimentApp() {
       >
         <ResultPanel
           result={result}
+          words={words}
           error={error}
           hasText={text.trim().length > 0}
           status={status}

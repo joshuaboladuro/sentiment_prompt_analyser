@@ -19,6 +19,10 @@ if (env.backends.onnx.wasm) {
   env.backends.onnx.wasm.wasmPaths = "/ort/";
 }
 
+// Transformers.js keeps each model in Cache Storage itself. A private window's HTTP cache
+// lives in memory and is too small for a second copy, which made the download fail there.
+env.fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
+
 const EMOTION_HEAD_URL = "/models/emotions/head.json";
 
 interface EmbeddingModel {
@@ -90,14 +94,20 @@ let labeller: Promise<ZeroShotClassificationPipeline> | undefined;
 
 /** The label model is the largest download, so it is only fetched when first asked for. */
 function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
-  labeller ??= announce(
-    "labels",
-    pipeline("zero-shot-classification", "labels", {
-      // The file holds 16 bit weights that are cast to 32 bit as it loads.
-      dtype: "fp32",
-      progress_callback: progressReporter("labels"),
-    }),
-  );
+  if (!labeller) {
+    labeller = announce(
+      "labels",
+      pipeline("zero-shot-classification", "labels", {
+        // The file holds 16 bit weights that are cast to 32 bit as it loads.
+        dtype: "fp32",
+        progress_callback: progressReporter("labels"),
+      }),
+    );
+    // A failed download is forgotten, so the next request tries again.
+    labeller.catch(() => {
+      labeller = undefined;
+    });
+  }
   return labeller;
 }
 

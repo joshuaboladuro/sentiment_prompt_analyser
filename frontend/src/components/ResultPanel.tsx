@@ -1,9 +1,10 @@
 import type { ModelStatus } from "@/analysis/client";
-import type { SentimentResult } from "@/analysis/types";
+import type { Analysis } from "@/analysis/types";
 import { ResultCard } from "./ResultCard";
+import { SentenceBreakdown } from "./SentenceBreakdown";
 
 interface Props {
-  result: SentimentResult | null;
+  result: Analysis | null;
   error: string | null;
   hasText: boolean;
   status: ModelStatus;
@@ -26,7 +27,14 @@ export function ResultPanel({ result, error, hasText, status }: Props) {
       </div>
     );
   }
-  if (result) return <ResultCard result={result} />;
+  if (result) {
+    return (
+      <div className="space-y-8">
+        <ResultCard result={result.overall} />
+        {result.sentences.length > 0 && <SentenceBreakdown sentences={result.sentences} />}
+      </div>
+    );
+  }
   if (hasText && status.phase === "loading") {
     return <Hint title="Almost there">Your scores will appear as soon as the model has loaded.</Hint>;
   }

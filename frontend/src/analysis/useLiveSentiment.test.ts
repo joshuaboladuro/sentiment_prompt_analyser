@@ -26,7 +26,23 @@ test("scores the trimmed text once typing pauses", async () => {
   await finishTyping();
 
   expect(classify).toHaveBeenCalledWith(["lovely"]);
-  expect(result.current.result).toEqual({ text: "lovely", scores: POSITIVE });
+  expect(result.current.result).toEqual({
+    overall: { text: "lovely", scores: POSITIVE },
+    sentences: [],
+  });
+});
+
+test("scores each sentence alongside the whole text", async () => {
+  const classify = vi.fn().mockResolvedValue([POSITIVE, POSITIVE, NEGATIVE]);
+  const { result } = renderHook(() => useLiveSentiment("Loved it. Hated the queue.", classify));
+
+  await finishTyping();
+
+  expect(classify).toHaveBeenCalledWith(["Loved it. Hated the queue.", "Loved it.", "Hated the queue."]);
+  expect(result.current.result?.sentences).toEqual([
+    { text: "Loved it.", scores: POSITIVE },
+    { text: "Hated the queue.", scores: NEGATIVE },
+  ]);
 });
 
 test("only scores the latest text while the visitor is still typing", async () => {
@@ -57,7 +73,7 @@ test("ignores an answer that arrives after the text has changed", async () => {
   await finishTyping();
   await act(async () => answerFirst([POSITIVE]));
 
-  expect(result.current.result).toEqual({ text: "awful", scores: NEGATIVE });
+  expect(result.current.result?.overall).toEqual({ text: "awful", scores: NEGATIVE });
 });
 
 test("clears the result when the text is emptied", async () => {

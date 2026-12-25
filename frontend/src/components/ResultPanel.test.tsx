@@ -19,10 +19,27 @@ test("explains the wait when text was typed before the model loaded", () => {
 });
 
 test("shows an analysis error instead of a stale result", () => {
-  const result = { text: "hi", scores: { positive: 0.5, neutral: 0.3, negative: 0.2 } };
+  const overall = { text: "hi", scores: { positive: 0.5, neutral: 0.3, negative: 0.2 } };
+  const result = { overall, sentences: [] };
 
   render(<ResultPanel result={result} error="model missing" hasText status={READY} />);
 
   expect(screen.getByRole("alert").textContent).toBe("model missing");
   expect(screen.queryByText("Positive")).toBeNull();
+});
+
+test("lists each sentence under the overall result", () => {
+  const scores = { positive: 0.5, neutral: 0.3, negative: 0.2 };
+  const result = {
+    overall: { text: "One. Two.", scores },
+    sentences: [
+      { text: "One.", scores },
+      { text: "Two.", scores },
+    ],
+  };
+
+  render(<ResultPanel result={result} error={null} hasText status={READY} />);
+
+  expect(screen.getByText("Sentence by sentence")).toBeTruthy();
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });

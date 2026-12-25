@@ -1,0 +1,26 @@
+{
+  "dataset": "bitext/Bitext-customer-support-llm-chatbot-training-dataset, revision 430d1a8",
+  "examples": 12952,
+  "accuracy": 0.7254,
+  "macro_recall": 0.7324,
+  "recall_by_topic": {
+    "delivery or shipping": 0.7566,
+    "billing or payment": 0.7048,
+    "customer service": 0.7359
+  },
+  "examples_by_topic": {
+    "delivery or shipping": 3964,
+    "billing or payment": 6989,
+    "customer service": 1999
+  },
+  "template": "This example is about {}.",
+  "labels": [
+    "billing or payment",
+    "delivery or shipping",
+    "a faulty product",
+    "customer service",
+    "software or an app",
+    "price or discounts",
+    "meetings or schedules"
+  ]
+}

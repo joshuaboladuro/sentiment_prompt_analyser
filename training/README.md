@@ -76,3 +76,36 @@ python export_label_model.py
 | --- | --- |
 | Original 32 bit export | 51.1 MB |
 | 16 bit weights, cast on load | 25.6 MB |
+
+### How often it picks the right topic
+
+The model card has no accuracy for labels the model was not trained on, and the
+seven topics in the app are labels of my own. `evaluate_labels.py` measures
+them on the
+[Bitext customer support dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset),
+which is public and was not part of the model's training data. It runs the same
+ONNX file the browser loads, one request at a time, with all seven topics on
+offer.
+
+```bash
+python evaluate_labels.py --save
+```
+
+Only three topics have a Bitext category that clearly means the same thing, so
+the figure covers those three. I fixed the mapping before running anything:
+INVOICE, PAYMENT and REFUND count as billing or payment, DELIVERY and SHIPPING
+as delivery or shipping, and CONTACT as customer service.
+
+| Topic | Requests | Picked correctly |
+| --- | --- | --- |
+| Billing or payment | 6,989 | 70.5% |
+| Delivery or shipping | 3,964 | 75.7% |
+| Customer service | 1,999 | 73.6% |
+| All three | 12,952 | 72.5% (macro recall 73.2%) |
+
+Guessing between seven topics would be right about 14% of the time. What this
+does not show: the other four topics, intent and tone are not measured, and the
+Bitext requests are short, generated support requests, so longer or messier
+messages may do worse. The result is saved as
+`frontend/public/models/labels/metrics.json` and the app reads its figure from
+there.

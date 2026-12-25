@@ -52,6 +52,19 @@ that sits in no theme:
 spa examples/reviews.csv --themes
 ```
 
+```
+Themes: 4, covering 13 of 30 messages
+
+  Similar messages 1     4   13.3%
+  Similar messages 2     3   10.0%
+  lid                    3   10.0%
+  colour                 3   10.0%
+```
+
+A theme is named with the words it uses more than the other messages do. When
+no word stands out it is called "Similar messages", with a number if there is
+more than one.
+
 | Option | What it does |
 | --- | --- |
 | `spa messages.txt` | One message per line |

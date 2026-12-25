@@ -89,6 +89,25 @@ def test_themes_option_needs_a_file(capsys: pytest.CaptureFixture[str]) -> None:
     assert "--themes needs a file" in capsys.readouterr().err
 
 
+def test_report_option_writes_the_summary_as_markdown(
+    reviews: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report = tmp_path / "report.md"
+    assert main([str(reviews), "--report", str(report)]) == 0
+
+    written = report.read_text(encoding="utf-8")
+    assert written.startswith("# Sentiment report\n\n2 messages scored.")
+    assert "- Positive: 50.0% (1 of 2)" in written
+    assert '1. "It broke and I am furious." (negative ' in written
+    assert "## Themes" not in written
+    assert f"Wrote {report}" in capsys.readouterr().out
+
+
+def test_report_option_needs_a_file(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--text", "Where is my parcel?", "--report", "report.md"]) == 1
+    assert "--report needs a file" in capsys.readouterr().err
+
+
 def test_scores_one_message_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--text", "Thank you so much for your help!"]) == 0
     lines = capsys.readouterr().out.splitlines()

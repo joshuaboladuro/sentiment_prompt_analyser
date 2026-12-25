@@ -29,7 +29,7 @@ export function ModelProgress({ status }: { status: ModelStatus }) {
 
   return (
     <div className="text-xs text-zinc-500 dark:text-zinc-400">
-      <p className="flex justify-between">
+      <p className="flex justify-between gap-3">
         <span>Downloading the model to your browser</span>
         {known && (
           <span className="tabular-nums">

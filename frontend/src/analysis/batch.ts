@@ -111,14 +111,18 @@ export function messagesFromCsv(text: string): LoadedFile {
   };
 }
 
-/** Analyses messages a chunk at a time so progress can be shown and the worker stays responsive. */
+/**
+ * Analyses messages a chunk at a time so progress can be shown and the worker stays responsive.
+ * Once the signal is aborted no further chunk is started and what was scored so far is returned.
+ */
 export async function analyseInChunks(
   messages: string[],
   { classify, readEmotions }: BatchModels,
   onProgress: (done: number) => void,
+  signal?: AbortSignal,
 ): Promise<BatchResult[]> {
   const results: BatchResult[] = [];
-  for (let start = 0; start < messages.length; start += CHUNK_SIZE) {
+  for (let start = 0; start < messages.length && !signal?.aborted; start += CHUNK_SIZE) {
     const chunk = messages.slice(start, start + CHUNK_SIZE);
     const [scores, emotions] = await Promise.all([
       classify(chunk),

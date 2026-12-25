@@ -119,6 +119,23 @@ test("analyses every message in order and reports progress after each chunk", as
   expect(progress).toEqual([25, 50, 60]);
 });
 
+test("stops before the next chunk and keeps what was scored", async () => {
+  const messages = Array.from({ length: 60 }, (_, index) => `message ${index}`);
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
+  const readEmotions = vi.fn(async (texts: string[]) => texts.map(() => []));
+  const stopper = new AbortController();
+
+  const results = await analyseInChunks(
+    messages,
+    { classify, readEmotions },
+    (done) => done === 50 && stopper.abort(),
+    stopper.signal,
+  );
+
+  expect(results.map((result) => result.text)).toEqual(messages.slice(0, 50));
+  expect(classify).toHaveBeenCalledTimes(2);
+});
+
 test("still scores sentiment when the emotions cannot be read", async () => {
   const classify = vi.fn().mockResolvedValue([NEGATIVE]);
   const readEmotions = vi.fn().mockRejectedValue(new Error("model missing"));

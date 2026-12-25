@@ -46,8 +46,20 @@ also runs the smoke tests against the real weights.
 
 ## Docker
 
+From the root of the repo, this starts the API on http://localhost:8000 beside
+the web app:
+
+```bash
+docker compose --profile api up
+```
+
+Or build the API image on its own:
+
 ```bash
 cd backend
 docker build -t spa-backend .
 docker run --rm -p 8000:7860 spa-backend
 ```
+
+The image installs the CPU build of PyTorch and downloads the model while it
+builds, so the first request is answered straight away.

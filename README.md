@@ -78,6 +78,15 @@ npm run dev
 Open http://localhost:3000. The model file is in the repo, so there is nothing
 else to set up.
 
+Or with Docker, and no Node.js on your machine:
+
+```bash
+docker compose up
+```
+
+That builds the web app and serves it on http://localhost:3000. Add
+`--profile api` to start the HTTP API on http://localhost:8000 as well.
+
 ### The command line tool (optional)
 
 You need Python 3.10 or newer.

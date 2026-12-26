@@ -6,6 +6,7 @@ import { Card } from "./Card";
 import { formatDollars, formatSeconds } from "./raceFormat";
 import { Section } from "./Section";
 import { StudyQuiz } from "./StudyQuiz";
+import { StudyRepeats } from "./StudyRepeats";
 
 const FILTERS = [
   { id: "all", name: "All models", keep: () => true },
@@ -34,9 +35,8 @@ const INFO = (
     Each skill has {QUESTIONS_PER_SKILL} questions, written for this project. Every model was asked
     once, on {ranOn}, with the same instructions and light reasoning where it offers any. An answer
     that never reached a letter counts as wrong. Time is the median through the gateway and cost is
-    for a thousand answers this short. With {QUESTIONS.length} questions, a gap of one or two is not
-    a real difference, and a full score means these questions were too easy to separate the best
-    models.
+    for a thousand answers this short. With {QUESTIONS.length} questions, a gap of a few marks can
+    be luck, and a full score means these questions were too easy to separate the best models.
   </>
 );
 
@@ -88,6 +88,8 @@ export function StudyPanel() {
           <ResultsTable scores={SCORES.filter(keep)} />
         </Section>
       </Card>
+
+      <StudyRepeats />
 
       <StudyQuiz />
     </div>

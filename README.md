@@ -1,5 +1,6 @@
 # Sentiment Prompt Analyser
 
+[![Live app](https://img.shields.io/badge/Live_app-sentiment.joshuaboladuro.com-1fa971)](https://sentiment.joshuaboladuro.com)
 [![CI](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml/badge.svg)](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml)
 
 A project about language semantics: what words mean, what they leave unsaid, and
@@ -14,14 +15,17 @@ Then open the Model lab, add your own reviews, notes or documents, and race open
 and closed language models on the same question to see which one reads your text
 best, how fast, and for how much.
 
-**Live app: https://sentiment.joshuaboladuro.com**
+**Try it: https://sentiment.joshuaboladuro.com**
+
+Built with React 19, Next.js 16, TypeScript, Tailwind CSS 4, Transformers.js,
+Postgres with pgvector in the browser, and FastAPI.
 
 [![Typing a two sentence message and watching the scores, the plain words summary, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
 
 ## What it does
 
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
-- **Percentages you can check.** The scores are calibrated, and a chart on the page shows how often the model was right at each level of confidence on 12,284 public test tweets.
+- **Percentages you can check.** The scores are calibrated, and a chart under "How accurate is it?" shows how often the model was right at each level of confidence on 12,284 public test tweets.
 - **Live.** Scores update as you type.
 - **In short.** A line or two in plain words above the detail: how it reads, the clearest emotion, and the best fit for intent, topic and tone. It only repeats figures already on the page, names two labels when neither leads by ten points, and has a button to copy it.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200. Pick any word to see all three scores without it.
@@ -29,7 +33,7 @@ best, how fast, and for how much.
 - **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it. On 12,952 public customer support requests it picked the right topic 72.5% of the time with all seven on offer, measured by [`training/evaluate_labels.py`](training/README.md#how-often-it-picks-the-right-topic). Intent and tone are not measured yet.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label, the words that were taken out and put in, and how much of the meaning the rewrite kept, as cosine similarity between the two sentence embeddings.
-- **Batch mode.** Paste up to 1,000 lines or upload a CSV, which is read from its text, message, review or comment column wherever that sits. Get the split by label, filter the table to one label, sort it by any score and download the results as a CSV. A run shows its progress and can be stopped part way, keeping what was scored. A long batch is listed fifty messages at a time, so the charts under the table stay within reach on a phone.
+- **Batch mode.** Paste up to 1,000 lines or upload a CSV, which is read from its text, message, review or comment column wherever that sits. Get the split by label, filter the table to one label, sort it by any score and download the results as a CSV. A run shows its progress and can be stopped part way, keeping what was scored. A long batch starts with ten messages on show, so the charts under the table stay within reach.
 - **Report.** Download or copy a scored batch as a Markdown write up: the split, the most common emotions, the five most negative and most positive messages with their scores, and the split by column, the themes and the table over time when the batch has them. It only repeats figures the page already shows.
 - **Over time.** When an uploaded CSV has a date column beside the messages, the batch gets a chart with a bar per day, week or month: its height is how many messages arrived and its colours how they read, with the period that had the largest negative share named underneath. Dates need the year first, like 2026-10-05, because 04/05/2026 is a different day depending on the country. The downloaded CSV keeps each message's date in a date column.
 - **Split by any column.** When an uploaded CSV has a column that sorts the messages into groups, such as product, region or star rating, the batch is split by it, with the largest negative share first. A menu switches between columns when there are several. Columns with an id, free text or more than twenty values are left out.
@@ -51,9 +55,9 @@ One message with its scores and emotions:
 
 ![One message scored as positive, neutral and negative and summed up in plain words, with the words that drove the score and each sentence beside it](docs/screenshots/one-message.png)
 
-The chat asked for a more positive rewrite. Its first try measured as more negative, so it wrote another:
+The chat asked for a more positive rewrite, with both versions measured in one step:
 
-![A chat request with two comparison steps, the first rewrite scoring 71.8% negative and the second 6.6%, and the answer that quotes the second](docs/screenshots/chat.png)
+![A chat request, the step that scores the original at 57.3% negative and the rewrite at 19.7%, and the answer quoting both](docs/screenshots/chat.png)
 
 One question put to three open models in the Model lab, with the passages they were given:
 
@@ -61,7 +65,7 @@ One question put to three open models in the Model lab, with the passages they w
 
 Batch mode on the made up example reviews, and the themes found in them:
 
-![The split by label, the most common emotions and the table of scored messages sorted with the most negative first](docs/screenshots/batch.png)
+![A ring with the split by label, the most common emotions and the first ten rows of the table of scored messages](docs/screenshots/batch.png)
 
 ![Five themes, each with its size, typical message and sentiment split, above a map of the messages with one theme picked out](docs/screenshots/themes.png)
 
@@ -178,7 +182,7 @@ that take it.
 
 ## Run it locally
 
-You need Node.js 20 or newer.
+You need Node.js 20.9 or newer.
 
 ```bash
 cd frontend
@@ -324,6 +328,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **A small model over the most accurate one.** The RoBERTa model the API uses is several times larger. The fine tuned MiniLM gives up some accuracy to be small enough for a phone on mobile data.
 - **Percentages that add up.** Rounding three scores separately can show 99.9% or 100.1%. The app rounds with the largest remainder method so the three always total 100.0%.
 - **Calibrate the scores rather than print them raw.** An app that shows a percentage to one decimal place should be able to say what that percentage is worth. Temperature scaling needs one fitted number and no retraining, and it cannot change which label wins. The catch is that clear messages now read 94% where they used to read 99%, which looks less impressive and is closer to the truth.
+- **Explain on request, not on arrival.** Every figure has a note on how to read it, but the note sits behind a small button beside the heading. The page stays about the message, and the caveats are one tap away rather than gone.
 - **Word impact by removal, not attention.** Removing a word and scoring again treats the model as a black box. It shows what changed the score without claiming to read the model's reasoning, and it costs one extra pass per word, so it is capped at 60 words.
 - **Half the download for the same answers.** The zero shot model was trained in 16 bit floats but published as a 32 bit ONNX file of 51.1 MB, and its 8 bit file gave poor labels. `training/export_label_model.py` stores the weights as 16 bit with a cast back to 32 bit on load, which gives a 25.6 MB file whose logits match the original.
 - **Limits before features.** A public page that can call a paid API needs its ceiling built first. The agent route validates and counts every call before it reaches the model, uses a conditional write so two calls at once cannot both slip under the cap, and refuses to answer if its counter is unreachable.

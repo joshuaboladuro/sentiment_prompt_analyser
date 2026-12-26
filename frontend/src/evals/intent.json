@@ -1,0 +1,70 @@
+{
+  "ranOn": "2026-12-26",
+  "labels": [
+    "description of a problem",
+    "question",
+    "request",
+    "praise",
+    "suggestion",
+    "thank you",
+    "announcement"
+  ],
+  "texts": 7081,
+  "right": 0.6444,
+  "byIntent": [
+    {
+      "intent": "complaint",
+      "texts": 2634,
+      "right": 0.5623,
+      "mistakenFor": {
+        "label": "request",
+        "share": 0.243
+      }
+    },
+    {
+      "intent": "question",
+      "texts": 2131,
+      "right": 0.8747,
+      "mistakenFor": {
+        "label": "suggestion",
+        "share": 0.0619
+      }
+    },
+    {
+      "intent": "request",
+      "texts": 1274,
+      "right": 0.5816,
+      "mistakenFor": {
+        "label": "question",
+        "share": 0.2771
+      }
+    },
+    {
+      "intent": "praise",
+      "texts": 348,
+      "right": 0.6897,
+      "mistakenFor": {
+        "label": "suggestion",
+        "share": 0.158
+      }
+    },
+    {
+      "intent": "suggestion",
+      "texts": 435,
+      "right": 0.5517,
+      "mistakenFor": {
+        "label": "description of a problem",
+        "share": 0.1517
+      }
+    },
+    {
+      "intent": "thank you",
+      "texts": 259,
+      "right": 0.6062,
+      "mistakenFor": {
+        "label": "praise",
+        "share": 0.2896
+      }
+    }
+  ]
+}

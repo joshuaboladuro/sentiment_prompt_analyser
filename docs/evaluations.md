@@ -1,7 +1,7 @@
 # How the tests were run
 
 The results are summed up in the [README](../README.md#evaluations). This page has
-the method behind four of them and what they got wrong.
+the method behind five of them and what they got wrong.
 
 ## Do people see the same emotion?
 
@@ -38,6 +38,40 @@ too, so nothing could score 100% here.
 ```bash
 cd frontend
 npm run eval:emotions
+```
+
+## Does it see what a message is for?
+
+There is no public set with the seven intents the app offers, so this puts
+together four sets that people had sorted for other reasons, and checks one or two
+intents on each. I matched the sets to the intents before running anything,
+and all seven were on offer every time.
+
+| Intent             | Texts | Right, first label | Right, new label | Where the texts come from                                                                                                     |
+| ------------------ | ----- | ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Complaint          | 2,634 | 26.6%              | 56.2%            | Letters to the US [Consumer Financial Protection Bureau](https://huggingface.co/datasets/hpe-ai/customer-complaints-test.csv) |
+| Question           | 2,131 | 89.7%              | 87.5%            | [DailyDialog](https://aclanthology.org/I17-1099/), lines marked as a question                                                 |
+| Request            | 1,274 | 61.1%              | 58.2%            | DailyDialog, lines marked as a directive                                                                                      |
+| Praise             | 348   | 69.0%              | 69.0%            | [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) comments marked only as admiration    |
+| Suggestion         | 435   | 58.6%              | 55.2%            | [SemEval 2019 Task 9](https://github.com/Semeval2019Task9), forum posts and hotel reviews                                     |
+| Thank you          | 259   | 60.6%              | 60.6%            | GoEmotions comments marked only as gratitude                                                                                  |
+| Average of the six | 7,081 | 60.9%              | 64.4%            |                                                                                                                               |
+
+The label for complaints used to be "complaint about a problem", and the model
+missed most of them: people who complain mostly describe what went wrong. I tried
+other wordings on separate parts of the same sets, and "description of a problem"
+found about twice as many. The cost is two or three points on questions, requests
+and suggestions.
+
+How far to trust it: picking at random would be right 14% of the time, or 29% for
+requests. The letters are long, formal and about banking, and many also ask for
+something, so reading one as a request is not always wrong. DailyDialog has one group for
+requests, instructions and suggestions, so either label counts there.
+Announcements are not measured, and neither is tone.
+
+```bash
+cd frontend
+npm run eval:intent
 ```
 
 ## Does meaning kept mean what it says?

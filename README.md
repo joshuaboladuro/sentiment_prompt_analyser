@@ -157,13 +157,14 @@ out 91.5% neutral.
 Every number the app shows about itself comes from a test in this repo. Open
 "How accurate is it?" at the foot of the page to see them all.
 
-![Six figures side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
+![Eight figures side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
 
 | What is tested              | How                                                                              | Result                                                                                                                                          |
 | --------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sentiment                   | 12,284 public test tweets the model never saw                                    | 68.3% accuracy, 69.3% macro recall                                                                                                              |
 | Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                         |
 | Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                           |
+| Intent                      | 7,081 public texts that people had already sorted, six of the seven intents      | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                           |
 | Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                     |
 | Meaning kept                | 1,379 public pairs of sentences that people scored for how alike they are        | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#does-meaning-kept-mean-what-it-says))       |
 | Language understanding      | 64 questions on eight skills, put to 20 open and closed models                   | [The language study](#the-language-study)                                                                                                       |
@@ -174,7 +175,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                    | The rewrite scored beside the original, with how much meaning it kept            | Shown on every rewrite                                                                                                                          |
 | Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                            |
 
-The first eight can be repeated from [`training/`](training), `npm run study`
+The first nine can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

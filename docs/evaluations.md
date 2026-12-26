@@ -308,7 +308,7 @@ the question's own paragraph and holds one of the listed answers.
 
 | 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
 | --------------------------------------------- | ---------- | -------------- | -------------- | -------------------- |
-| Meaning alone                                 | 66.3%      | 82.0%          | 87.0%          | 0.752                |
+| Meaning alone                                 | 66.3%      | 82.0%          | 87.1%          | 0.752                |
 | Meaning and words                             | 75.2%      | 89.0%          | 92.8%          | 0.828                |
 
 The library used to search by meaning alone. This test showed it missing

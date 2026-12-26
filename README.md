@@ -143,8 +143,9 @@ separate validation split, evens that out without changing any label.
 
 Weighted by how many tweets fall in each row, the gap between what the model
 claimed and how often it was right fell from 13.9 points to 4.1 on the test
-split. It still claims a little too much between 60% and 90%. The HTTP API uses
-a different model, and its scores are not calibrated.
+split. It still claims a little too much between 60% and 90%. The bigger
+model behind the HTTP API needed no such correction: the same method gives it a
+temperature of 1.01.
 
 ![The model figures with a bar for each level of confidence showing how often the label was right, beside a line for what the model claimed](docs/screenshots/confidence.png)
 
@@ -379,7 +380,7 @@ training/   Scripts that fine tune, export and score the browser models.
 ## Design decisions
 
 - **The models run in your browser.** There's no server to wake up, no bill and no text to look after. You pay for it with one download on the first visit.
-- **Small beats most accurate here.** The RoBERTa model behind the API is several times bigger. MiniLM gives up some accuracy so it works on a phone.
+- **Small beats most accurate here.** The RoBERTa model behind the API is several times bigger. MiniLM is right on 68.3% of the test tweets against its 72.2%, and in return it works on a phone.
 - **The percentages are calibrated.** Clear messages now read 94% where they used to read 99%. It looks less impressive, but it's closer to the truth.
 - **The chat model never makes up a score.** It asks for a tool, the browser does the measuring, and you see the same numbers it does.
 - **Limits came first.** Every paid call is counted before it's made. If the count can't be read, the call isn't made.

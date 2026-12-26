@@ -1,7 +1,7 @@
 # Design decisions and trade offs
 
 - **Model in the browser instead of on a server.** A hosted Python model means a cold start, a bill and visitor text crossing the network. Running it on the visitor's device removes all three. The cost is a one off download on the first visit.
-- **A small model over the most accurate one.** The RoBERTa model the API uses is several times larger. The fine tuned MiniLM gives up some accuracy to be small enough for a phone on mobile data.
+- **A small model over the most accurate one.** The RoBERTa model the API uses is about 500 MB and gets 72.2% of the test tweets right. The fine tuned MiniLM gets 68.3% from 23.1 MB, which is small enough for a phone on mobile data.
 - **Percentages that add up.** Rounding three scores separately can show 99.9% or 100.1%. The app rounds with the largest remainder method so the three always total 100.0%.
 - **Calibrate the scores rather than print them raw.** An app that shows a percentage to one decimal place should be able to say what that percentage is worth. Temperature scaling needs one fitted number and no retraining, and it cannot change which label wins. The catch is that clear messages now read 94% where they used to read 99%, which looks less impressive and is closer to the truth.
 - **Ask only whether it is English.** The page does not need to know which language a message is in, only whether its scores mean anything. That narrower question fits in 11 KB of weights that ship with the page, and they were trained on tweets, so slang and typos are not taken for another language.

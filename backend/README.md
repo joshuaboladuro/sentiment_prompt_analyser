@@ -10,7 +10,9 @@ FastAPI server that wraps a pre-trained transformer sentiment model
 - `POST /analyse`: body `{"text": "..."}` (1 to 2000 characters), returns
   `{"text", "label", "score", "scores"}`. `scores` holds the model probability
   for each of `positive`, `neutral` and `negative`. `label` is the highest of
-  the three and `score` is its probability.
+  the three and `score` is its probability. User names and links are masked
+  before scoring, as in the model's training data, and anything past 512 tokens
+  is not read.
 - `POST /analyse/batch`: body `{"texts": ["...", "..."]}` (1 to 100 texts),
   returns `{"results": [...]}` with one `/analyse` style result per text, in
   the same order.

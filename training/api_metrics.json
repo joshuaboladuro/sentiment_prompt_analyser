@@ -1,0 +1,99 @@
+{
+  "model": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+  "accuracy": 0.7217,
+  "macro_recall": 0.7351,
+  "temperature": 1.01,
+  "fitted_on": "cardiffnlp/tweet_eval (sentiment), validation split",
+  "measured_on": "cardiffnlp/tweet_eval (sentiment), test split",
+  "examples": 12284,
+  "gap_before": 0.0411,
+  "gap_after": 0.04,
+  "bands_before": [
+    {
+      "from": 0.0,
+      "to": 0.5,
+      "examples": 495,
+      "claimed": 0.4664,
+      "right": 0.4788
+    },
+    {
+      "from": 0.5,
+      "to": 0.6,
+      "examples": 1817,
+      "claimed": 0.5499,
+      "right": 0.5542
+    },
+    {
+      "from": 0.6,
+      "to": 0.7,
+      "examples": 2013,
+      "claimed": 0.6513,
+      "right": 0.5926
+    },
+    {
+      "from": 0.7,
+      "to": 0.8,
+      "examples": 2210,
+      "claimed": 0.7518,
+      "right": 0.6787
+    },
+    {
+      "from": 0.8,
+      "to": 0.9,
+      "examples": 3073,
+      "claimed": 0.8537,
+      "right": 0.8028
+    },
+    {
+      "from": 0.9,
+      "to": 1.0,
+      "examples": 2676,
+      "claimed": 0.9403,
+      "right": 0.9197
+    }
+  ],
+  "bands_after": [
+    {
+      "from": 0.0,
+      "to": 0.5,
+      "examples": 506,
+      "claimed": 0.4663,
+      "right": 0.4723
+    },
+    {
+      "from": 0.5,
+      "to": 0.6,
+      "examples": 1840,
+      "claimed": 0.55,
+      "right": 0.5587
+    },
+    {
+      "from": 0.6,
+      "to": 0.7,
+      "examples": 2029,
+      "claimed": 0.6513,
+      "right": 0.5899
+    },
+    {
+      "from": 0.7,
+      "to": 0.8,
+      "examples": 2229,
+      "claimed": 0.7519,
+      "right": 0.6851
+    },
+    {
+      "from": 0.8,
+      "to": 0.9,
+      "examples": 3079,
+      "claimed": 0.8535,
+      "right": 0.8051
+    },
+    {
+      "from": 0.9,
+      "to": 1.0,
+      "examples": 2601,
+      "claimed": 0.9398,
+      "right": 0.9208
+    }
+  ]
+}

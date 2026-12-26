@@ -9,13 +9,9 @@ export interface Source {
   passages: number;
 }
 
-export interface Passage {
+export interface PassageHit {
   source: string;
   text: string;
-  embedding: number[];
-}
-
-export interface PassageHit extends Passage {
   similarity: number;
 }
 
@@ -108,7 +104,7 @@ const SEARCH = `
     FROM (SELECT * FROM by_meaning UNION ALL SELECT * FROM by_words) AS placed
     GROUP BY id
   )
-  SELECT source, text, embedding::text AS embedding, 1 - (embedding <=> $2) AS similarity
+  SELECT source, text, 1 - (embedding <=> $2) AS similarity
   FROM passages JOIN fused USING (id)
   ORDER BY score DESC, similarity DESC LIMIT $3
 `;
@@ -150,11 +146,12 @@ export function createStore(database: Database) {
       embedding: number[],
       limit: number,
     ): Promise<PassageHit[]> {
-      const { rows } = await database.query<Omit<PassageHit, "embedding"> & { embedding: string }>(
-        SEARCH,
-        [question, toVector(embedding), limit],
-      );
-      return rows.map((row) => ({ ...row, embedding: JSON.parse(row.embedding) }));
+      const { rows } = await database.query<PassageHit>(SEARCH, [
+        question,
+        toVector(embedding),
+        limit,
+      ]);
+      return rows;
     },
 
     async remember(question: string, answer: string, embedding: number[]): Promise<void> {

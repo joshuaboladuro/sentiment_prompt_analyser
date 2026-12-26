@@ -40,7 +40,7 @@ export function useRace({ store, change, refresh }: Library, embed: Embed) {
           models.map(async (id) => {
             const model = findModel(id);
             if (!model) return;
-            const result = await runLane(model, question, evidence, current, embed);
+            const result = await runLane(model, question, evidence, current);
             setRace(
               (shown) =>
                 shown && {

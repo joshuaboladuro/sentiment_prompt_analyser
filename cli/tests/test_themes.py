@@ -9,6 +9,7 @@ import numpy as np
 from spa.themes import (
     distinctive_words,
     find_themes,
+    fit,
     theme_name,
     theme_names,
     theme_of_each_message,
@@ -42,6 +43,27 @@ def test_stops_merging_once_groups_are_less_alike_than_the_threshold() -> None:
     embeddings = [at(0), at(1), at(2), at(75), at(76), at(77)]
 
     assert len(find_themes(embeddings)) == 2
+
+
+def test_splits_a_batch_about_one_subject_more_finely_than_a_batch_about_many() -> None:
+    # Every pair here is at least 0.3 alike, so one fixed line of 0.3 would call it all one theme.
+    one_subject = [at(0), at(4), at(8), at(60), at(64), at(68)]
+
+    assert [sorted(theme) for theme in find_themes(one_subject)] == [[0, 1, 2], [3, 4, 5]]
+
+
+def test_keeps_the_one_theme_there_is_when_a_stricter_line_would_lose_it() -> None:
+    assert len(find_themes([at(0), at(60), at(30), at(180)])) == 1
+
+
+def test_tight_groups_far_apart_fit_better_than_a_wrong_split() -> None:
+    vectors = np.stack([at(angle) for angle in (0, 5, 10, 90, 95, 100)])
+    table = vectors @ vectors.T
+    np.fill_diagonal(table, 0)
+
+    assert fit([[0, 1, 2], [3, 4, 5]], table) > 0.9
+    assert fit([[0, 1, 3], [2, 4, 5]], table) < 0.3
+    assert fit([[0, 1, 2, 3, 4, 5]], table) == 0
 
 
 def test_finds_no_themes_in_an_empty_batch() -> None:

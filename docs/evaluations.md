@@ -64,6 +64,12 @@ I also tried swapping each emoji for its Unicode name, such as "pouting face". T
 got 65.2% right, worse than leaving them unread, so it is not in the app. The page
 says so when a message uses emoji, because 😡 and 😀 still count the same.
 
+The bold and italic letters people paste into social posts had the same problem,
+because Unicode files them as maths symbols. "𝗧𝗵𝗶𝘀 𝗶𝘀 𝗮𝘄𝗳𝘂𝗹, 𝗮𝘃𝗼𝗶𝗱" came out 83.3%
+neutral. They are now read as plain letters, and it scores 91.3% negative, the same
+as when it is typed normally. None of the test tweets use them, so no figure here
+moved.
+
 ```bash
 cd training
 python evaluate.py --model-dir ../frontend/public/models/sentiment

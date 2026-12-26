@@ -37,6 +37,11 @@ def test_an_emoji_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -
     assert sentiment.score("This is awful😡")["negative"] > 0.9
 
 
+def test_styled_letters_score_like_plain_ones(sentiment: SentimentModel) -> None:
+    assert normalise("𝗟𝗼𝘃𝗲 it, 𝑤ℎ𝑦 not") == "Love it, why not"
+    assert sentiment.score("𝗟𝗢𝗩𝗘 𝗜𝗧") == sentiment.score("LOVE IT")
+
+
 def test_scores_cover_three_labels_and_add_up_to_one(sentiment: SentimentModel) -> None:
     scores = sentiment.score("The parcel arrived on Tuesday.")
     assert tuple(scores) == LABELS

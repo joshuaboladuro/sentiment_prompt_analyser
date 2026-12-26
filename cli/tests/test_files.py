@@ -96,6 +96,12 @@ def test_csv_keeps_a_first_row_that_is_not_a_header(tmp_path: Path) -> None:
     assert read_file(path).messages == ["Great stuff", "Not for me"]
 
 
+def test_csv_with_a_quote_left_open_is_an_error(tmp_path: Path) -> None:
+    path = _write(tmp_path, "data.csv", 'review\n"Never closed\n' + "Good\n" * 30_000)
+    with pytest.raises(ValueError, match="a quote that is never closed"):
+        read_file(path)
+
+
 def test_csv_reads_a_named_column(tmp_path: Path) -> None:
     path = _write(tmp_path, "data.csv", "id,body\n1,Good\n2,\n3,Bad\n")
     assert read_file(path, column="body").messages == ["Good", "Bad"]

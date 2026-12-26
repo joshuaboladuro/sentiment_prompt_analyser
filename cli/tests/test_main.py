@@ -155,6 +155,15 @@ def test_empty_file_is_an_error(tmp_path: Path, capsys: pytest.CaptureFixture[st
     assert "no messages to score" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("option", ["--output", "--report"])
+def test_missing_output_folder_is_an_error_before_scoring(
+    reviews: Path, tmp_path: Path, option: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(reviews), option, str(tmp_path / "nowhere" / "out")]) == 1
+    assert "there is no folder" in capsys.readouterr().err
+    assert not reviews.with_suffix(".scored.csv").exists()
+
+
 def test_missing_models_folder_is_an_error(
     reviews: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

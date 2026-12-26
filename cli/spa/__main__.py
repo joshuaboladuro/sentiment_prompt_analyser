@@ -39,7 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--column",
         help="CSV column to read, by header (default: one named text, message, review or similar, "
-        "else the first)",
+        "else the one with the most words)",
     )
     parser.add_argument(
         "--by",
@@ -94,6 +94,13 @@ def score(
     return results, themes
 
 
+def check_folders(*paths: Path | None) -> None:
+    """Find out that a file cannot be written before the scoring rather than after it."""
+    for path in paths:
+        if path and not path.parent.is_dir():
+            raise ValueError(f"there is no folder called {path.parent}")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     for option in ("by", "themes", "report"):
@@ -105,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
+        check_folders(args.output, args.report)
         loaded = (
             Loaded([args.text])
             if args.text is not None

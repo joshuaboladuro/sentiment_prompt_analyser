@@ -83,8 +83,9 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
     For a CSV the column whose header has a recognisable name is used, wherever
     it sits, and failing that the column with the most words. A date column
     beside it is read too. When nothing in the first row looks like a header,
-    every row counts as a message. These are the same rules as the web app. Pass ``column`` to pick a column by its header instead,
-    and ``by`` to read the column the messages should be split by.
+    every row counts as a message. These are the same rules as the web app.
+    Pass ``column`` to pick a column by its header instead, and ``by`` to read
+    the column the messages should be split by.
     """
     if path.suffix.lower() != ".csv":
         for option, value in (("--column", column), ("--by", by)):
@@ -93,8 +94,7 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         lines = path.read_text(encoding=_encoding(path)).splitlines()
         return Loaded([line.strip() for line in lines if line.strip()])
 
-    with path.open(newline="", encoding=_encoding(path)) as handle:
-        rows = [row for row in csv.reader(handle) if row]
+    rows = _read_rows(path)
     header = [name.strip() for name in rows[0]] if rows else []
     named = _named_column(header, column) if column else _message_column(header, rows)
     if named is None:
@@ -115,6 +115,17 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         grouped = _named_column(header, by)
         groups = [_cell(row, grouped) for row in kept]
     return Loaded(_clean(row[named] for row in kept), days, groups)
+
+
+def _read_rows(path: Path) -> list[list[str]]:
+    try:
+        with path.open(newline="", encoding=_encoding(path)) as handle:
+            return [row for row in csv.reader(handle) if row]
+    except csv.Error as error:
+        # A quote that is never closed takes in the rest of the file, past the longest cell allowed.
+        raise ValueError(
+            f"{path} could not be read as a CSV, check for a quote that is never closed ({error})"
+        ) from error
 
 
 def _cell(row: list[str], index: int) -> str:

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "mistral/ministral-3b",
+    "name": "Ministral 3B",
+    "maker": "Mistral",
+    "openWeights": true,
+    "inputPrice": 0.1,
+    "outputPrice": 0.1
+  },
+  {
+    "id": "mistral/ministral-8b",
+    "name": "Ministral 8B",
+    "maker": "Mistral",
+    "openWeights": true,
+    "inputPrice": 0.15,
+    "outputPrice": 0.15
+  },
+  {
+    "id": "meta/llama-3.1-8b",
+    "name": "Llama 3.1 8B",
+    "maker": "Meta",
+    "openWeights": true,
+    "inputPrice": 0.22,
+    "outputPrice": 0.22
+  },
+  {
+    "id": "nvidia/nemotron-nano-9b-v2",
+    "name": "Nemotron Nano 9B",
+    "maker": "NVIDIA",
+    "openWeights": true,
+    "inputPrice": 0.06,
+    "outputPrice": 0.23
+  },
+  {
+    "id": "alibaba/qwen-3-14b",
+    "name": "Qwen3 14B",
+    "maker": "Alibaba",
+    "openWeights": true,
+    "inputPrice": 0.12,
+    "outputPrice": 0.24
+  },
+  {
+    "id": "openai/gpt-oss-20b",
+    "name": "gpt-oss 20B",
+    "maker": "OpenAI",
+    "openWeights": true,
+    "inputPrice": 0.03,
+    "outputPrice": 0.14
+  },
+  {
+    "id": "google/gemma-4-26b-a4b-it",
+    "name": "Gemma 4 26B",
+    "maker": "Google",
+    "openWeights": true,
+    "inputPrice": 0.15,
+    "outputPrice": 0.6
+  },
+  {
+    "id": "meta/llama-3.3-70b",
+    "name": "Llama 3.3 70B",
+    "maker": "Meta",
+    "openWeights": true,
+    "inputPrice": 0.72,
+    "outputPrice": 0.72
+  },
+  {
+    "id": "openai/gpt-oss-120b",
+    "name": "gpt-oss 120B",
+    "maker": "OpenAI",
+    "openWeights": true,
+    "inputPrice": 0.1,
+    "outputPrice": 0.5
+  },
+  {
+    "id": "anthropic/claude-haiku-5.5",
+    "name": "Claude Haiku 5.5",
+    "maker": "Anthropic",
+    "openWeights": false,
+    "inputPrice": 0.1,
+    "outputPrice": 0.5
+  },
+  {
+    "id": "anthropic/claude-sonnet-5.6",
+    "name": "Claude Sonnet 5.6",
+    "maker": "Anthropic",
+    "openWeights": false,
+    "inputPrice": 2,
+    "outputPrice": 10
+  },
+  {
+    "id": "openai/gpt-5.4-nano",
+    "name": "GPT 5.4 Nano",
+    "maker": "OpenAI",
+    "openWeights": false,
+    "inputPrice": 0.2,
+    "outputPrice": 1.25
+  },
+  {
+    "id": "openai/gpt-5.5",
+    "name": "GPT 5.5",
+    "maker": "OpenAI",
+    "openWeights": false,
+    "inputPrice": 5,
+    "outputPrice": 30
+  },
+  {
+    "id": "google/gemini-3.1-flash-lite",
+    "name": "Gemini 3.1 Flash Lite",
+    "maker": "Google",
+    "openWeights": false,
+    "inputPrice": 0.25,
+    "outputPrice": 1.5
+  },
+  {
+    "id": "google/gemini-3.8-flash",
+    "name": "Gemini 3.8 Flash",
+    "maker": "Google",
+    "openWeights": false,
+    "inputPrice": 0.75,
+    "outputPrice": 3.75
+  }
+]

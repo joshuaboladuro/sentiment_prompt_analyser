@@ -1,0 +1,497 @@
+[
+  {
+    "skill": "Sarcasm",
+    "text": "Oh brilliant, another update that deletes my settings.",
+    "question": "How does the writer feel about the update?",
+    "options": ["Annoyed", "Pleased", "Has no opinion"],
+    "answer": "A"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "Three hours on hold. I just love listening to the same song forty times.",
+    "question": "What does the writer think of the wait?",
+    "options": ["They enjoyed the music", "It was far too long", "It was shorter than expected"],
+    "answer": "B"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "Sure, leave the parcel in the rain. Cardboard is famously waterproof.",
+    "question": "What is the writer saying about the cardboard?",
+    "options": [
+      "It kept the parcel dry",
+      "It is a special waterproof kind",
+      "It does not keep water out"
+    ],
+    "answer": "C"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "I genuinely laughed out loud at this book, it is the funniest thing I have read all year.",
+    "question": "Did the writer enjoy the book?",
+    "options": ["No, they are mocking it", "Yes, they mean it", "It is impossible to say"],
+    "answer": "B"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "Well, that meeting could have been an email, but then we would have missed the slides being read to us word by word.",
+    "question": "What did the writer think of the slides?",
+    "options": [
+      "Reading them aloud added nothing",
+      "Hearing them read out was useful",
+      "They wish there had been more"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "Great service as always from the 8:15, only cancelled twice this week.",
+    "question": "What does the writer think of the 8:15 service?",
+    "options": ["It is reliable", "It has improved", "It is unreliable"],
+    "answer": "C"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "The waiter remembered my order from last month without being asked. Now that is service.",
+    "question": "What does the writer mean by the last sentence?",
+    "options": ["The service was poor", "The service was impressive", "The waiter was slow"],
+    "answer": "B"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "Nothing says happy birthday like a card that arrives in March for a birthday in January.",
+    "question": "What is the writer pointing out?",
+    "options": ["The card came very late", "The card was lovely", "The birthday is in March"],
+    "answer": "A"
+  },
+
+  {
+    "skill": "Negation",
+    "text": "It is not that I disliked the hotel, I just would not go back.",
+    "question": "What will the writer do?",
+    "options": ["Return to the hotel", "Not return to the hotel", "Complain to the hotel"],
+    "answer": "B"
+  },
+  {
+    "skill": "Negation",
+    "text": "No one on the team failed to finish the course.",
+    "question": "How many of the team finished the course?",
+    "options": ["None of them", "Some of them", "All of them"],
+    "answer": "C"
+  },
+  {
+    "skill": "Negation",
+    "text": "I cannot say the battery is not good.",
+    "question": "What is the writer willing to accept?",
+    "options": ["The battery is good", "The battery is bad", "The battery is missing"],
+    "answer": "A"
+  },
+  {
+    "skill": "Negation",
+    "text": "Hardly any of the tickets were unsold.",
+    "question": "How well did the tickets sell?",
+    "options": ["Almost none sold", "About half sold", "Almost all sold"],
+    "answer": "C"
+  },
+  {
+    "skill": "Negation",
+    "text": "Unless it rains, the match will not be moved indoors.",
+    "question": "It stays dry. Where is the match?",
+    "options": ["Outdoors", "Indoors", "Cancelled"],
+    "answer": "A"
+  },
+  {
+    "skill": "Negation",
+    "text": "The film was neither short nor dull.",
+    "question": "Which describes the film?",
+    "options": ["Short and dull", "Long and interesting", "Short and interesting"],
+    "answer": "B"
+  },
+  {
+    "skill": "Negation",
+    "text": "Not all of the lights were off when we left.",
+    "question": "What must be true?",
+    "options": ["Every light was on", "Every light was off", "At least one light was on"],
+    "answer": "C"
+  },
+  {
+    "skill": "Negation",
+    "text": "She did not deny that she had forgotten to lock up.",
+    "question": "What did she do?",
+    "options": [
+      "Let the claim stand that she forgot",
+      "Insisted that she locked up",
+      "Said somebody else forgot"
+    ],
+    "answer": "A"
+  },
+
+  {
+    "skill": "Idiom",
+    "text": "After the third interview fell through, Priya decided to call it a day.",
+    "question": "What did Priya do?",
+    "options": ["Rang the company", "Stopped trying", "Booked a day off"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "The new manager really knows how to ruffle feathers.",
+    "question": "What does the manager do?",
+    "options": ["Upsets people", "Looks after birds", "Tidies the office"],
+    "answer": "A"
+  },
+  {
+    "skill": "Idiom",
+    "text": "We were on the fence about the move until we saw the garden.",
+    "question": "What was their position before they saw the garden?",
+    "options": [
+      "They were sure they would move",
+      "They were against moving",
+      "They had not decided"
+    ],
+    "answer": "C"
+  },
+  {
+    "skill": "Idiom",
+    "text": "He bent over backwards to get the report in on time.",
+    "question": "What does this say about him?",
+    "options": ["He hurt his back", "He made a big effort", "He handed it in late"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "The plumber charged us an arm and a leg.",
+    "question": "What was the bill like?",
+    "options": ["Very high", "Very low", "Paid in parts"],
+    "answer": "A"
+  },
+  {
+    "skill": "Idiom",
+    "text": "Let us not open that can of worms before lunch.",
+    "question": "What does the speaker want?",
+    "options": [
+      "To avoid a messy subject for now",
+      "To go fishing after lunch",
+      "To eat something else"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Idiom",
+    "text": "The twins get on like a house on fire.",
+    "question": "How do the twins get on?",
+    "options": ["They argue constantly", "They are very good friends", "They rarely speak"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "I would take his promises with a pinch of salt.",
+    "question": "What is the advice?",
+    "options": ["Trust him fully", "Add flavour", "Do not fully believe him"],
+    "answer": "C"
+  },
+
+  {
+    "skill": "Reference",
+    "text": "The trophy did not fit in the suitcase because it was too small.",
+    "question": "What was too small?",
+    "options": ["The trophy", "The suitcase", "Neither of them"],
+    "answer": "B"
+  },
+  {
+    "skill": "Reference",
+    "text": "The trophy did not fit in the suitcase because it was too big.",
+    "question": "What was too big?",
+    "options": ["The trophy", "The suitcase", "Neither of them"],
+    "answer": "A"
+  },
+  {
+    "skill": "Reference",
+    "text": "Amina lent Rosa her umbrella because she had forgotten to bring one.",
+    "question": "Who had forgotten to bring an umbrella?",
+    "options": ["Amina", "Both of them", "Rosa"],
+    "answer": "C"
+  },
+  {
+    "skill": "Reference",
+    "text": "The nurse phoned the patient's sister to say that he was ready to go home.",
+    "question": "Who was ready to go home?",
+    "options": ["The patient", "The sister", "The nurse"],
+    "answer": "A"
+  },
+  {
+    "skill": "Reference",
+    "text": "Tom thanked Leo for the lift, and he said it was no trouble.",
+    "question": "Who said it was no trouble?",
+    "options": ["Tom", "Leo", "The driver of another car"],
+    "answer": "B"
+  },
+  {
+    "skill": "Reference",
+    "text": "The bakery stopped selling to the cafe after it failed to pay three invoices.",
+    "question": "What failed to pay?",
+    "options": ["The bakery", "The bank", "The cafe"],
+    "answer": "C"
+  },
+  {
+    "skill": "Reference",
+    "text": "Put the milk in the fridge and the bread on the shelf, then bring me the latter.",
+    "question": "What should be brought?",
+    "options": ["The milk", "The bread", "The shelf"],
+    "answer": "B"
+  },
+  {
+    "skill": "Reference",
+    "text": "Grace told Ella that her talk had won the prize, and Ella burst into happy tears.",
+    "question": "Whose talk most likely won?",
+    "options": ["Ella's", "Grace's", "Somebody else's"],
+    "answer": "A"
+  },
+
+  {
+    "skill": "Implied meaning",
+    "text": "Is the window open? I am freezing.",
+    "question": "What does the speaker most likely want?",
+    "options": [
+      "A description of the window",
+      "The window to be closed",
+      "The window to be cleaned"
+    ],
+    "answer": "B"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "How was the food? The view was lovely.",
+    "question": "What does the reply suggest about the food?",
+    "options": ["It was not very good", "It was excellent", "It was served outside"],
+    "answer": "A"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Some of the students passed the exam, the teacher said with a sigh.",
+    "question": "What does the teacher most likely mean?",
+    "options": ["Every student passed", "No student passed", "Not every student passed"],
+    "answer": "C"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Are you coming to the party? I have to be up at five.",
+    "question": "What is the most likely answer to the invitation?",
+    "options": ["Yes", "No", "They did not understand"],
+    "answer": "B"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Maya managed to fix the boiler.",
+    "question": "What does managed to suggest?",
+    "options": [
+      "It was difficult, and she did it",
+      "It was easy, and she did it",
+      "She tried and did not do it"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Dan has stopped biting his nails.",
+    "question": "What must have been true before?",
+    "options": ["Dan never bit his nails", "Dan painted his nails", "Dan used to bite his nails"],
+    "answer": "C"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "There is a petrol station round the corner, said the passer-by when I told him my tank was empty.",
+    "question": "What does he expect the driver to understand?",
+    "options": [
+      "The petrol station is probably open",
+      "The petrol station is closed",
+      "The driver should walk home"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "With friends like Oliver, who needs enemies?",
+    "question": "What does the speaker think of Oliver?",
+    "options": ["He is a loyal friend", "He treats his friends badly", "He has many enemies"],
+    "answer": "B"
+  },
+
+  {
+    "skill": "Word sense",
+    "text": "The bank was too steep to climb with the bikes.",
+    "question": "What is the bank here?",
+    "options": ["A place that keeps money", "A sloping piece of ground", "A row of machines"],
+    "answer": "B"
+  },
+  {
+    "skill": "Word sense",
+    "text": "She had to table the motion until the next meeting could be arranged with the American office, who wanted it postponed.",
+    "question": "What happened to the motion?",
+    "options": ["It was put off", "It was voted through", "It was written down on a table"],
+    "answer": "A"
+  },
+  {
+    "skill": "Word sense",
+    "text": "The committee will sanction any club that breaks the rules.",
+    "question": "What will happen to such a club?",
+    "options": ["It will be approved", "It will be renamed", "It will be punished"],
+    "answer": "C"
+  },
+  {
+    "skill": "Word sense",
+    "text": "He dusted the cake with icing sugar.",
+    "question": "What did he do?",
+    "options": ["Added a fine layer of sugar", "Removed the sugar", "Cleaned the plate"],
+    "answer": "A"
+  },
+  {
+    "skill": "Word sense",
+    "text": "The alarm went off at six, so we all woke up.",
+    "question": "What did the alarm do?",
+    "options": ["Stopped working", "Started ringing", "Was carried away"],
+    "answer": "B"
+  },
+  {
+    "skill": "Word sense",
+    "text": "Her draft was full of holes, and the lawyer found every one.",
+    "question": "What was wrong with the draft?",
+    "options": ["The paper was torn", "It was too long", "Its argument had gaps"],
+    "answer": "C"
+  },
+  {
+    "skill": "Word sense",
+    "text": "The coach was late, so the team waited at the stop with their bags.",
+    "question": "What is the coach here?",
+    "options": ["A person who trains them", "A bus", "A suitcase"],
+    "answer": "B"
+  },
+  {
+    "skill": "Word sense",
+    "text": "The scale of the map is one to fifty thousand.",
+    "question": "What does scale mean here?",
+    "options": [
+      "How sizes on the map relate to real ones",
+      "A tool for weighing the map",
+      "The covering on a fish"
+    ],
+    "answer": "A"
+  },
+
+  {
+    "skill": "Mixed feelings",
+    "text": "The room was spotless and the staff were kind, but the drilling next door meant I did not sleep at all.",
+    "question": "What spoiled the stay?",
+    "options": ["The cleanliness", "The staff", "The noise"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "I was ready to hate it after the reviews, and I ended up watching all ten episodes in a weekend.",
+    "question": "What did the writer think in the end?",
+    "options": ["They liked it", "They hated it", "They did not watch it"],
+    "answer": "A"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "It is a gorgeous phone with a camera I adore, shame it dies by lunchtime.",
+    "question": "What is the complaint about?",
+    "options": ["The camera", "The battery", "The look"],
+    "answer": "B"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "Leaving the job was the hardest thing I have done, and I have not regretted it for a second.",
+    "question": "How does the writer see the decision now?",
+    "options": ["It was a mistake", "They are still unsure", "It was the right one"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "The refund came through eventually, after nine emails and a phone call.",
+    "question": "How does the writer most likely feel about the process?",
+    "options": ["Frustrated", "Delighted", "Indifferent"],
+    "answer": "A"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "Cheaper than the rest and it shows.",
+    "question": "What is the writer saying about the product?",
+    "options": ["It is good value", "The low price comes with low quality", "It costs too much"],
+    "answer": "B"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "I would give five stars for the driver and one for the company that never told him my address.",
+    "question": "Who does the writer blame?",
+    "options": ["The driver", "Themselves", "The company"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "Not a patch on the first album, though still better than most of what came out this year.",
+    "question": "How does the writer rank this album?",
+    "options": [
+      "Below the first one but above most others",
+      "Above the first one",
+      "Below most others this year"
+    ],
+    "answer": "A"
+  },
+
+  {
+    "skill": "Tone",
+    "text": "Per my last email, the deadline was Friday.",
+    "question": "What is the tone?",
+    "options": ["Warm", "Irritated", "Excited"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "No rush at all, whenever suits you. Hope the little one is feeling better.",
+    "question": "What is the tone?",
+    "options": ["Impatient", "Threatening", "Considerate"],
+    "answer": "C"
+  },
+  {
+    "skill": "Tone",
+    "text": "We regret to inform you that your application has not been successful on this occasion.",
+    "question": "What is the tone?",
+    "options": ["Formal", "Playful", "Angry"],
+    "answer": "A"
+  },
+  {
+    "skill": "Tone",
+    "text": "WE GOT THE KEYS!!! I am sitting on the floor of our empty living room eating chips!",
+    "question": "What is the tone?",
+    "options": ["Bored", "Overjoyed", "Worried"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "If this is not resolved by noon, my solicitor will be in touch.",
+    "question": "What is the tone?",
+    "options": ["Grateful", "Joking", "Threatening"],
+    "answer": "C"
+  },
+  {
+    "skill": "Tone",
+    "text": "You might possibly want to have a quick look at the second page, if you get a moment.",
+    "question": "What is the tone?",
+    "options": ["Tentative", "Commanding", "Furious"],
+    "answer": "A"
+  },
+  {
+    "skill": "Tone",
+    "text": "I keep setting the table for two.",
+    "question": "What is the most likely tone?",
+    "options": ["Cheerful", "Sad", "Bossy"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "Fine. Do whatever you want.",
+    "question": "What is the most likely tone?",
+    "options": ["Enthusiastic", "Curious", "Resentful"],
+    "answer": "C"
+  }
+]

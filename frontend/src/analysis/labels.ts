@@ -39,7 +39,7 @@ export const TOPIC: LabelGroup = {
 export const TONE: LabelGroup = {
   name: "Tone",
   template: "The tone of this example is {}.",
-  labels: ["angry", "polite", "urgent", "friendly", "excited", "matter of fact"],
+  labels: ["angry", "urgent", "friendly", "excited", "factual"],
 };
 
 export const BUILT_IN_GROUPS = [INTENT, TOPIC, TONE];

@@ -37,10 +37,12 @@ test("keeps the top three labels of each group", () => {
         { label: "thank you", tenths: 50 },
       ],
     },
-    { name: "Tone", ranked: [{ label: "polite", tenths: 1000 }] },
+    { name: "Tone", ranked: [{ label: "friendly", tenths: 1000 }] },
   ]);
 
-  expect(described).toBe("Intent: question 66.3%, request 20.1%, praise 8.6%\nTone: polite 100.0%");
+  expect(described).toBe(
+    "Intent: question 66.3%, request 20.1%, praise 8.6%\nTone: friendly 100.0%",
+  );
 });
 
 test("numbers each sentence with its scores", () => {

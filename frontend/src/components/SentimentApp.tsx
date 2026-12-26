@@ -7,6 +7,7 @@ import { useAnalysis } from "@/analysis/useAnalysis";
 import { AgentPanel, explainRequest } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
+import { LabPanel } from "./LabPanel";
 import { ModelProgress } from "./ModelProgress";
 import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
 import { SearchPanel } from "./SearchPanel";
@@ -86,6 +87,9 @@ export function SentimentApp() {
             groupByMeaning={groupByMeaning}
             searchIndex={searchIndex}
           />
+        </ModePanel>
+        <ModePanel mode="lab" active={mode}>
+          <LabPanel open={mode === "lab"} embed={embed} />
         </ModePanel>
       </div>
     </MotionConfig>

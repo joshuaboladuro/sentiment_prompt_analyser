@@ -5,7 +5,8 @@ export const MODES = [
   { id: "compare", name: "Compare" },
   { id: "batch", name: "Batch" },
   { id: "search", name: "Search" },
-  { id: "agent", name: "Ask AI" },
+  { id: "agent", name: "Chat" },
+  { id: "lab", name: "Model lab" },
 ] as const;
 
 export type Mode = (typeof MODES)[number]["id"];

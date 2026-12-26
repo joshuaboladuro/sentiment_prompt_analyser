@@ -11,7 +11,7 @@ const DESCRIPTION =
   "See how positive, neutral and negative any message reads, with exact percentages from a small model that runs in your browser.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sentiment-prompt-analyser.vercel.app"),
+  metadataBase: new URL("https://sentiment.joshuaboladuro.com"),
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", type: "website" },

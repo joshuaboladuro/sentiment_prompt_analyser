@@ -37,7 +37,7 @@ export function SearchMatches({ matches, total, minimum, onMinimum, scores }: Pr
           step={0.05}
           value={minimum}
           onChange={(event) => onMinimum(Number(event.target.value))}
-          className="flex-1 accent-indigo-600"
+          className="flex-1 accent-indigo-600 dark:accent-indigo-400"
         />
         <span className="w-8 text-right font-semibold tabular-nums">{minimum.toFixed(2)}</span>
       </label>

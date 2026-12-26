@@ -15,7 +15,7 @@ export function ModelProgress({ status, onRetry }: Props) {
   if (status.phase === "ready") {
     return (
       <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-        <span className="h-2 w-2 rounded-full bg-positive" aria-hidden />
+        <span className="h-2 w-2 shrink-0 rounded-full bg-positive" aria-hidden />
         Model ready. It runs in your browser, so scoring never sends your text anywhere.
       </p>
     );
@@ -34,12 +34,13 @@ export function ModelProgress({ status, onRetry }: Props) {
   }
 
   const known = status.totalBytes > 0;
+  const downloaded = known && status.loadedBytes === status.totalBytes;
   const percent = known ? Math.round((status.loadedBytes / status.totalBytes) * 100) : 0;
 
   return (
     <div className="text-xs text-zinc-500 dark:text-zinc-400">
       <p className="flex justify-between gap-3">
-        <span>Downloading the model to your browser</span>
+        <span>{downloaded ? "Starting the model" : "Downloading the model to your browser"}</span>
         {known && (
           <span className="tabular-nums">
             {megabytes(status.loadedBytes)} of {megabytes(status.totalBytes)} MB

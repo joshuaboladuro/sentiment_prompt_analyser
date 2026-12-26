@@ -14,6 +14,18 @@ test("shows download progress in megabytes", () => {
   expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("50");
 });
 
+test("says the model is starting once every byte has arrived", () => {
+  render(
+    <ModelProgress
+      status={{ phase: "loading", loadedBytes: 23_100_000, totalBytes: 23_100_000 }}
+      onRetry={() => {}}
+    />,
+  );
+
+  expect(screen.getByText("Starting the model")).toBeTruthy();
+  expect(screen.queryByText(/Downloading/)).toBeNull();
+});
+
 test("says the text stays on the device once the model is ready", () => {
   render(<ModelProgress status={{ phase: "ready" }} onRetry={() => {}} />);
 

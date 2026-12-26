@@ -303,13 +303,13 @@ the question's own paragraph and holds one of the listed answers.
 
 | One document in the library | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
 | --------------------------- | ---------- | -------------- | -------------- | -------------------- |
-| Meaning alone               | 69.0%      | 85.4%          | 90.5%          | 0.782                |
-| Meaning and words           | 77.4%      | 91.6%          | 94.7%          | 0.850                |
+| Meaning alone               | 69.1%      | 85.5%          | 90.5%          | 0.782                |
+| Meaning and words           | 77.5%      | 91.7%          | 94.7%          | 0.851                |
 
 | 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
 | --------------------------------------------- | ---------- | -------------- | -------------- | -------------------- |
-| Meaning alone                                 | 66.2%      | 81.9%          | 87.0%          | 0.752                |
-| Meaning and words                             | 75.1%      | 89.0%          | 92.7%          | 0.827                |
+| Meaning alone                                 | 66.3%      | 82.0%          | 87.0%          | 0.752                |
+| Meaning and words                             | 75.2%      | 89.0%          | 92.8%          | 0.828                |
 
 The library used to search by meaning alone. This test showed it missing
 passages that share an exact name or number with the question, so the search

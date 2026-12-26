@@ -43,7 +43,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning and found through an HNSW index. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
 - **Memory.** An answer you keep is remembered with the meaning of its question, so a similar question later starts from it. You can see and forget each one.
 - **A language study.** Twenty models, thirteen of them with open weights, answered the same 64 questions about sarcasm, idioms, what a word refers to and what is left unsaid. See every score by skill, with time and cost, then try the questions yourself.
-- **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. A rewrite is scored beside the original in one step, with how much of the meaning it kept, and one that reads worse gets another try. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. With nothing loaded yet, the two examples about messages load made up reviews first. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
+- **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers, with scores drawn as bars. A rewrite is scored beside the original in one step, with how much of the meaning it kept, and one that reads worse gets another try. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. With nothing loaded yet, the two examples about messages load made up reviews first. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **It moves with you.** The face watches the pointer and reacts when you click it. Point at a share to pick it out on the ring and see how that reading would look, or at a word to find its row below. It all stays still when the device asks for less motion.
@@ -58,7 +58,7 @@ One message with its scores and emotions:
 
 The chat asked for a more positive rewrite, with both versions measured in one step:
 
-![A chat request, the step that scores the original at 57.3% negative and the rewrite at 19.7%, and the answer quoting both](docs/screenshots/chat.png)
+![A chat request, the step that draws the original at 57.3% negative and the rewrite at 75.5% positive, and the answer quoting both](docs/screenshots/chat.png)
 
 One question put to two open models and a closed one in the Model lab, with the passages they were given:
 

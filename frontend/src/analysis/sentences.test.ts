@@ -23,3 +23,16 @@ test("treats line breaks as sentence breaks", () => {
 test("returns nothing for blank text", () => {
   expect(splitSentences("   \n ")).toEqual([]);
 });
+
+test("keeps the number of a list item with its sentence", () => {
+  expect(splitSentences("1. Pack the box.\n2) Send it back.\nPaid in 2025. Thanks.")).toEqual([
+    "1. Pack the box.",
+    "2) Send it back.",
+    "Paid in 2025.",
+    "Thanks.",
+  ]);
+});
+
+test("does not lose a number with nothing after it", () => {
+  expect(splitSentences("How many stars? 5.")).toEqual(["How many stars?", "5."]);
+});

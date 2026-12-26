@@ -11,7 +11,7 @@
   },
   "byMeaning": {
     "caught": 0.3251,
-    "falseAlarms": 0.2192,
-    "rightWhenFlagged": 0.0922
+    "falseAlarms": 0.2194,
+    "rightWhenFlagged": 0.0921
   }
 }

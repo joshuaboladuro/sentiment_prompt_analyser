@@ -6,8 +6,8 @@ import { withoutCitations } from "./citations";
 export const BACKED_FROM = 0.5;
 
 const MIN_WORD_LENGTH = 3;
-/** The number of a list item, which the splitter hands over as a sentence of its own. */
-const LIST_NUMBER = /^\d{1,2}[.)]$/;
+/** The number of a list item, which is no claim for a passage to back. */
+const LIST_NUMBER = /^\d{1,2}[.)]\s+/;
 
 export interface Support {
   sentences: number;
@@ -40,9 +40,9 @@ function tellingWords(text: string): Set<string> {
 
 /** The sentences of an answer that say something a passage could back. */
 export function checkableSentences(answer: string): string[] {
-  return splitSentences(answer).filter(
-    (sentence) => !LIST_NUMBER.test(sentence) && tellingWords(sentence).size > 0,
-  );
+  return splitSentences(answer)
+    .map((sentence) => sentence.replace(LIST_NUMBER, ""))
+    .filter((sentence) => tellingWords(sentence).size > 0);
 }
 
 /** The share of a sentence's words found in the passages, from 0 to 1. One sentence may draw on several. */

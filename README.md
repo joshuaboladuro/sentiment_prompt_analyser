@@ -34,7 +34,7 @@ Postgres with pgvector in the browser, and FastAPI.
 
 **Score a lot of messages**
 
-- Paste up to 1,000 lines or upload a CSV, then filter, sort and download the results.
+- Paste up to 1,000 lines or upload a CSV, whatever its columns are called, then filter, sort and download the results.
 - Split them by any column, such as product or region, and see how they change over time.
 - Group them into themes, split more finely when every message is about one subject, or search them by meaning.
 - Save a written report, or do the same from the terminal with `spa reviews.csv`.

@@ -101,8 +101,7 @@ more than one.
 - The scores are calibrated with the same temperature, read from `calibration.json` beside the model.
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card and scores above the label for no emotion. It is blank when none does.
-
-- Themes use the same average linkage clustering, threshold and naming as the Batch tab.
+- Themes use the same average linkage clustering, choice of how finely to split and naming as the Batch tab.
 - The report has the same sections and wording as the one the Batch tab downloads, apart from the table over time, which only the web app writes.
 
 8 bit arithmetic is not identical on every runtime, so a score here can differ

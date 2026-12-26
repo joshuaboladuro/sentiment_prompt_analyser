@@ -26,7 +26,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     name: "compare",
     description:
-      "Score an original text and a rewrite of it side by side. Answers with the three shares of each, what changed and how much of the meaning was kept.",
+      "Score an original text and a rewrite of it side by side. Answers with the three shares of each, what changed and how close the two are in meaning.",
     input_schema: {
       type: "object",
       properties: {

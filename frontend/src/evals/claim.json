@@ -1,0 +1,29 @@
+{
+  "ranOn": "2026-12-26",
+  "opposites": {
+    "pairs": 5000,
+    "opposite": 2589,
+    "closeness": {
+      "toldApart": 0.4939,
+      "averageWhenSame": 0.8368,
+      "averageWhenOpposite": 0.8472
+    },
+    "claim": {
+      "toldApart": 0.9676,
+      "averageWhenSame": 0.9095,
+      "averageWhenOpposite": 0.1198,
+      "caught": 0.8934,
+      "falseAlarms": 0.044
+    }
+  },
+  "doubleNegatives": {
+    "questions": 3152,
+    "closeness": 0.0203,
+    "claim": 0.9194
+  },
+  "rewrites": {
+    "pairs": 5000,
+    "averageCloseness": 0.7904,
+    "flagged": 0.1002
+  }
+}

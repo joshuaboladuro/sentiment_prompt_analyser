@@ -7,8 +7,10 @@ from collections import Counter
 
 import numpy as np
 
-# Two groups merge while the average similarity between their messages is at least this.
-MIN_SIMILARITY = 0.3
+# Two groups merge while the average similarity between their messages is at least one of these.
+SIMILARITY_LINES = (0.55, 0.5, 0.45, 0.4, 0.35, 0.3)
+# How much better the groups at a stricter line have to fit before a batch is split that finely.
+CLEARLY_BETTER = 0.05
 # Smaller groups are left out, since two alike messages are not yet a theme.
 MIN_THEME_SIZE = 3
 WORDS_IN_NAME = 3
@@ -28,29 +30,77 @@ _STOP_WORDS = frozenset(
 
 
 def find_themes(embeddings: list[np.ndarray]) -> list[list[int]]:
-    """Group unit length vectors with average linkage clustering.
+    """Group unit length vectors by meaning.
 
-    Every message starts alone and the two closest groups merge until no pair
-    is close enough. Each theme is the positions of its messages, the most
+    Messages about one subject are all fairly alike, and messages about many
+    are not, so no single line suits every batch. The broadest line is where it
+    starts, and a stricter one takes over only when its groups are clearly
+    better set apart. Each theme is the positions of its messages, the most
     typical one first, and the largest theme comes first.
     """
     if not embeddings:
         return []
     vectors = np.stack(embeddings)
     # 32 bit like the web app, so near ties between pairs break the same way.
-    between = (vectors @ vectors.T).astype(np.float32)
+    table = (vectors @ vectors.T).astype(np.float32)
+    np.fill_diagonal(table, 0)
+
+    cuts = [
+        [group for group in groups if len(group) >= MIN_THEME_SIZE]
+        for groups in groups_at_each_line(table, SIMILARITY_LINES)
+    ]
+    *stricter, best = cuts
+    best_fit = fit(best, table)
+    for themes in reversed(stricter):
+        themes_fit = fit(themes, table)
+        if themes_fit > best_fit + CLEARLY_BETTER:
+            best, best_fit = themes, themes_fit
+
+    return [_most_typical_first(group, vectors) for group in sorted(best, key=len, reverse=True)]
+
+
+def groups_at_each_line(table: np.ndarray, lines: tuple[float, ...]) -> list[list[list[int]]]:
+    """Average linkage clustering, stopped at each line on the way down.
+
+    Every message starts alone and the two closest groups merge, for as long as
+    they are alike enough. A lower line only carries on merging, so one pass
+    serves them all. The strictest line comes first.
+    """
+    between = table.copy()
     np.fill_diagonal(between, -np.inf)
-    groups: dict[int, list[int]] = {position: [position] for position in range(len(embeddings))}
+    groups: dict[int, list[int]] = {position: [position] for position in range(len(table))}
+    cuts = []
+    for line in lines:
+        while len(groups) > 1:
+            a, b = divmod(int(between.argmax()), len(table))
+            if between[a, b] < line:
+                break
+            _merge(groups, between, a, b)
+        cuts.append(list(groups.values()))
+    return cuts
 
-    while len(groups) > 1:
-        a, b = divmod(int(between.argmax()), len(embeddings))
-        if between[a, b] < MIN_SIMILARITY:
-            break
-        _merge(groups, between, a, b)
 
-    themes = [group for group in groups.values() if len(group) >= MIN_THEME_SIZE]
-    themes.sort(key=len, reverse=True)
-    return [_most_typical_first(group, vectors) for group in themes]
+def fit(groups: list[list[int]], table: np.ndarray) -> float:
+    """How well a set of groups fits the messages, from -1 to 1.
+
+    A message counts for more the closer it is to its own group than to the
+    next nearest one, and a message left out counts as nothing. This is the
+    silhouette score. With fewer than two groups there is nothing to compare,
+    so 0.
+    """
+    if len(groups) < 2:
+        return 0.0
+    # The table holds 0 for a message beside itself, so only the size has to leave it out.
+    totals = np.stack([table[:, group].sum(axis=1, dtype=np.float64) for group in groups])
+    sizes = np.array([len(group) for group in groups])
+    total = 0.0
+    for index, group in enumerate(groups):
+        inside = 1 - totals[index, group] / (len(group) - 1)
+        others = np.arange(len(groups)) != index
+        outside = (1 - totals[others][:, group] / sizes[others, None]).min(axis=0)
+        widest = np.maximum(np.maximum(inside, outside), np.finfo(np.float64).eps)
+        total += float(((outside - inside) / widest).sum())
+    return total / len(table)
 
 
 def _merge(groups: dict[int, list[int]], between: np.ndarray, a: int, b: int) -> None:

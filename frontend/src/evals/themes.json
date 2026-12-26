@@ -1,0 +1,52 @@
+{
+  "ranOn": "2026-12-26",
+  "batches": 200,
+  "anySubjects": {
+    "oneLine": {
+      "togetherAndRight": 0.9203,
+      "found": 0.8681,
+      "grouped": 0.9561,
+      "themes": 7.81,
+      "topics": 7.525
+    },
+    "chosenLine": {
+      "togetherAndRight": 0.9279,
+      "found": 0.8553,
+      "grouped": 0.9516,
+      "themes": 7.955,
+      "topics": 7.525
+    }
+  },
+  "oneSubject": {
+    "oneLine": {
+      "togetherAndRight": 0.7078,
+      "found": 0.8401,
+      "grouped": 0.9559,
+      "themes": 6.36,
+      "topics": 7.525
+    },
+    "chosenLine": {
+      "togetherAndRight": 0.7972,
+      "found": 0.7698,
+      "grouped": 0.9339,
+      "themes": 7.715,
+      "topics": 7.525
+    }
+  },
+  "oneBank": {
+    "oneLine": {
+      "togetherAndRight": 0.5713,
+      "found": 0.9208,
+      "grouped": 0.9902,
+      "themes": 4.97,
+      "topics": 7.525
+    },
+    "chosenLine": {
+      "togetherAndRight": 0.6905,
+      "found": 0.8732,
+      "grouped": 0.9761,
+      "themes": 6.405,
+      "topics": 7.525
+    }
+  }
+}

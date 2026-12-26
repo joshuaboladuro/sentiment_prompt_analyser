@@ -70,7 +70,12 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
           />
         </ModePanel>
         <ModePanel mode="compare" active={mode}>
-          <ComparePanel classify={classify} embed={embed} />
+          <ComparePanel
+            classify={classify}
+            embed={embed}
+            shareLabels={shareLabels}
+            labelStatus={labelStatus}
+          />
         </ModePanel>
         <ModePanel mode="batch" active={mode}>
           <BatchPanel

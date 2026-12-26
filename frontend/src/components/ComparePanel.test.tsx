@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Scores } from "@/analysis/types";
 import { DEBOUNCE_MS } from "@/analysis/useLiveSentiment";
@@ -17,6 +18,18 @@ afterEach(() => {
 
 const NEVER = () => new Promise<number[][]>(() => {});
 
+function renderPanel(props: Partial<ComponentProps<typeof ComparePanel>> = {}) {
+  return render(
+    <ComparePanel
+      classify={vi.fn()}
+      embed={NEVER}
+      shareLabels={vi.fn()}
+      labelStatus={{ phase: "ready" }}
+      {...props}
+    />,
+  );
+}
+
 async function typeBothVersions() {
   fireEvent.change(screen.getByLabelText("First version"), { target: { value: "Fix this now" } });
   fireEvent.change(screen.getByLabelText("Second version"), {
@@ -30,13 +43,13 @@ function classifyByPoliteness([text]: string[]) {
 }
 
 test("asks for two versions until both have a score", () => {
-  render(<ComparePanel classify={vi.fn()} embed={NEVER} />);
+  renderPanel();
 
   expect(screen.getByText(/Write two versions/)).toBeTruthy();
 });
 
 test("shows the change in points between the two versions", async () => {
-  render(<ComparePanel classify={classifyByPoliteness} embed={NEVER} />);
+  renderPanel({ classify: classifyByPoliteness });
 
   await typeBothVersions();
 
@@ -49,12 +62,12 @@ test("shows the change in points between the two versions", async () => {
   ]);
 });
 
-test("sums the change up in a sentence and says how much of the meaning was kept", async () => {
+test("sums the change up in a sentence and says how close the two are in meaning", async () => {
   const embed = vi.fn().mockResolvedValue([
     [1, 0],
     [0.6, 0.8],
   ]);
-  render(<ComparePanel classify={classifyByPoliteness} embed={embed} />);
+  renderPanel({ classify: classifyByPoliteness, embed });
 
   await typeBothVersions();
 
@@ -62,12 +75,12 @@ test("sums the change up in a sentence and says how much of the meaning was kept
   expect(difference.textContent).toContain(
     "The second version reads 55.0 points more positive and 70.0 points less negative, which moves it from negative to positive.",
   );
-  expect(difference.textContent).toContain("Meaning kept: 0.600");
+  expect(difference.textContent).toContain("Close in meaning: 0.600");
 });
 
 test("warns that opposites can look close when only one version has a word like not", async () => {
   const embed = vi.fn().mockResolvedValue([[1], [0.9]]);
-  render(<ComparePanel classify={classifyByPoliteness} embed={embed} />);
+  renderPanel({ classify: classifyByPoliteness, embed });
 
   await typeBothVersions();
   expect(screen.queryByText(/a word like "not"/)).toBeNull();
@@ -79,8 +92,21 @@ test("warns that opposites can look close when only one version has a word like 
   expect(screen.getByText(/Only the second version has a word like "not"/)).toBeTruthy();
 });
 
+test("checks both versions make the same point, once asked", async () => {
+  const shareLabels = vi.fn().mockResolvedValue([[[0.03]]]);
+  renderPanel({ classify: classifyByPoliteness, shareLabels });
+  await typeBothVersions();
+  expect(shareLabels).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("button", { name: "Check they make the same point" }));
+  await act(() => vi.advanceTimersByTimeAsync(0));
+
+  expect(screen.getByRole("heading", { name: "Same point: 3.0%" })).toBeTruthy();
+  expect(screen.getByText("Read both again.")).toBeTruthy();
+});
+
 test("swaps the two versions over", () => {
-  render(<ComparePanel classify={vi.fn()} embed={NEVER} />);
+  renderPanel();
   const first = screen.getByLabelText("First version") as HTMLTextAreaElement;
   const second = screen.getByLabelText("Second version") as HTMLTextAreaElement;
   fireEvent.change(first, { target: { value: "Fix this now" } });
@@ -92,7 +118,7 @@ test("swaps the two versions over", () => {
 });
 
 test("fills in an example pair on request", () => {
-  render(<ComparePanel classify={vi.fn()} embed={NEVER} />);
+  renderPanel();
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
 

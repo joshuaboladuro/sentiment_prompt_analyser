@@ -52,6 +52,18 @@ test("leaves out list numbers and sentences with nothing to check", () => {
   ]);
 });
 
+test("does not hold it against an answer that the passages leave the question open", () => {
+  const nothingFound = "The passages do not say which drone was used.";
+  expect(measureSupport(nothingFound, PASSAGES)).toEqual({
+    sentences: 0,
+    backed: 0,
+    unbacked: [],
+  });
+
+  const guess = "The passages do not say, but a drone probably flew it over.";
+  expect(measureSupport(guess, PASSAGES).unbacked).toEqual([guess]);
+});
+
 test("does not count a trailing citation as a sentence", () => {
   expect(measureSupport("The parcel was late. [1, 2]", PASSAGES)).toEqual({
     sentences: 1,

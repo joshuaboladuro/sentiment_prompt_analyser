@@ -1,4 +1,4 @@
-import type { Label, Scores } from "./types";
+import { LABELS, type Label, type Scores } from "./types";
 
 export interface LabelScore {
   label: string;
@@ -13,4 +13,15 @@ export function toScores(output: LabelScore[]): Scores {
     scores[label as Label] = score;
   }
   return scores;
+}
+
+/**
+ * Evens out scores from a model that is too sure of itself. This is temperature scaling:
+ * raising each probability to 1/t and sharing out again equals dividing the logits by t.
+ */
+export function calibrate(scores: Scores, temperature: number): Scores {
+  const softened = LABELS.map((label) => scores[label] ** (1 / temperature));
+  const total = softened.reduce((sum, value) => sum + value);
+  const [positive, neutral, negative] = softened.map((value) => value / total);
+  return { positive, neutral, negative };
 }

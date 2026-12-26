@@ -4,6 +4,7 @@ import {
   type FeatureExtractionPipeline,
   type ProgressInfo,
 } from "@huggingface/transformers";
+import calibration from "../../public/models/sentiment/calibration.json";
 import { DOWNLOAD_BYTES, trackDownload } from "./downloadProgress";
 import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
@@ -12,7 +13,7 @@ import { normalise } from "./normalise";
 import { eachAlone } from "./oneAtATime";
 import type { ModelName, Task, TaskOutput, WorkerMessage, WorkerRequest } from "./protocol";
 import { loadOnce, withRetries } from "./retry";
-import { toScores, type LabelScore } from "./scores";
+import { calibrate, toScores, type LabelScore } from "./scores";
 
 // The models and the ONNX runtime are served by this app, so nothing is fetched from a third party.
 env.allowRemoteModels = false;
@@ -166,7 +167,7 @@ const TASKS: { [T in Task]: TaskRunner<T> } = {
       texts,
       async (text) => {
         const output = await classify(normalise(text), { top_k: null });
-        return toScores(output as LabelScore[]);
+        return calibrate(toScores(output as LabelScore[]), calibration.temperature);
       },
       stillWanted,
     );

@@ -1,12 +1,14 @@
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { unmeasuredFigures } from "@/agent/numberCheck";
+import { swappedRewrite } from "@/agent/rewriteCheck";
 import { inputNames } from "@/agent/runTool";
+import { ANSWER_CHECK_ID } from "@/agent/runAgent";
 import { stepScores } from "@/agent/stepScores";
 import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
 import { LabelSplit } from "./LabelSplit";
-import { UnmeasuredNote } from "./UnmeasuredNote";
+import { RewriteNote, UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
 const STEP_NAMES: Record<string, string> = {
@@ -58,6 +60,10 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
           <h2 className="sr-only">Answer</h2>
           <AnswerText text={outcome.text} />
           <UnmeasuredNote figures={unmeasuredFigures(outcome.text, sources)} />
+          <RewriteNote
+            remeasured={steps.some(({ id }) => id === ANSWER_CHECK_ID)}
+            swapped={swappedRewrite(prompt, steps, outcome.text)?.after ?? null}
+          />
         </div>
       )}
       {outcome?.status === "measured" && (
@@ -102,7 +108,11 @@ function StepRow({ step, labelStatus }: StepRowProps) {
               className="shrink-0 text-emerald-700 dark:text-emerald-400"
             />
           )}
-          <span className="font-medium">{STEP_NAMES[step.name] ?? step.name}</span>
+          <span className="font-medium">
+            {step.id === ANSWER_CHECK_ID
+              ? "Measured the version in the answer"
+              : (STEP_NAMES[step.name] ?? step.name)}
+          </span>
           <ChevronDown
             size={16}
             aria-hidden

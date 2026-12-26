@@ -5,6 +5,7 @@ import grounding from "@/evals/grounding.json";
 import intent from "@/evals/intent.json";
 import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
+import rewrites from "@/evals/rewrites.json";
 import themes from "@/evals/themes.json";
 import tone from "@/evals/tone.json";
 import toolUse from "@/evals/toolUse.json";
@@ -18,6 +19,7 @@ import { GroundingCheck } from "./GroundingCheck";
 import { IntentCheck } from "./IntentCheck";
 import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
+import { RewriteCheck } from "./RewriteCheck";
 import { SamePointCheck } from "./SamePointCheck";
 import { SentimentCheck } from "./SentimentCheck";
 import { percent } from "./ShareList";
@@ -105,5 +107,11 @@ export const EVALS = [
     figure: percent(toolUse.rightTool),
     meaning: "right tool",
     Detail: ToolUseCheck,
+  },
+  {
+    name: "Rewrites",
+    figure: percent(rewrites.keptPoint),
+    meaning: "kept the point",
+    Detail: RewriteCheck,
   },
 ];

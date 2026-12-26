@@ -1,4 +1,5 @@
 import type { Model } from "@/agent/models";
+import { plainCitations } from "./citations";
 import { measureSupport, type Support } from "./support";
 import {
   MAX_MEMORY_LENGTH,
@@ -83,7 +84,8 @@ export async function runLane(
     return { lane: { state: "stopped", reason: response }, callsLeft: null };
   }
 
-  const { answer, milliseconds, dollars, tokens, visitorCallsLeft } = response;
+  const { milliseconds, dollars, tokens, visitorCallsLeft } = response;
+  const answer = plainCitations(response.answer);
   const support = await measureSupport(
     answer,
     evidence.passages.map((passage) => passage.embedding),

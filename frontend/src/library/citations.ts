@@ -10,3 +10,8 @@ export function citedPassages(answer: string): number[] {
 export function withoutCitations(answer: string): string {
   return answer.replace(CITATION, "");
 }
+
+/** Some models cite in brackets of their own, like 【1】 or 【2†source】. */
+export function plainCitations(answer: string): string {
+  return answer.replace(/\s*【(\d+(?:\s*,\s*\d+)*)[^】]*】/g, " [$1]");
+}

@@ -66,9 +66,14 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   };
 
   const loadFile = async (file: File) => {
-    const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
-    setFileNote(describeLoad(file.name, loaded));
+    setError(null);
+    try {
+      const loaded = await messagesFromFile(file);
+      replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
+      setFileNote(describeLoad(file.name, loaded));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The file could not be read.");
+    }
   };
 
   const run = async (texts: string[], itsBeside: Beside) => {

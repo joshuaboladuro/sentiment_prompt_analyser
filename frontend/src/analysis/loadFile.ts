@@ -155,6 +155,7 @@ export function describeLoad(
   fileName: string,
   { messages, column, dates, groups }: LoadedFile,
 ): string {
+  if (messages.length === 0) return `No messages were found in ${fileName}.`;
   const count = `${messages.length} ${messages.length === 1 ? "message" : "messages"}`;
   if (!fileName.toLowerCase().endsWith(".csv")) return `Read ${count} from ${fileName}.`;
   const read = column

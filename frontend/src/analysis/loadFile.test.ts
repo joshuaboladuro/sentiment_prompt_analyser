@@ -131,6 +131,12 @@ test("says where the dates came from, or that they could not be read", () => {
   );
 });
 
+test("says so when a file has no messages", () => {
+  expect(describeLoad("empty.csv", messagesFromCsv("id,review\n1,\n"))).toBe(
+    "No messages were found in empty.csv.",
+  );
+});
+
 test("says which column of which file the messages came from", () => {
   const two = ["a", "b"];
 

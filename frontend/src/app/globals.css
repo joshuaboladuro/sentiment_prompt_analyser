@@ -50,6 +50,11 @@
     border-color: var(--line);
   }
 
+  html {
+    /* Short tabs have no scrollbar, and without this the page would shift sideways between tabs. */
+    scrollbar-gutter: stable;
+  }
+
   body {
     background: var(--page);
     color: var(--ink);

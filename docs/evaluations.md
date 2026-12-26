@@ -1,7 +1,7 @@
 # How the tests were run
 
 The results are summed up in the [README](../README.md#evaluations). This page has
-the method behind three of them and what they got wrong.
+the method behind four of them and what they got wrong.
 
 ## Do people see the same emotion?
 
@@ -38,6 +38,47 @@ too, so nothing could score 100% here.
 ```bash
 cd frontend
 npm run eval:emotions
+```
+
+## Does meaning kept mean what it says?
+
+Compare and the chat say how much of the meaning a rewrite kept, which is the
+cosine similarity of the two sentence embeddings. This checks that figure on the
+1,379 test pairs of the
+[STS benchmark](https://ixa2.si.ehu.eus/stswiki/index.php/STSbenchmark), which
+people scored from 0 to 5 for how alike they are. Ranking the pairs by the
+figure and by those scores gives a Spearman correlation of 0.82, where 1 is the
+same order.
+
+| Similarity  | Pairs | Average score from people, out of 5 |
+| ----------- | ----- | ----------------------------------- |
+| 0.8 or more | 369   | 4.1                                 |
+| 0.6 to 0.8  | 417   | 3.1                                 |
+| 0.4 to 0.6  | 284   | 2.0                                 |
+| Under 0.4   | 309   | 0.8                                 |
+
+Its blind spot is opposites. "The delivery was on time." and "The delivery was not
+on time." are about the same thing, so they come out at 0.837.
+[SICK](https://aclanthology.org/L14-1314/) has pairs that people marked as
+contradicting each other, and pairs where the second follows from the first:
+
+| Pairs from the SICK test split         | Similarity of 0.8 or more | One side only has a word like "not" |
+| -------------------------------------- | ------------------------- | ----------------------------------- |
+| 720 that contradict each other         | 37.4%                     | 89.9%                               |
+| 1,414 where one follows from the other | 75.0%                     | 0.4%                                |
+
+So Compare and the chat now say when only one version has a word like "not". That
+is a list of words, not a model, and it costs no extra download.
+
+How far to trust it: many of the SICK opposites were made by adding "not", which
+suits the word list. It will miss opposites such as hot and cold, and a fair
+rewrite can swap "not good enough" for "a good start" and get the note anyway. I
+settled on the list from the other splits of the dataset, before running it on this
+one.
+
+```bash
+cd frontend
+npm run eval:meaning
 ```
 
 ## Does the library find the right passage?

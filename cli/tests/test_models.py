@@ -48,6 +48,12 @@ def test_clear_messages_get_the_obvious_label(
     assert max(scores, key=scores.__getitem__) == label
 
 
+def test_scores_are_calibrated(sentiment: SentimentModel) -> None:
+    # The model on its own gives this 99.5% positive, more than it earns on the test tweets.
+    scores = sentiment.score("Honestly, the food was incredible.")
+    assert 0.5 < scores["positive"] < 0.97
+
+
 def test_a_very_long_message_is_cut_to_the_model_limit(sentiment: SentimentModel) -> None:
     scores = sentiment.score("fine " * 2000)
     assert sum(scores.values()) == pytest.approx(1.0, abs=1e-6)

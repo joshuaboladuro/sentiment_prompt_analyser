@@ -50,7 +50,6 @@ A few things that keep the project easy to read:
 ## Ideas to pick up
 
 - A `--format json` option for the command line tool.
-- Keeping the column a batch was split by in the downloaded CSV.
 - Testing on Safari and Firefox, with notes on anything that behaves differently.
 - More example files, as long as the messages are made up or free to share.
 

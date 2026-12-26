@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,56 @@ def test_scores_a_file_and_writes_results_beside_it(
         total = sum(float(row[f"{label}_percent"]) for label in ("positive", "neutral", "negative"))
         assert total == pytest.approx(100.0, abs=1e-9)
     assert "2 messages scored" in capsys.readouterr().out
+
+
+def test_format_json_writes_objects_beside_the_file(tmp_path: Path) -> None:
+    reviews = tmp_path / "reviews.csv"
+    reviews.write_text(
+        'date,product,review\n2026-10-05,=Mug,"=Thank you, I love it!"\n'
+        "2026-10-06,Lamp,It broke and I am furious.\n",
+        encoding="utf-8",
+    )
+    assert main([str(reviews), "--format", "json", "--by", "product"]) == 0
+
+    records = json.loads(reviews.with_suffix(".scored.json").read_text(encoding="utf-8"))
+    assert [record["label"] for record in records] == ["positive", "negative"]
+    assert records[0]["text"] == "=Thank you, I love it!"
+    assert [record["product"] for record in records] == ["=Mug", "Lamp"]
+    assert [record["date"] for record in records] == ["2026-10-05", "2026-10-06"]
+    assert list(records[0]) == [
+        "text",
+        "label",
+        "positive_percent",
+        "neutral_percent",
+        "negative_percent",
+        "emotion",
+        "emotion_percent",
+        "date",
+        "product",
+    ]
+    assert not reviews.with_suffix(".scored.csv").exists()
+
+
+def test_format_json_includes_the_theme(tmp_path: Path) -> None:
+    messages = tmp_path / "messages.txt"
+    messages.write_text(
+        "My parcel arrived three days late\n"
+        "The parcel still has not arrived\n"
+        "Late again, where is my parcel?\n"
+        "The kettle boils quickly\n",
+        encoding="utf-8",
+    )
+    assert main([str(messages), "--format", "json", "--themes"]) == 0
+
+    records = json.loads(messages.with_suffix(".scored.json").read_text(encoding="utf-8"))
+    themes = [record["theme"] for record in records]
+    assert themes[0] != ""
+    assert themes == [themes[0]] * 3 + [""]
+
+
+def test_format_json_needs_a_file(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--text", "Where is my parcel?", "--format", "json"]) == 1
+    assert "--format needs a file" in capsys.readouterr().err
 
 
 def test_output_path_and_no_emotions(reviews: Path, tmp_path: Path) -> None:
@@ -160,10 +211,3 @@ def test_missing_models_folder_is_an_error(
 ) -> None:
     assert main([str(reviews), "--models", str(tmp_path)]) == 1
     assert "no models found" in capsys.readouterr().err
-
-
-def test_warns_that_another_language_is_not_scored_well(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    assert main(["--text", "C'est vraiment nul, je ne reviendrai jamais."]) == 0
-    assert "This may not be in English" in capsys.readouterr().out

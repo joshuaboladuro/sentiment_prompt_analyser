@@ -1,18 +1,23 @@
 import { expect, test, vi } from "vitest";
 import { createAnalysisClient, type ModelStatus } from "./client";
-import type { AnalysisRequest, ModelName, WorkerMessage } from "./protocol";
+import type { ModelName, WorkerMessage, WorkerRequest } from "./protocol";
 import type { Scores } from "./types";
 
 const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
 const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
 
+function idOf(request: WorkerRequest): number {
+  if ("cancel" in request) throw new Error("Expected an analysis request.");
+  return request.id;
+}
+
 function fakeWorker() {
   let listener: (event: MessageEvent<WorkerMessage>) => void = () => {};
-  const sent: AnalysisRequest[] = [];
+  const sent: WorkerRequest[] = [];
   return {
     sent,
     terminate: vi.fn(),
-    postMessage: (request: AnalysisRequest) => sent.push(request),
+    postMessage: (request: WorkerRequest) => sent.push(request),
     addEventListener: (_type: string, handler: unknown) => {
       listener = handler as typeof listener;
     },
@@ -26,8 +31,8 @@ test("resolves each request with its own result, whatever order they come back i
 
   const first = client.classify(["lovely"]);
   const second = client.classify(["awful"]);
-  worker.emit({ type: "result", id: worker.sent[1].id, output: [NEGATIVE] });
-  worker.emit({ type: "result", id: worker.sent[0].id, output: [POSITIVE] });
+  worker.emit({ type: "result", id: idOf(worker.sent[1]), output: [NEGATIVE] });
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [POSITIVE] });
 
   expect(await first).toEqual([POSITIVE]);
   expect(await second).toEqual([NEGATIVE]);
@@ -39,7 +44,7 @@ test("sends each task to the worker by name", async () => {
   const grateful = [{ label: "gratitude", score: 0.87, detected: true }];
 
   const emotions = client.readEmotions(["thanks"]);
-  worker.emit({ type: "result", id: worker.sent[0].id, output: [grateful] });
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [grateful] });
 
   expect(worker.sent[0]).toMatchObject({ task: "emotions", texts: ["thanks"] });
   expect(await emotions).toEqual([grateful]);
@@ -51,7 +56,7 @@ test("sends the label groups along with a labels request", async () => {
   const groups = [{ name: "Intent", template: "This is a {}.", labels: ["question", "request"] }];
 
   const shares = client.shareLabels(["where is my order?"], groups);
-  worker.emit({ type: "result", id: worker.sent[0].id, output: [[[0.9, 0.1]]] });
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [[[0.9, 0.1]]] });
 
   expect(worker.sent[0]).toMatchObject({ task: "labels", groups });
   expect(await shares).toEqual([[[0.9, 0.1]]]);
@@ -63,7 +68,7 @@ test("sends embeddings, not texts, to be grouped", async () => {
   const grouping = { themes: [], projection: { points: [[0, 0]] as [number, number][], kept: 0 } };
 
   const answer = client.groupByMeaning([[1, 0]]);
-  worker.emit({ type: "result", id: worker.sent[0].id, output: grouping });
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: grouping });
 
   expect(worker.sent[0]).toMatchObject({ task: "themes", texts: [], vectors: [[1, 0]] });
   expect(await answer).toEqual(grouping);
@@ -91,8 +96,8 @@ test("rejects only the request that failed", async () => {
 
   const failing = client.classify(["a"]);
   const working = client.classify(["b"]);
-  worker.emit({ type: "error", id: worker.sent[0].id, message: "bad input" });
-  worker.emit({ type: "result", id: worker.sent[1].id, output: [POSITIVE] });
+  worker.emit({ type: "error", id: idOf(worker.sent[0]), message: "bad input" });
+  worker.emit({ type: "result", id: idOf(worker.sent[1]), output: [POSITIVE] });
 
   await expect(failing).rejects.toThrow("bad input");
   expect(await working).toEqual([POSITIVE]);
@@ -107,12 +112,57 @@ test("rejects only the requests waiting on the model that failed to load", async
   const emotions = client.readEmotions(["a"]);
   const vectors = client.embed(["a"]);
   worker.emit({ type: "load-error", model: "embeddings", message: "model missing" });
-  worker.emit({ type: "result", id: worker.sent[0].id, output: [POSITIVE] });
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [POSITIVE] });
 
   await expect(emotions).rejects.toThrow("model missing");
   await expect(vectors).rejects.toThrow("model missing");
   expect(await scores).toEqual([POSITIVE]);
   expect(statuses).toEqual([["embeddings", { phase: "error", message: "model missing" }]]);
+});
+
+test("tells the worker to stop a request that is cancelled, and rejects it", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+  const stale = new AbortController();
+
+  const scores = client.classify(["a long message"], stale.signal);
+  stale.abort();
+
+  await expect(scores).rejects.toThrow("cancelled");
+  expect(worker.sent[1]).toEqual({ cancel: idOf(worker.sent[0]) });
+});
+
+test("ignores an answer the worker had already sent for a cancelled request", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+  const stale = new AbortController();
+
+  const scores = client.classify(["a"], stale.signal);
+  stale.abort();
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [POSITIVE] });
+
+  await expect(scores).rejects.toThrow("cancelled");
+});
+
+test("does not cancel a request that has already been answered", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+  const stale = new AbortController();
+
+  const scores = client.classify(["a"], stale.signal);
+  worker.emit({ type: "result", id: idOf(worker.sent[0]), output: [POSITIVE] });
+  stale.abort();
+
+  expect(await scores).toEqual([POSITIVE]);
+  expect(worker.sent).toHaveLength(1);
+});
+
+test("sends nothing for a request that was cancelled before it was made", async () => {
+  const worker = fakeWorker();
+  const client = createAnalysisClient(worker, () => {});
+
+  await expect(client.classify(["a"], AbortSignal.abort())).rejects.toThrow("cancelled");
+  expect(worker.sent).toEqual([]);
 });
 
 test("stops the worker on dispose", () => {

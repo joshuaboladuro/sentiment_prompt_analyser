@@ -9,7 +9,8 @@ import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
 import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
 import { normalise } from "./normalise";
-import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
+import { eachAlone } from "./oneAtATime";
+import type { ModelName, Task, TaskOutput, WorkerMessage, WorkerRequest } from "./protocol";
 import { toScores, type LabelScore } from "./scores";
 
 // The models and the ONNX runtime are served by this app, so nothing is fetched from a third party.
@@ -112,25 +113,18 @@ function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
   return labeller;
 }
 
-/**
- * Runs texts through a model one at a time. The 8 bit models set their number ranges from
- * everything they are given at once, padding included, so a message scored in a batch can
- * come out several points away from the same message scored alone.
- */
-async function eachAlone<T>(texts: string[], run: (text: string) => Promise<T>): Promise<T[]> {
-  const outputs: T[] = [];
-  for (const text of texts) {
-    outputs.push(await run(text));
-  }
-  return outputs;
-}
+type StillWanted = () => boolean;
 
-async function embed(texts: string[]): Promise<number[][]> {
+async function embed(texts: string[], stillWanted: StillWanted): Promise<number[][]> {
   const { extract } = await embeddingModel;
-  return eachAlone(texts, async (text) => {
-    const embedding = await extract(text, { pooling: "mean", normalize: true });
-    return (embedding.tolist() as number[][])[0];
-  });
+  return eachAlone(
+    texts,
+    async (text) => {
+      const embedding = await extract(text, { pooling: "mean", normalize: true });
+      return (embedding.tolist() as number[][])[0];
+    },
+    stillWanted,
+  );
 }
 
 async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]> {
@@ -147,34 +141,58 @@ async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<numbe
   return shares;
 }
 
-type TaskRunner<T extends Task> = (
-  texts: string[],
-  groups: LabelGroup[],
-  vectors: number[][],
-) => Promise<TaskOutput[T]>;
+interface TaskInput {
+  texts: string[];
+  groups: LabelGroup[];
+  vectors: number[][];
+  stillWanted: StillWanted;
+}
+
+type TaskRunner<T extends Task> = (input: TaskInput) => Promise<TaskOutput[T]>;
 
 const TASKS: { [T in Task]: TaskRunner<T> } = {
-  async classify(texts) {
+  async classify({ texts, stillWanted }) {
     const classify = await classifier;
-    return eachAlone(texts, async (text) => {
-      const output = await classify(normalise(text), { top_k: null });
-      return toScores(output as LabelScore[]);
-    });
+    return eachAlone(
+      texts,
+      async (text) => {
+        const output = await classify(normalise(text), { top_k: null });
+        return toScores(output as LabelScore[]);
+      },
+      stillWanted,
+    );
   },
-  async emotions(texts) {
-    const [{ emotionHead }, embeddings] = await Promise.all([embeddingModel, embed(texts)]);
+  async emotions({ texts, stillWanted }) {
+    const [{ emotionHead }, embeddings] = await Promise.all([
+      embeddingModel,
+      embed(texts, stillWanted),
+    ]);
     return embeddings.map((embedding) => scoreEmotions(embedding, emotionHead));
   },
-  embed,
-  labels: shareLabels,
-  themes: async (_texts, _groups, vectors) => groupByMeaning(vectors),
+  embed: ({ texts, stillWanted }) => embed(texts, stillWanted),
+  labels: ({ texts, groups }) => shareLabels(texts, groups),
+  themes: async ({ vectors }) => groupByMeaning(vectors),
 };
 
-self.addEventListener("message", async (event: MessageEvent<AnalysisRequest>) => {
+/** The requests being worked on. A cancelled one is taken out, which stops it at its next text. */
+const wanted = new Set<number>();
+
+self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
+  if ("cancel" in event.data) {
+    wanted.delete(event.data.cancel);
+    return;
+  }
+
   const { id, task, texts, groups = [], vectors = [] } = event.data;
+  const stillWanted = () => wanted.has(id);
+  wanted.add(id);
   try {
-    post({ type: "result", id, output: await TASKS[task](texts, groups, vectors) });
+    const output = await TASKS[task]({ texts, groups, vectors, stillWanted });
+    post({ type: "result", id, output });
   } catch (error) {
-    post({ type: "error", id, message: String(error) });
+    // Nobody is waiting for the answer to a cancelled request, an error included.
+    if (stillWanted()) post({ type: "error", id, message: String(error) });
+  } finally {
+    wanted.delete(id);
   }
 });

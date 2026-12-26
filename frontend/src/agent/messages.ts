@@ -3,6 +3,7 @@ import {
   MAX_MESSAGES,
   MAX_REQUEST_LENGTH,
   MAX_TEXT_LENGTH,
+  MAX_TOOL_INPUT_LENGTH,
 } from "./limits";
 
 export interface TextBlock {
@@ -37,12 +38,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function shortText(value: unknown, what: string): string {
+function shortText(value: unknown, what: string, longest = MAX_TEXT_LENGTH): string {
   if (typeof value !== "string" || value.length === 0) {
     throw new InvalidRequest(`${what} must be a non-empty string.`);
   }
-  if (value.length > MAX_TEXT_LENGTH) {
-    throw new InvalidRequest(`${what} is longer than ${MAX_TEXT_LENGTH} characters.`);
+  if (value.length > longest) {
+    throw new InvalidRequest(`${what} is longer than ${longest} characters.`);
   }
   return value;
 }
@@ -55,7 +56,7 @@ function parseBlock(block: unknown, role: AgentMessage["role"]): Block {
     return { type: "text", text: shortText(block.text, "Text") };
   }
   if (block.type === "tool_use" && role === "assistant" && isRecord(block.input)) {
-    shortText(JSON.stringify(block.input), "A tool input");
+    shortText(JSON.stringify(block.input), "A tool input", MAX_TOOL_INPUT_LENGTH);
     return {
       type: "tool_use",
       id: shortText(block.id, "A tool call id"),

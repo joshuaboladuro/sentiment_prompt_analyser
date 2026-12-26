@@ -1,0 +1,150 @@
+{
+  "ranOn": "2026-12-26",
+  "texts": 5427,
+  "macroF1": 0.3836,
+  "all": {
+    "named": 3365,
+    "agreed": 0.474
+  },
+  "whenPeopleSawOne": {
+    "named": 2724,
+    "agreed": 0.5855
+  },
+  "byEmotion": [
+    {
+      "label": "gratitude",
+      "named": 271,
+      "agreed": 0.8967
+    },
+    {
+      "label": "love",
+      "named": 155,
+      "agreed": 0.7806
+    },
+    {
+      "label": "amusement",
+      "named": 235,
+      "agreed": 0.7319
+    },
+    {
+      "label": "joy",
+      "named": 64,
+      "agreed": 0.6094
+    },
+    {
+      "label": "fear",
+      "named": 56,
+      "agreed": 0.5714
+    },
+    {
+      "label": "sadness",
+      "named": 99,
+      "agreed": 0.5657
+    },
+    {
+      "label": "admiration",
+      "named": 421,
+      "agreed": 0.5629
+    },
+    {
+      "label": "disgust",
+      "named": 89,
+      "agreed": 0.5169
+    },
+    {
+      "label": "optimism",
+      "named": 112,
+      "agreed": 0.5089
+    },
+    {
+      "label": "remorse",
+      "named": 53,
+      "agreed": 0.4906
+    },
+    {
+      "label": "embarrassment",
+      "named": 21,
+      "agreed": 0.4286
+    },
+    {
+      "label": "anger",
+      "named": 138,
+      "agreed": 0.4058
+    },
+    {
+      "label": "caring",
+      "named": 100,
+      "agreed": 0.38
+    },
+    {
+      "label": "pride",
+      "named": 11,
+      "agreed": 0.3636
+    },
+    {
+      "label": "nervousness",
+      "named": 14,
+      "agreed": 0.3571
+    },
+    {
+      "label": "excitement",
+      "named": 76,
+      "agreed": 0.3553
+    },
+    {
+      "label": "desire",
+      "named": 54,
+      "agreed": 0.3519
+    },
+    {
+      "label": "confusion",
+      "named": 74,
+      "agreed": 0.3514
+    },
+    {
+      "label": "curiosity",
+      "named": 293,
+      "agreed": 0.3481
+    },
+    {
+      "label": "annoyance",
+      "named": 251,
+      "agreed": 0.3108
+    },
+    {
+      "label": "surprise",
+      "named": 85,
+      "agreed": 0.3059
+    },
+    {
+      "label": "disapproval",
+      "named": 236,
+      "agreed": 0.2924
+    },
+    {
+      "label": "approval",
+      "named": 267,
+      "agreed": 0.2921
+    },
+    {
+      "label": "realization",
+      "named": 72,
+      "agreed": 0.1667
+    },
+    {
+      "label": "relief",
+      "named": 6,
+      "agreed": 0.1667
+    },
+    {
+      "label": "disappointment",
+      "named": 95,
+      "agreed": 0.1474
+    },
+    {
+      "label": "grief",
+      "named": 17,
+      "agreed": 0.1176
+    }
+  ]
+}

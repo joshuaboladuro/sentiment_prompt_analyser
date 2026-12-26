@@ -44,7 +44,13 @@ export function OverTime({ timeline }: { timeline: Timeline }) {
   return (
     <Card aria-label="Over time">
       <Section title={`Over time, ${EACH[period]}`} info={info}>
-        <div className="mt-4 overflow-x-auto pb-1">
+        {/* Relative, so the text for screen readers scrolls with the bars and cannot widen the page. */}
+        <div
+          tabIndex={0}
+          role="group"
+          aria-label="Chart over time"
+          className="relative mt-4 overflow-x-auto pb-1"
+        >
           <ol className="flex min-w-full items-end gap-1.5">
             {buckets.map((bucket) => (
               <li

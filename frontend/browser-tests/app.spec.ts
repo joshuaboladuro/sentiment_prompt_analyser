@@ -47,3 +47,20 @@ test("loads the example messages into the library's database", async ({ page }) 
 
   await expect(lab).toContainText("30 passages");
 });
+
+test("keeps a long chart over time inside the page", async ({ page }) => {
+  await page.goto("/");
+  const batch = await openTab(page, "Batch");
+  const rows = ["2026-10-05,Loved it", "2026-10-14,Never again"];
+
+  await batch.locator("input[type=file]").setInputFiles({
+    name: "reviews.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(["date,review", ...rows].join("\n")),
+  });
+  await batch.getByRole("button", { name: "Analyse 2 messages" }).click();
+  await expect(batch.getByRole("group", { name: "Chart over time" })).toBeVisible();
+
+  const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(pageWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

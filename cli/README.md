@@ -30,10 +30,10 @@ spa examples/reviews.csv
   neutral      10   33.3%
   negative      7   23.3%
 
-Clearest emotions: admiration 8, disappointment 2, curiosity 2, sadness 1, gratitude 1
+Clearest emotions: admiration 8, disappointment 3, curiosity 2, sadness 1, gratitude 1
 
 Most negative:
-   99.4%  Stopped working after two days. Really disappointed.
+   94.3%  Stopped working after two days. Really disappointed.
    ...
 
 Wrote examples/reviews.scored.csv
@@ -81,6 +81,7 @@ more than one.
 
 - It loads the same ONNX files from `frontend/public/models`, so there is one copy of each model in the repo.
 - User names and links are masked before scoring, and percentages are rounded with the same largest remainder rule.
+- The scores are calibrated with the same temperature, read from `calibration.json` beside the model.
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
 
@@ -89,10 +90,10 @@ more than one.
 
 8 bit arithmetic is not identical on every runtime, so a score here can differ
 slightly from the one the browser shows for the same message. On the 45
-messages in [`examples/`](../examples), every label matched Chromium's. Across
-the two machines I compared on, the sentiment percentages were within 1.6
-points and the emotion percentages within 3.3, and one or two messages had an
-emotion just over its threshold on one side and just under it on the other.
+messages in [`examples/`](../examples), every label matched Chromium's when I
+last compared them. The sentiment percentages were within 1.0 point and the
+emotion percentages within 3.3, and two messages had an emotion just over its
+threshold on one side and just under it on the other.
 The themes came out the same for every message.
 
 ## Tests

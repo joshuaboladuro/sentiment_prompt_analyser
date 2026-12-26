@@ -17,7 +17,7 @@ export function TopicCheck() {
           {percent(1 / metrics.labels.length)} of the time.
         </>
       }
-      note="Checked on public requests from the Bitext support dataset. They only cover three of the seven topics. The other four, and intent and tone, have not been measured."
+      note="Checked on public requests from the Bitext support dataset. They only cover three of the seven topics. The other four, and tone, have not been measured."
     >
       <ShareList name="Right, by topic" shares={topics} />
     </EvalDetail>

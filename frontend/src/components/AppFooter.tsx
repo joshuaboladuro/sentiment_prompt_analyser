@@ -13,7 +13,7 @@ export function AppFooter() {
           <span className="font-medium">How accurate is it?</span>
           <span className="text-muted max-sm:hidden">
             {(metrics.accuracy * 100).toFixed(1)}% on {metrics.examples.toLocaleString("en-GB")}{" "}
-            public test tweets, and five more tests
+            public test tweets, and seven more tests
           </span>
           <ChevronDown
             size={18}

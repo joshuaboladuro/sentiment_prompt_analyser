@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import { MAX_OWN_LABELS, parseOwnLabels, type GroupReading } from "@/analysis/labels";
 import { formatTenths } from "@/analysis/percent";
+import intent from "@/evals/intent.json";
 import metrics from "../../public/models/labels/metrics.json";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Meter } from "./Meter";
@@ -113,7 +114,9 @@ export function LabelView({ requested, onRequest, readings, status, onOwnLabels 
       <a href={MEASURED_URL} target="_blank" rel="noreferrer" className={LINK}>
         how it was measured
       </a>
-      ). The other topics, intent and tone have not been measured, so read them as a guide.
+      ). Averaged over six kinds of public text it picked the right intent{" "}
+      {(intent.right * 100).toFixed(1)}% of the time. The other topics and tone have not been
+      measured, so read them as a guide.
     </>
   );
 

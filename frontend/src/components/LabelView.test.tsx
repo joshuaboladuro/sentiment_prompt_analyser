@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { expect, test, vi } from "vitest";
 import type { GroupReading } from "@/analysis/labels";
+import intent from "@/evals/intent.json";
 import metrics from "../../public/models/labels/metrics.json";
 import { LabelView } from "./LabelView";
 
@@ -78,11 +79,12 @@ test("passes on the labels the visitor typed", () => {
   expect(onOwnLabels).toHaveBeenCalledWith(["refund", "late delivery"]);
 });
 
-test("states the measured topic accuracy and says what was not measured", () => {
+test("states the measured accuracy and says what was not measured", () => {
   renderView({});
 
   const note = screen.getByText(/public customer support requests/).textContent;
   expect(note).toContain(`${(metrics.accuracy * 100).toFixed(1)}% of the time`);
   expect(note).toContain("12,952 public customer support requests");
-  expect(note).toContain("intent and tone have not been measured");
+  expect(note).toContain(`the right intent ${(intent.right * 100).toFixed(1)}% of the time`);
+  expect(note).toContain("other topics and tone have not been measured");
 });

@@ -1,6 +1,6 @@
 // Asks one model the study questions over and over, to see how far a score moves by chance.
 // Set MODEL_API_URL, then run it with the model's id and the name to save it under:
-// npm run eval:repeats -- <id> <name>
+// npm run eval:repeats -- <id> <name> <temperature the server uses>
 import { writeFile } from "node:fs/promises";
 import { scoreRepeats } from "../src/study/repeats";
 import { QUESTIONS } from "../src/study/study";
@@ -10,8 +10,10 @@ const RESULTS_FILE = "src/study/repeats.json";
 const TIMES = 10;
 
 async function main() {
-  const [model, name] = process.argv.slice(2);
-  if (!model || !name) throw new Error("Give a model id and a name.");
+  const [model, name, temperature] = process.argv.slice(2);
+  if (!model || !name || !temperature) {
+    throw new Error("Give a model id, a name and the temperature the server uses.");
+  }
 
   const letters: string[] = [];
   for (let run = 1; run <= TIMES; run++) {
@@ -23,6 +25,7 @@ async function main() {
   const results = {
     ranOn: new Date().toISOString().slice(0, 10),
     name,
+    temperature: Number(temperature),
     letters,
     ...scoreRepeats(letters, answers),
   };

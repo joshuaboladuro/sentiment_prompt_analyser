@@ -1,6 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import metrics from "../../public/models/sentiment/metrics.json";
-import { EVALS, EvalsView } from "./EvalsView";
+import { EVALS } from "./evalList";
+import { EvalsView } from "./EvalsView";
 import { AUTHOR_URL, REPO_URL } from "./links";
 
 const LINK = "underline underline-offset-2 hover:text-ink";

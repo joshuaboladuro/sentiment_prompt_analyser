@@ -229,3 +229,14 @@ test("a request to explain a message always fits in the box", () => {
   expect(explainRequest("It broke.")).toBe('Explain how this message reads and why: "It broke."');
   expect(explainRequest("x".repeat(MAX_TEXT_LENGTH))).toHaveLength(MAX_TEXT_LENGTH);
 });
+
+test("points out a figure in the answer that no step measured", async () => {
+  stubRoute({ status: "ready" }, answer("The group scores 0.5 overall.", 29));
+  renderPanel();
+  await screen.findByRole("button", { name: "Ask" });
+
+  askFor("How do these read?");
+
+  const note = await screen.findByText("Not measured:");
+  expect(note.parentElement?.textContent).toContain("0.5");
+});

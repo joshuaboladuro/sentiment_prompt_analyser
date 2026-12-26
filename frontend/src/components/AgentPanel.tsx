@@ -3,6 +3,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import { DEFAULT_MODEL, MODELS } from "@/agent/models";
+import { unmeasuredFigures } from "@/agent/numberCheck";
 import type { RestingReason } from "@/agent/protocol";
 import { runTool, type Analysers } from "@/agent/runTool";
 import { useAgent, type Availability, type Run, type ToolStep } from "@/agent/useAgent";
@@ -11,6 +12,7 @@ import { openStore } from "@/library/openStore";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { RESTING_DETAIL } from "./restingDetail";
+import { UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
 const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
@@ -51,7 +53,7 @@ const STEP_NAMES: Record<string, string> = {
 const MEASURE = "Measure without AI";
 
 const PRIVACY_WHEN_ASKING =
-  "Text leaves your browser here: your request and the tool results go to the model you picked, and this app stores nothing on a server. That model plans and writes. Every number is still measured by the small models in your browser.";
+  "Text leaves your browser here: your request and the tool results go to the model you picked, and this app stores nothing on a server. That model plans and writes. The numbers in the steps are measured by the small models in your browser, and a figure in the answer that no step measured is pointed out.";
 const PRIVACY_WHILE_RESTING =
   "While the AI is resting, nothing you type here leaves your browser. The small models on this page do the measuring. When the AI is back, this tab sends your request and the tool results to the model you pick, and this app stores nothing on a server.";
 
@@ -201,7 +203,11 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {runs.map((run, position) => (
               <div key={position} className="py-6 first:pt-0 last:pb-0">
-                <RunView run={run} labelStatus={labelStatus} />
+                <RunView
+                  run={run}
+                  sources={shownBefore(runs.slice(0, position + 1))}
+                  labelStatus={labelStatus}
+                />
               </div>
             ))}
           </div>
@@ -228,7 +234,18 @@ function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: bo
   );
 }
 
-function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
+/** Everything an answer may fairly quote a figure from: the requests and the steps so far. */
+function shownBefore(runs: Run[]): string[] {
+  return runs.flatMap(({ prompt, steps }) => [prompt, ...steps.map((step) => step.output ?? "")]);
+}
+
+interface RunViewProps {
+  run: Run;
+  sources: string[];
+  labelStatus: ModelStatus;
+}
+
+function RunView({ run, sources, labelStatus }: RunViewProps) {
   const { prompt, steps, outcome } = run;
   return (
     <div className="space-y-6">
@@ -257,6 +274,7 @@ function RunView({ run, labelStatus }: { run: Run; labelStatus: ModelStatus }) {
           <p className="whitespace-pre-wrap break-words leading-relaxed text-zinc-900 dark:text-zinc-100">
             {outcome.text}
           </p>
+          <UnmeasuredNote figures={unmeasuredFigures(outcome.text, sources)} />
         </div>
       )}
       {outcome?.status === "measured" && (

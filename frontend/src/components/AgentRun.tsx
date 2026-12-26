@@ -1,4 +1,5 @@
 import { unmeasuredFigures } from "@/agent/numberCheck";
+import { inputNames } from "@/agent/runTool";
 import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
@@ -79,7 +80,10 @@ interface StepRowProps {
 }
 
 function StepRow({ step, number, labelStatus }: StepRowProps) {
-  const inputs = Object.values(step.input).filter((value) => typeof value === "string");
+  // Read by name, because a model may write the inputs in any order.
+  const inputs = inputNames(step.name)
+    .map((name) => step.input[name])
+    .filter((value) => typeof value === "string");
   const waiting =
     step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
 

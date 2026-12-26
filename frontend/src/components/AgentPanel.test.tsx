@@ -276,3 +276,24 @@ test("says so when the messages could not be read", async () => {
 
   expect(await screen.findByText(/The messages could not be read/)).toBeTruthy();
 });
+
+test("shows a comparison with the original first, however the model wrote it", async () => {
+  const input = { after: "It is on its way.", before: "It is late." };
+  stubRoute(
+    { status: "ready" },
+    {
+      status: "ok",
+      content: [{ type: "tool_use", id: "call_1", name: "compare", input }],
+      stopReason: "tool_use",
+      visitorCallsLeft: 29,
+    },
+    answer("It is on its way.", 28),
+  );
+  renderPanel();
+  await screen.findByText(/The model chooses which tools to run/);
+
+  askFor("Make it kinder");
+
+  const step = (await screen.findByText("Compared the two versions")).parentElement!;
+  expect(step.textContent).toMatch(/It is late\..*It is on its way\./);
+});

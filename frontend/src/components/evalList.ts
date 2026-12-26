@@ -1,6 +1,7 @@
 import backed from "@/evals/backed.json";
 import claim from "@/evals/claim.json";
 import emotions from "@/evals/emotions.json";
+import english from "@/evals/english.json";
 import grounding from "@/evals/grounding.json";
 import intent from "@/evals/intent.json";
 import meaning from "@/evals/meaning.json";
@@ -17,6 +18,7 @@ import { ConfidenceCheck } from "./ConfidenceCheck";
 import { EmotionCheck } from "./EmotionCheck";
 import { GroundingCheck } from "./GroundingCheck";
 import { IntentCheck } from "./IntentCheck";
+import { LanguageCheck } from "./LanguageCheck";
 import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import { RewriteCheck } from "./RewriteCheck";
@@ -41,6 +43,12 @@ export const EVALS = [
     figure: `${(calibration.gap_after * 100).toFixed(1)} pts`,
     meaning: "off, on average",
     Detail: ConfidenceCheck,
+  },
+  {
+    name: "Other languages",
+    figure: percent(english.others.flagged),
+    meaning: "noticed",
+    Detail: LanguageCheck,
   },
   {
     name: "Emotions",

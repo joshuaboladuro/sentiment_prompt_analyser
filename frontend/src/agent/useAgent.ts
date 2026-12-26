@@ -56,7 +56,7 @@ function updateLast(runs: Run[], update: (run: Run) => Run): Run[] {
  * Runs one request at a time through the agent and keeps the conversation for the page.
  * The route is only contacted once the panel has been opened.
  */
-export function useAgent(open: boolean, runTool: RunTool) {
+export function useAgent(open: boolean, runTool: RunTool, model: string) {
   const [availability, setAvailability] = useState<Availability>({ state: "checking" });
   const [runs, setRuns] = useState<Run[]>([]);
   const [callsLeft, setCallsLeft] = useState<number | null>(null);
@@ -75,7 +75,7 @@ export function useAgent(open: boolean, runTool: RunTool) {
       setRuns((current) => [...current, { prompt, steps: [], outcome: null }]);
       const outcome = await runAgent(prompt, {
         previous: lastExchange(runs),
-        send: sendTurn,
+        send: (messages) => sendTurn(messages, model),
         runTool,
         onEvent(event) {
           if (event.type === "calls-left") setCallsLeft(event.count);
@@ -91,7 +91,7 @@ export function useAgent(open: boolean, runTool: RunTool) {
       );
       setRuns((current) => updateLast(current, (run) => ({ ...run, outcome })));
     },
-    [runs, runTool],
+    [runs, runTool, model],
   );
   const measure = useCallback(
     async (prompt: string, hasMessages: boolean) => {

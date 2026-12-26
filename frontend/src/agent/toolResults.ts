@@ -1,3 +1,4 @@
+import type { MemoryHit, PassageHit } from "@/library/store";
 import type { BatchSummary } from "@/analysis/batch";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
@@ -92,6 +93,22 @@ export function describeThemes(themes: ThemeSummary[], messageCount: number): st
     return `${index + 1}. ${name}: ${size} messages, ${describeScores(shares)} by top label. Typical: ${quote(typical)}`;
   });
   return [`Largest themes among the ${messageCount} loaded messages:`, ...lines].join("\n");
+}
+
+export function describePassages(hits: PassageHit[]): string {
+  if (hits.length === 0) {
+    return "The library is empty. The visitor can add text to it in the Model lab tab.";
+  }
+  const lines = hits.map(
+    ({ text, source, similarity }) => `${similarity.toFixed(3)} ${quote(text)} (from ${source})`,
+  );
+  return ["Closest passages in the library, with cosine similarity:", ...lines].join("\n");
+}
+
+export function describeMemories(hits: MemoryHit[]): string {
+  if (hits.length === 0) return "Nothing kept from earlier is about that.";
+  const lines = hits.map(({ question, answer }) => `${quote(question)} was answered: ${answer}`);
+  return ["Answers the visitor kept earlier:", ...lines].join("\n");
 }
 
 /** The route refuses a tool result longer than its text limit, so long ones are cut short. */

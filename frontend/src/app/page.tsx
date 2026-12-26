@@ -17,7 +17,7 @@ export default function Page() {
           <p className="mt-2 text-base text-zinc-500 dark:text-zinc-400 sm:mt-3 sm:text-lg">
             Type anything and see how positive, neutral and negative it reads, to one decimal place,
             with the emotions, intent, topic and tone behind it. Small open models do the scoring
-            inside your browser.
+            inside your browser, and a lab finds which language model answers best on your own text.
           </p>
         </div>
         <ThemeToggle />
@@ -51,8 +51,8 @@ export default function Page() {
           Source on GitHub
         </a>
         <span>
-          Scoring happens in your browser. Only the Ask AI tab sends text to a server, and nothing
-          is stored.
+          Scoring happens in your browser. Only the Chat and Model lab tabs send text to a server,
+          and this app stores none of it there.
         </span>
       </footer>
     </main>

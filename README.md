@@ -7,9 +7,13 @@ percentages for all three, which words drove the score and how each sentence
 scored. A small open model does the work inside your browser, so there is no
 server to wait for and scoring never sends your text anywhere.
 
-**Live app: https://sentiment-prompt-analyser.vercel.app**
+Then open the Model lab, add your own reviews, notes or documents, and race open
+and closed language models on the same question to see which one reads your text
+best, how fast, and for how much.
 
-[![Typing a two sentence message and watching the scores, the plain words summary, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment-prompt-analyser.vercel.app)
+**Live app: https://sentiment.joshuaboladuro.com**
+
+[![Typing a two sentence message and watching the scores, the plain words summary, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
 
 ## What it does
 
@@ -26,11 +30,14 @@ server to wait for and scoring never sends your text anywhere.
 - **Over time.** When an uploaded CSV has a date column beside the messages, the batch gets a chart with a bar per day, week or month: its height is how many messages arrived and its colours how they read, with the period that had the largest negative share named underneath. Dates need the year first, like 2026-10-05, because 04/05/2026 is a different day depending on the country. The downloaded CSV keeps each message's date in a date column.
 - **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split. A map under the themes places every message by meaning, coloured by sentiment, using the two principal components of the embeddings and stating how much of the spread they keep. Once grouped, the downloaded CSV gains a theme column. The grouping runs in the web worker with the models, so a thousand messages do not freeze the page.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser. Each result shows its cosine similarity and its own sentiment, and a summary counts the messages close to the search and splits them by label, with the line for what counts as close yours to move.
-- **Ask AI.** Ask in plain English for an explanation, a rewrite or a summary. Claude picks which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. Follow up questions carry the last answer, an Ask AI link on any message opens it with that message, and questions about messages loaded in Search are answered from the closest ones, quoted, with the same count of close messages the Search tab shows. Ask for a summary and it groups them into themes first. It rests politely when no key is set or the daily allowance is used, and while it rests a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
+- **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages. Pick the best one and a table builds up of how each model does on your own text. Seven of the models have open weights, from 3B to 26B, and three are closed, for comparison.
+- **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning and found through an HNSW index. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
+- **Memory.** An answer you keep is remembered with the meaning of its question, so a similar question later starts from it. You can see and forget each one.
+- **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. It can also search the messages loaded in Search, your library and the answers you kept. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Keyboard and screen reader friendly.** Tabs move with the arrow keys, every control shows its focus, text contrast is checked against WCAG AA in both themes, and motion is cut back when the device asks for that.
-- **Private by design.** No account, no API key, no tracking of what you type. Nothing is stored on a server, and only the Ask AI tab sends text to one.
+- **Private by design.** No account, no API key, no tracking of what you type. Only the Chat and Model lab tabs send text to a server, and this app stores none of it there.
 - **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install. Add `--themes` to group them by meaning too. `--report report.md` writes the same kind of report the Batch tab downloads. [`examples/reviews.report.md`](examples/reviews.report.md) is one it wrote for the example reviews.
 - **An HTTP API too.** A FastAPI backend serves a larger model for anyone who wants scores from code.
 
@@ -63,8 +70,9 @@ flowchart LR
   W --> M["Sentiment<br/>fine tuned MiniLM, 23.1 MB"]
   W --> E["Emotions and search<br/>MiniLM embeddings, 23.0 MB"]
   W -.->|"on request"| L["Intent, topic and tone<br/>zero shot xtremedistil, 25.6 MB"]
-  UI -.->|"Ask AI tab only"| R["/api/agent<br/>limits and daily cap"]
-  R --> CL["Claude API"]
+  UI --> DB["Postgres with pgvector<br/>PGlite, saved in the browser"]
+  UI -.->|"Chat and Model lab"| R["/api/agent and /api/answer<br/>limits and daily cap"]
+  R --> CL["AI Gateway<br/>open and closed models"]
   API["FastAPI backend<br/>twitter-roberta-base"] -.->|"optional, for use from code"| C["Your scripts"]
 ```
 
@@ -157,25 +165,27 @@ uvicorn api:app --reload --port 8000
 
 See [`backend/README.md`](backend/README.md) for examples and Docker.
 
-### The AI route (optional)
+### The AI routes (optional)
 
-`POST /api/agent` relays one capped request at a time to the Claude API, so a
-large model can plan and write while the small models in the browser do the
-measuring. The tools it may ask for (classify, emotions, labels, sentences,
-word impact, search, themes) run in the visitor's browser, not on the server. The Ask
-AI tab loops between the two for up to six model turns and shows each tool
-result on screen. Everything else works without it.
+Both routes relay capped requests through [Vercel AI
+Gateway](https://vercel.com/docs/ai-gateway), which gives every model on the
+list one address and one bill. Everything else works without them.
 
-It needs two settings on the host and answers "resting" until both are there:
+- `POST /api/answer` takes a model, a question, up to five passages and up to two earlier notes, and returns the answer with its time, tokens and cost. The Model lab calls it once for each model in a race.
+- `POST /api/agent` relays one turn of a chat. The tools the model may ask for run in the visitor's browser, not on the server. The Chat tab loops between the two for up to six turns.
 
-- `ANTHROPIC_API_KEY`, the key for the Claude API.
+They answer "resting" until the host has all of these:
+
+- A way to sign in to the gateway. On Vercel that is automatic. Anywhere else, set `AI_GATEWAY_API_KEY`.
+- `VISITOR_HASH_SECRET`, any long random string, used to hash visitor addresses.
 - A private [Vercel Blob](https://vercel.com/docs/vercel-blob) store connected to the project, which keeps the daily call counts.
 
 | Limit | Value |
 | --- | --- |
-| Model | `claude-haiku-5-5`, answers capped at 600 tokens |
-| Request | 12 messages, 8 blocks a message, 2,000 characters a block |
-| Per visitor | 30 calls a day |
+| Models | Only the ones in [`models.ts`](frontend/src/agent/models.ts), answers capped at 900 tokens |
+| Chat request | 12 messages, 8 blocks a message, 2,000 characters a block, 40,000 characters in all |
+| Lab question | 500 characters, 5 passages of 600, 2 notes of 1,500 |
+| Per visitor | 30 calls a day, so a race of three models uses three |
 | Everyone | 300 calls a day |
 
 A call is counted before it is made, and if it cannot be counted it is not
@@ -197,7 +207,7 @@ files from the repo.
 ## Project layout
 
 ```
-frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI route, its limits and the tool loop.
+frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI routes, their limits and the tool loop, src/library the vector database, memory and model races.
 cli/        Python command line tool that scores a file with the same model files.
 backend/    FastAPI server for scores over HTTP.
 examples/   Made up sample reviews and support messages to try it with.
@@ -212,9 +222,11 @@ training/   Scripts that fine tune, export and score the browser models.
 - **Word impact by removal, not attention.** Removing a word and scoring again treats the model as a black box. It shows what changed the score without claiming to read the model's reasoning, and it costs one extra pass per word, so it is capped at 60 words.
 - **Half the download for the same answers.** The zero shot model was trained in 16 bit floats but published as a 32 bit ONNX file of 51.1 MB, and its 8 bit file gave poor labels. `training/export_label_model.py` stores the weights as 16 bit with a cast back to 32 bit on load, which gives a 25.6 MB file whose logits match the original.
 - **Limits before features.** A public page that can call a paid API needs its ceiling built first. The agent route validates and counts every call before it reaches the model, uses a conditional write so two calls at once cannot both slip under the cap, and refuses to answer if its counter is unreachable.
-- **The large model plans, the small models measure.** Claude never states a score itself. It asks for a tool, the browser runs it and sends back one plain sentence of numbers, and the visitor sees that same sentence. A rewrite is scored again rather than described as better.
+- **The language model plans, the browser models measure.** The chat model is told never to state a score itself. It asks for a tool, the browser runs it and sends back one plain sentence of numbers, and the visitor sees that same sentence. A rewrite is scored again rather than described as better.
 - **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
 - **Themes without a language model.** Grouping is plain clustering over sentence embeddings, and a theme is named with the words it uses more than the other messages do. It is less polished than a written summary, but it runs on the device, gives the same answer every time and cannot make anything up.
+- **A vector database in the visitor's browser.** A hosted one would mean holding other people's documents. Running Postgres on their device gives the same SQL and the same index with nothing to look after. The cost is a one off download of a few megabytes, made only when the lab is opened, and a library that does not follow the visitor to another device. Two tabs cannot safely write to it at once, so the second one gets a temporary copy and says so.
+- **Backed, not correct.** The lab counts answer sentences whose embedding is within 0.5 cosine similarity of a passage. That catches a model wandering off the text, but a sentence can sit close to a passage and still get it wrong, so the page says it is not proof.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Contributing

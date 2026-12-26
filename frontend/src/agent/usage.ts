@@ -22,7 +22,9 @@ export type Claim =
   | { allowed: true; visitorCallsLeft: number }
   | { allowed: false; reason: "visitor-limit" | "daily-cap" };
 
-const WRITE_ATTEMPTS = 3;
+/** A race counts three calls at once, so several writes may have to take turns. */
+const WRITE_ATTEMPTS = 8;
+const LONGEST_WAIT_MS = 120;
 
 /**
  * Counts one call against the visitor and the day before it is made, so a call
@@ -42,6 +44,7 @@ export async function claimCall(store: UsageStore, day: string, visitor: string)
     if (await store.write(day, next, version)) {
       return { allowed: true, visitorCallsLeft: VISITOR_DAILY_CALLS - used - 1 };
     }
+    await new Promise((resolve) => setTimeout(resolve, Math.random() * LONGEST_WAIT_MS));
   }
   throw new Error("The usage counter was too busy to record this call.");
 }

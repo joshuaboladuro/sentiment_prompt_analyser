@@ -16,6 +16,7 @@ function analysers(overrides: Partial<Analysers> = {}): Analysers {
     embed: vi.fn(async () => [[1, 0]]),
     groupByMeaning: vi.fn(async (embeddings: number[][]) => groupByMeaning(embeddings)),
     searchIndex: null,
+    openLibrary: vi.fn(),
     ...overrides,
   };
 }

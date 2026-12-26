@@ -1,3 +1,4 @@
+const CACHE_FOR_A_DAY = [{ key: "Cache-Control", value: "public, max-age=86400" }];
 const CACHE_FOR_A_YEAR = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
 
 /** @type {import('next').NextConfig} */
@@ -31,6 +32,8 @@ const nextConfig = {
   headers: async () => [
     { source: "/models/:path*", headers: CACHE_FOR_A_YEAR },
     { source: "/ort/:path*", headers: CACHE_FOR_A_YEAR },
+    { source: "/pglite/:path*", headers: CACHE_FOR_A_DAY },
+    { source: "/pgvector/:path*", headers: CACHE_FOR_A_DAY },
   ],
 };
 

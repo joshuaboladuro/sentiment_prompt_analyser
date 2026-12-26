@@ -15,12 +15,12 @@ export async function restingReason(): Promise<RestingReason | null> {
 }
 
 /** Sends the conversation so far and returns the model's next turn. */
-export async function sendTurn(messages: AgentMessage[]): Promise<AgentResponse> {
+export async function sendTurn(messages: AgentMessage[], model: string): Promise<AgentResponse> {
   try {
     const response = await fetch(ROUTE, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ model, messages }),
     });
     return await response.json();
   } catch {

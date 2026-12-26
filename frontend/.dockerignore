@@ -1,5 +1,7 @@
 node_modules
 .next
 public/ort
+public/pglite
+public/pgvector
 .env*
 *.log

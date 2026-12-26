@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, type FormEvent } from "react";
+import { useCallback, useState, type FormEvent } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
+import { DEFAULT_MODEL, MODELS } from "@/agent/models";
 import type { RestingReason } from "@/agent/protocol";
 import { runTool, type Analysers } from "@/agent/runTool";
 import { useAgent, type Availability, type Run, type ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
+import { openStore } from "@/library/openStore";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
+import { RESTING_DETAIL } from "./restingDetail";
 import { waitingMessage } from "./waitingMessage";
 
 const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
@@ -41,24 +44,20 @@ const STEP_NAMES: Record<string, string> = {
   word_impact: "Measured each word",
   search: "Searched the loaded messages",
   themes: "Grouped the loaded messages into themes",
+  library: "Searched your library",
+  recall: "Looked through the answers you kept",
 };
 
 const MEASURE = "Measure without AI";
 
 const PRIVACY_WHEN_ASKING =
-  "This tab is the one place where text leaves your browser: your request and the tool results go to the Claude API to be answered, and nothing is stored on a server. Claude plans and writes. Every number is still measured by the small models in your browser.";
+  "Text leaves your browser here: your request and the tool results go to the model you picked, and this app stores nothing on a server. That model plans and writes. Every number is still measured by the small models in your browser.";
 const PRIVACY_WHILE_RESTING =
-  "While the AI is resting, nothing you type here leaves your browser. The small models on this page do the measuring. When the AI is back, this tab sends your request and the tool results to the Claude API to be answered, and nothing is stored on a server.";
+  "While the AI is resting, nothing you type here leaves your browser. The small models on this page do the measuring. When the AI is back, this tab sends your request and the tool results to the model you pick, and this app stores nothing on a server.";
 
-const RESTING_DETAIL: Record<RestingReason, string> = {
-  "not-configured": "No AI key has been added to this deployment yet.",
-  "visitor-limit": `You have used your ${VISITOR_DAILY_CALLS} AI calls for today. They come back at midnight UTC.`,
-  "daily-cap":
-    "Today's allowance of AI calls has been used by visitors. It comes back at midnight UTC.",
-  unavailable: "The AI service did not answer just now. Try again in a minute.",
-};
+const openLibrary = async () => (await openStore()).store;
 
-interface Props extends Analysers {
+interface Props extends Omit<Analysers, "openLibrary"> {
   /** Whether the tab is showing. The AI route is not contacted before it first is. */
   open: boolean;
   labelStatus: ModelStatus;
@@ -89,12 +88,15 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
         embed,
         groupByMeaning,
         searchIndex,
+        openLibrary,
       }),
     [classify, readEmotions, shareLabels, embed, groupByMeaning, searchIndex],
   );
+  const [model, setModel] = useState(DEFAULT_MODEL);
   const { availability, runs, callsLeft, ask, measure, startAgain } = useAgent(
     open,
     runBrowserTool,
+    model,
   );
 
   const running = runs.at(-1)?.outcome === null;
@@ -133,6 +135,23 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
             >
               {running ? "Working..." : measureOnly ? MEASURE : "Ask"}
             </button>
+            {!measureOnly && (
+              <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+                Model
+                <select
+                  value={model}
+                  onChange={(event) => setModel(event.target.value)}
+                  disabled={running}
+                  className="rounded-lg border border-zinc-200 bg-white px-2 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                >
+                  {MODELS.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {runs.length > 0 && !running && (
               <button type="button" onClick={startAgain} className={QUIET_BUTTON}>
                 Start again

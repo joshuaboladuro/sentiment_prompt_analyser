@@ -27,7 +27,7 @@ test("classify answers with all three shares", async () => {
   );
 });
 
-test("compare scores both versions and says how much of the meaning was kept", async () => {
+test("compare scores both versions and says how close they are in meaning", async () => {
   const classify = vi.fn(async () => [NEGATIVE, POSITIVE]);
   const embed = vi.fn(async () => [
     [1, 0],
@@ -45,7 +45,7 @@ test("compare scores both versions and says how much of the meaning was kept", a
     "Before: positive 10.0%, neutral 20.0%, negative 70.0%",
     "After: positive 80.0%, neutral 15.0%, negative 5.0%",
     "The second version reads 70.0 points more positive and 65.0 points less negative, which moves it from negative to positive.",
-    "Meaning kept: 0.800, where 1.000 means both say the same thing.",
+    "Close in meaning: 0.800, where 1.000 is as close as two texts get.",
   ]);
 });
 

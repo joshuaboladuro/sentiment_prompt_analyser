@@ -10,7 +10,10 @@ interface Props {
 export function Meter({ value, faded = false, className = "" }: Props) {
   const width = Math.min(Math.max(value, 0), 1) * 100;
   return (
-    <span aria-hidden className={`block h-1.5 overflow-hidden rounded-full bg-track ${className}`}>
+    <span
+      aria-hidden
+      className={`block h-1.5 overflow-hidden rounded-full bg-track transition-transform duration-200 group-hover:scale-y-175 ${className}`}
+    >
       <span
         className={`block h-full rounded-full transition-[width] duration-500 ${faded ? "bg-faint" : "bg-accent"}`}
         style={{ width: `${width}%` }}

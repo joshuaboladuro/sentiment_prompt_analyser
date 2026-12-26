@@ -65,7 +65,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
           aria-controls={panelId(id)}
           tabIndex={mode === id ? 0 : -1}
           onClick={() => onChange(id)}
-          className={`flex items-center whitespace-nowrap font-medium transition max-md:flex-col max-md:gap-1 max-md:py-2 max-md:text-[10.5px] md:gap-2 md:border-b-2 md:px-3 md:text-sm ${
+          className={`group flex items-center whitespace-nowrap font-medium transition max-md:flex-col max-md:gap-1 max-md:py-2 max-md:text-[10.5px] md:gap-2 md:border-b-2 md:px-3 md:text-sm ${
             mode === id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
           }`}
         >
@@ -73,7 +73,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
             size={17}
             strokeWidth={mode === id ? 2.4 : 1.8}
             aria-hidden
-            className="md:max-xl:hidden"
+            className="transition duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-12 group-hover:scale-125 motion-reduce:transform-none md:max-xl:hidden"
           />
           {name}
         </button>

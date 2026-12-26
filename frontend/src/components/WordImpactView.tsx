@@ -58,6 +58,7 @@ function ImpactBar({ impact }: { impact: number }) {
 export function WordImpactView({ words }: { words: WordImpact[] | null }) {
   // Held as the word itself, so a pick lapses once the text is measured again.
   const [picked, setPicked] = useState<WordImpact | null>(null);
+  const [pointed, setPointed] = useState<WordImpact | null>(null);
 
   if (!words) {
     return (
@@ -100,7 +101,9 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
               aria-pressed={word === picked}
               onClick={() => setPicked(word === picked ? null : word)}
               title={`${formatPoints(word.impact)} points ${direction(word.impact)}`}
-              className="max-w-full rounded-md px-1 py-1 aria-pressed:ring-2 aria-pressed:ring-muted"
+              onPointerEnter={() => setPointed(word)}
+              onPointerLeave={() => setPointed(null)}
+              className="max-w-full rounded-md px-1 py-1 transition-transform hover:-translate-y-1 hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-muted motion-reduce:transform-none"
               style={{ background: tint(word.impact, strongest) }}
             >
               {word.text}
@@ -112,7 +115,12 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
       {ranked.length > 0 && (
         <ul className="mt-4 space-y-2 text-sm">
           {ranked.map((word, index) => (
-            <li key={index} className="grid grid-cols-[1fr_1fr_4rem] items-center gap-3">
+            <li
+              key={index}
+              className={`-mx-2 grid grid-cols-[1fr_1fr_4rem] items-center gap-3 rounded-md px-2 py-0.5 transition ${
+                word === pointed ? "bg-sunken" : ""
+              }`}
+            >
               <span className="min-w-0 font-medium text-ink">{word.text}</span>
               <ImpactBar impact={word.impact / strongest} />
               <span className="text-right tabular-nums text-soft">

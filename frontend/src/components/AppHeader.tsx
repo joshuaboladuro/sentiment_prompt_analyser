@@ -14,7 +14,7 @@ export function AppHeader({ tabs, status }: Props) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-page">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <h1 className="flex items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-tight">
+        <h1 className="group flex items-center gap-2.5 whitespace-nowrap text-[15px] font-semibold tracking-tight">
           <Mark />
           <span className="md:max-lg:sr-only">Sentiment Prompt Analyser</span>
         </h1>
@@ -48,7 +48,16 @@ function Mark() {
   return (
     <svg viewBox="0 0 20 18" width="20" height="18" aria-hidden>
       {bars.map(({ x, height, color }) => (
-        <rect key={x} x={x} y={17 - height} width="4" height={height} rx="1.5" fill={color} />
+        <rect
+          key={x}
+          x={x}
+          y={17 - height}
+          width="4"
+          height={height}
+          rx="1.5"
+          fill={color}
+          className="origin-bottom transition duration-300 [transform-box:fill-box] group-hover:nth-1:scale-y-150 group-hover:nth-2:scale-y-50 group-hover:nth-3:scale-y-200 motion-reduce:transform-none"
+        />
       ))}
     </svg>
   );

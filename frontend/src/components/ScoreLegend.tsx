@@ -4,12 +4,15 @@ import { LABEL_STYLE } from "./labelStyle";
 
 interface Props {
   scores: Scores;
+  active?: Label | null;
+  /** Told which share the pointer is over, and null when it leaves. */
+  onActive?: (label: Label | null) => void;
   /** A second figure beside each share, such as how many messages it stands for. */
   detail?: (label: Label) => string;
 }
 
 /** All three shares to one decimal place, with the largest standing out. */
-export function ScoreLegend({ scores, detail }: Props) {
+export function ScoreLegend({ scores, active = null, onActive, detail }: Props) {
   const tenths = toTenths(scores);
   const top = topLabel(scores);
 
@@ -18,11 +21,15 @@ export function ScoreLegend({ scores, detail }: Props) {
       {LABELS.map((label) => (
         <div
           key={label}
-          className={`flex items-center gap-2.5 ${label === top ? "font-semibold text-ink" : "text-soft"}`}
+          onPointerEnter={() => onActive?.(label)}
+          onPointerLeave={() => onActive?.(null)}
+          className={`-mx-2 flex items-center gap-2.5 rounded-lg px-2 transition ${
+            active === label ? "bg-sunken" : ""
+          } ${label === top ? "font-semibold text-ink" : "text-soft"}`}
         >
           <span
             aria-hidden
-            className="size-2.5 rounded-full"
+            className={`size-2.5 rounded-full transition ${active === label ? "scale-150" : ""}`}
             style={{ background: LABEL_STYLE[label].color }}
           />
           <dt className="mr-auto">{LABEL_STYLE[label].name}</dt>

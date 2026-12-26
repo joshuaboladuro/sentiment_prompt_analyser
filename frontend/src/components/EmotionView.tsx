@@ -24,7 +24,7 @@ const INFO = (
 function EmotionRow({ emotion }: { emotion: Emotion }) {
   return (
     <li
-      className={`grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-sm ${
+      className={`group grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-sm ${
         emotion.detected ? "text-ink" : "text-muted"
       }`}
     >

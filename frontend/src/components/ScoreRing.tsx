@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { toTenths } from "@/analysis/percent";
-import { LABELS, type Scores } from "@/analysis/types";
+import { LABELS, type Label, type Scores } from "@/analysis/types";
 import { LABEL_STYLE } from "./labelStyle";
 
 const RADIUS = 70;
@@ -9,12 +9,15 @@ const TENTHS_IN_WHOLE = 1000;
 interface Props {
   /** Null draws an empty ring. */
   scores: Scores | null;
+  /** The share to pick out, with the others stepping back. */
+  active?: Label | null;
+  onActive?: (label: Label | null) => void;
   /** What sits in the middle. */
   children?: ReactNode;
 }
 
 /** The three shares as one ring, so the balance between them reads at a glance. */
-export function ScoreRing({ scores, children }: Props) {
+export function ScoreRing({ scores, active = null, onActive, children }: Props) {
   const tenths = scores && toTenths(scores);
   let drawn = 0;
 
@@ -34,16 +37,21 @@ export function ScoreRing({ scores, children }: Props) {
                 r={RADIUS}
                 fill="none"
                 stroke={LABEL_STYLE[label].color}
-                strokeWidth="13"
+                strokeWidth={active === label ? 18 : 13}
+                opacity={active && active !== label ? 0.3 : 1}
+                onPointerEnter={() => onActive?.(label)}
+                onPointerLeave={() => onActive?.(null)}
                 pathLength={TENTHS_IN_WHOLE}
                 strokeDasharray={`${tenths[label]} ${TENTHS_IN_WHOLE}`}
                 strokeDashoffset={-start}
-                className="transition-[stroke-dasharray,stroke-dashoffset] duration-500 ease-out"
+                className="transition-[stroke-dasharray,stroke-dashoffset,stroke-width,opacity] duration-500 ease-out"
               />
             );
           })}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center *:pointer-events-auto">
+        {children}
+      </div>
     </div>
   );
 }

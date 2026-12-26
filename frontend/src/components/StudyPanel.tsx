@@ -96,7 +96,7 @@ export function StudyPanel() {
 
 function Stat({ name, value, detail }: { name: string; value: string; detail: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="rounded-xl border border-line bg-surface p-4 transition duration-300 hover:-translate-y-1 hover:border-faint hover:shadow-lg hover:shadow-black/5 motion-reduce:transform-none">
       <dt className="text-sm text-muted">{name}</dt>
       <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
       <dd className="mt-1 text-xs text-muted">{detail}</dd>
@@ -125,7 +125,7 @@ function ResultsTable({ scores }: { scores: Score[] }) {
         </thead>
         <tbody>
           {scores.map(({ model, right, bySkill, medianMilliseconds, dollars }) => (
-            <tr key={model.id} className="border-t border-line">
+            <tr key={model.id} className="border-t border-line transition-colors hover:bg-sunken">
               <th className="whitespace-nowrap py-2 pr-3 text-left font-medium">
                 {model.name}
                 <span className="block text-xs font-normal text-muted">
@@ -163,7 +163,7 @@ function SkillCell({ right }: { right: number }) {
   const missed = QUESTIONS_PER_SKILL - right;
   return (
     <span
-      className={`block rounded py-2 text-center tabular-nums ${SHADES[Math.min(missed, SHADES.length - 1)]}`}
+      className={`block rounded py-2 text-center tabular-nums transition-transform hover:scale-110 motion-reduce:transform-none ${SHADES[Math.min(missed, SHADES.length - 1)]}`}
     >
       {right}
     </span>

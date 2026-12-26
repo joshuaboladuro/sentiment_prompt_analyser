@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { countEmotions, summarise, type BatchResult } from "@/analysis/batch";
+import type { Label } from "@/analysis/types";
 import { BatchTable } from "./BatchTable";
 import { Card } from "./Card";
 import { Meter } from "./Meter";
@@ -17,6 +18,7 @@ interface Props {
 
 export function BatchResults({ results, actions }: Props) {
   const { total, counts, shares } = summarise(results);
+  const [active, setActive] = useState<Label | null>(null);
   const emotions = countEmotions(results).slice(0, EMOTIONS_SHOWN);
 
   return (
@@ -28,11 +30,20 @@ export function BatchResults({ results, actions }: Props) {
       >
         <div className="grid items-center gap-8 py-2 md:grid-cols-2 md:gap-12">
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-            <ScoreRing scores={shares}>
-              <span className="text-3xl font-semibold tabular-nums">{total}</span>
-              <span className="text-sm text-muted">{total === 1 ? "message" : "messages"}</span>
+            <ScoreRing scores={shares} active={active} onActive={setActive}>
+              <span className="text-3xl font-semibold tabular-nums">
+                {active ? counts[active] : total}
+              </span>
+              <span className="text-sm text-muted">
+                {active ?? (total === 1 ? "message" : "messages")}
+              </span>
             </ScoreRing>
-            <ScoreLegend scores={shares} detail={(label) => `${counts[label]} of ${total}`} />
+            <ScoreLegend
+              scores={shares}
+              active={active}
+              onActive={setActive}
+              detail={(label) => `${counts[label]} of ${total}`}
+            />
           </div>
           {emotions.length > 0 && (
             <div>
@@ -41,7 +52,7 @@ export function BatchResults({ results, actions }: Props) {
                 {emotions.map(([label, count]) => (
                   <li
                     key={label}
-                    className="grid grid-cols-[7.5rem_1fr_2rem] items-center gap-3 text-sm"
+                    className="group grid grid-cols-[7.5rem_1fr_2rem] items-center gap-3 text-sm"
                   >
                     <span className="capitalize">{label}</span>
                     <Meter value={count / emotions[0][1]} />

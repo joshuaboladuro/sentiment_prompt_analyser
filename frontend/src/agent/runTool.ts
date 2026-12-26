@@ -121,7 +121,8 @@ const TOOLS: Record<string, Tool> = {
   },
   async library([query], { embed, openLibrary }) {
     const [vector] = await embed([query]);
-    return describePassages(await (await openLibrary()).searchPassages(vector, PASSAGES_RETURNED));
+    const library = await openLibrary();
+    return describePassages(await library.searchPassages(query, vector, PASSAGES_RETURNED));
   },
   async recall([query], { embed, openLibrary }) {
     const [vector] = await embed([query]);

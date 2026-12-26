@@ -55,8 +55,11 @@ const SCHEMA = `
     text text NOT NULL,
     embedding vector(384) NOT NULL
   );
+  ALTER TABLE passages ADD COLUMN IF NOT EXISTS
+    words tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED;
   CREATE INDEX IF NOT EXISTS passages_by_meaning
     ON passages USING hnsw (embedding vector_cosine_ops);
+  CREATE INDEX IF NOT EXISTS passages_by_words ON passages USING gin (words);
   CREATE TABLE IF NOT EXISTS memories (
     id serial PRIMARY KEY,
     question text NOT NULL,
@@ -74,6 +77,40 @@ const SCHEMA = `
     backed integer NOT NULL,
     won boolean NOT NULL DEFAULT false
   );
+`;
+
+/** How many passages each way of searching puts forward. */
+const CANDIDATES = 40;
+/** From the paper that introduced reciprocal rank fusion. It stops a single first place deciding the order. */
+const FUSION_OFFSET = 60;
+
+/**
+ * Ranks the passages by meaning and by shared words, then adds the two rankings up. Meaning finds
+ * a passage that is worded differently, words find the exact name or number that meaning blurs.
+ */
+const SEARCH = `
+  WITH question AS (
+    SELECT replace(plainto_tsquery('english', $1)::text, '&', '|')::tsquery AS words
+  ),
+  by_meaning AS (
+    SELECT id, row_number() OVER () AS place
+    FROM (SELECT id FROM passages ORDER BY embedding <=> $2 LIMIT ${CANDIDATES}) AS closest
+  ),
+  by_words AS (
+    SELECT id, row_number() OVER () AS place
+    FROM (
+      SELECT id FROM passages, question WHERE passages.words @@ question.words
+      ORDER BY ts_rank(passages.words, question.words) DESC, id LIMIT ${CANDIDATES}
+    ) AS closest
+  ),
+  fused AS (
+    SELECT id, sum(1.0 / (${FUSION_OFFSET} + place)) AS score
+    FROM (SELECT * FROM by_meaning UNION ALL SELECT * FROM by_words) AS placed
+    GROUP BY id
+  )
+  SELECT source, text, embedding::text AS embedding, 1 - (embedding <=> $2) AS similarity
+  FROM passages JOIN fused USING (id)
+  ORDER BY score DESC, similarity DESC LIMIT $3
 `;
 
 /** pgvector reads and writes a vector as text that is also valid JSON. */
@@ -107,12 +144,15 @@ export function createStore(database: Database) {
       await database.query("DELETE FROM passages WHERE source = $1", [name]);
     },
 
-    /** The passages closest in meaning to a question, closest first. */
-    async searchPassages(question: number[], limit: number): Promise<PassageHit[]> {
+    /** The passages that fit a question best, by its meaning and its words, best first. */
+    async searchPassages(
+      question: string,
+      embedding: number[],
+      limit: number,
+    ): Promise<PassageHit[]> {
       const { rows } = await database.query<Omit<PassageHit, "embedding"> & { embedding: string }>(
-        `SELECT source, text, embedding::text AS embedding, 1 - (embedding <=> $1) AS similarity
-         FROM passages ORDER BY embedding <=> $1 LIMIT $2`,
-        [toVector(question), limit],
+        SEARCH,
+        [question, toVector(embedding), limit],
       );
       return rows.map((row) => ({ ...row, embedding: JSON.parse(row.embedding) }));
     },

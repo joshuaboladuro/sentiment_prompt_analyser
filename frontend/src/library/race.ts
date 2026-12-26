@@ -33,7 +33,7 @@ export interface Evidence {
 
 type Embed = (texts: string[]) => Promise<number[][]>;
 
-/** Finds what the models are given: the closest passages, and earlier answers to a similar question. */
+/** Finds what the models are given: the best matching passages, and earlier answers to a similar question. */
 export async function gatherEvidence(
   question: string,
   store: Store,
@@ -42,7 +42,7 @@ export async function gatherEvidence(
 ): Promise<Evidence> {
   const [vector] = await embed([question]);
   return {
-    passages: await store.searchPassages(vector, PASSAGES_PER_QUESTION),
+    passages: await store.searchPassages(question, vector, PASSAGES_PER_QUESTION),
     memories: useMemory ? await store.recall(vector, RECALL_FROM, MEMORIES_PER_QUESTION) : [],
   };
 }

@@ -62,7 +62,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     name: "library",
     description:
-      "Find the passages closest in meaning to a query in the visitor's library, which holds the reviews, notes and documents they added in the Model lab tab.",
+      "Find the passages that best match a query, by meaning and by words, in the visitor's library, which holds the reviews, notes and documents they added in the Model lab tab.",
     input_schema: {
       type: "object",
       properties: { query: { type: "string", description: "What to look for." } },

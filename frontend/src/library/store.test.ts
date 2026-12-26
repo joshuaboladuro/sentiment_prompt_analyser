@@ -22,20 +22,61 @@ beforeAll(async () => {
 
 beforeEach(() => store.clear());
 
-test("finds the passages closest in meaning, closest first", async () => {
+test("finds the passages closest in meaning when no words are shared", async () => {
   await store.addPassages(
     "Reviews",
     ["Late again", "Great shoes", "Slow courier"],
     [direction(0), direction(5), direction(0, 0.6)],
   );
 
-  const hits = await store.searchPassages(direction(0), 2);
+  const hits = await store.searchPassages("delays", direction(0), 2);
 
   expect(hits.map((hit) => hit.text)).toEqual(["Late again", "Slow courier"]);
   expect(hits[0].similarity).toBeCloseTo(1);
   expect(hits[1].similarity).toBeCloseTo(0.8);
   expect(hits[0].embedding).toHaveLength(384);
 });
+
+test("puts a passage that shares the question's words above ones only a little closer in meaning", async () => {
+  await store.addPassages(
+    "Orders",
+    ["A parcel was sent back", "Order 4482 arrived broken", "The parcel came late"],
+    [direction(0, 0.1), direction(0, 0.3), direction(0, 0.2)],
+  );
+
+  const hits = await store.searchPassages("What happened to order 4482?", direction(0), 3);
+
+  expect(hits.map((hit) => hit.text)).toEqual([
+    "Order 4482 arrived broken",
+    "A parcel was sent back",
+    "The parcel came late",
+  ]);
+});
+
+test("still searches by meaning when the question has no words worth matching", async () => {
+  await store.addPassages("Reviews", ["Late again"], [direction(0)]);
+
+  expect(await store.searchPassages("Why is it so?", direction(0), 5)).toHaveLength(1);
+});
+
+test("adds word search to a library saved before it had one", async () => {
+  const older = await PGlite.create({ extensions: { vector } });
+  await older.exec(`
+    CREATE EXTENSION vector;
+    CREATE TABLE passages (
+      id serial PRIMARY KEY, source text NOT NULL, text text NOT NULL,
+      embedding vector(384) NOT NULL
+    );
+  `);
+  await older.query("INSERT INTO passages (source, text, embedding) VALUES ('Old', 'Late', $1)", [
+    JSON.stringify(direction(0)),
+  ]);
+
+  await createSchema(older);
+
+  const [hit] = await createStore(older).searchPassages("late", direction(5), 1);
+  expect(hit.source).toBe("Old");
+}, 60_000);
 
 test("lists sources with their size and removes one", async () => {
   await store.addPassages("Reviews", ["One", "Two"], [direction(0), direction(1)]);
@@ -53,7 +94,7 @@ test("stores text with quotes and commas as it was written", async () => {
   const awkward = `He said "never, ever {again}" and it's true\\`;
   await store.addPassages("Reviews", [awkward], [direction(0)]);
 
-  const [hit] = await store.searchPassages(direction(0), 1);
+  const [hit] = await store.searchPassages("true", direction(0), 1);
 
   expect(hit.text).toBe(awkward);
 });

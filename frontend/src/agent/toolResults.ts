@@ -113,7 +113,7 @@ export function describePassages(hits: PassageHit[]): string {
   const lines = hits.map(
     ({ text, source, similarity }) => `${similarity.toFixed(3)} ${quote(text)} (from ${source})`,
   );
-  return ["Closest passages in the library, with cosine similarity:", ...lines].join("\n");
+  return ["Best matching passages in the library, with cosine similarity:", ...lines].join("\n");
 }
 
 export function describeMemories(hits: MemoryHit[]): string {

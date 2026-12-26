@@ -4,6 +4,7 @@ import { FOLLOWS_FROM } from "@/analysis/claim";
 import { describeChange } from "@/analysis/compare";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
+import { looksForeign } from "@/analysis/language";
 import { describeNegation } from "@/analysis/negation";
 import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
 import type { SearchHit } from "@/analysis/search";
@@ -37,6 +38,17 @@ export function describeScores(scores: Scores): string {
   return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
 }
 
+/** The scores of one text, with a warning when they are for a language the model never learned. */
+export function describeResult({ text, scores }: SentimentResult): string {
+  return [describeScores(scores), ...languageWarning(text)].join("\n");
+}
+
+function languageWarning(...texts: string[]): string[] {
+  return texts.some(looksForeign)
+    ? ["This may not be in English, where these scores are close to a guess."]
+    : [];
+}
+
 /** Two versions of a text scored alike, so the change between them is measured in one step. */
 export function describeComparison(
   before: SentimentResult,
@@ -51,6 +63,7 @@ export function describeComparison(
     `Close in meaning: ${closeness.toFixed(3)}, where 1.000 is as close as two texts get.`,
     `Same point: ${percent(samePoint)}${samePoint < FOLLOWS_FROM ? `, so ${LOST_POINT}` : ""}.`,
     ...(negation ? [negation] : []),
+    ...languageWarning(before.text, after.text),
   ].join("\n");
 }
 

@@ -1,0 +1,42 @@
+{
+  "arabic": {
+    "tweets": 870,
+    "right": 0.3356,
+    "questioned": 0.9989
+  },
+  "english": {
+    "tweets": 870,
+    "right": 0.708,
+    "questioned": 0.0059
+  },
+  "french": {
+    "tweets": 870,
+    "right": 0.3621,
+    "questioned": 0.9672
+  },
+  "german": {
+    "tweets": 870,
+    "right": 0.4586,
+    "questioned": 0.9139
+  },
+  "hindi": {
+    "tweets": 870,
+    "right": 0.5,
+    "questioned": 0.5818
+  },
+  "italian": {
+    "tweets": 870,
+    "right": 0.3586,
+    "questioned": 0.9821
+  },
+  "portuguese": {
+    "tweets": 870,
+    "right": 0.3448,
+    "questioned": 0.9863
+  },
+  "spanish": {
+    "tweets": 870,
+    "right": 0.3529,
+    "questioned": 0.9943
+  }
+}

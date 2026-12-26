@@ -28,6 +28,15 @@ test("classify answers with all three shares", async () => {
   );
 });
 
+test("classify warns when the text is in a language the model never learned", async () => {
+  const text = "C'est vraiment nul, je ne reviendrai jamais.";
+
+  expect((await runTool("classify", { text }, analysers())).split("\n")).toEqual([
+    "positive 10.0%, neutral 20.0%, negative 70.0%",
+    "This may not be in English, where these scores are close to a guess.",
+  ]);
+});
+
 test("compare scores both versions and says whether they still say the same", async () => {
   const classify = vi.fn(async () => [NEGATIVE, POSITIVE]);
   const embed = vi.fn(async () => [

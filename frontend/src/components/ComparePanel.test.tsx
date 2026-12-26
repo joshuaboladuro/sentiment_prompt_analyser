@@ -125,3 +125,16 @@ test("fills in an example pair on request", () => {
   expect((screen.getByLabelText("First version") as HTMLTextAreaElement).value).not.toBe("");
   expect((screen.getByLabelText("Second version") as HTMLTextAreaElement).value).not.toBe("");
 });
+
+test("warns under a version that is not in English", async () => {
+  renderPanel({ classify: classifyByPoliteness });
+  await typeBothVersions();
+  expect(screen.queryByText("This may not be in English.")).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("Second version"), {
+    target: { value: "¿Podrías arreglar esto, por favor?" },
+  });
+  await act(() => vi.advanceTimersByTimeAsync(DEBOUNCE_MS));
+
+  expect(screen.getAllByText("This may not be in English.")).toHaveLength(1);
+});

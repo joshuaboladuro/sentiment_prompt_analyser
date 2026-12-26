@@ -160,3 +160,10 @@ def test_missing_models_folder_is_an_error(
 ) -> None:
     assert main([str(reviews), "--models", str(tmp_path)]) == 1
     assert "no models found" in capsys.readouterr().err
+
+
+def test_warns_that_another_language_is_not_scored_well(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["--text", "C'est vraiment nul, je ne reviendrai jamais."]) == 0
+    assert "This may not be in English" in capsys.readouterr().out

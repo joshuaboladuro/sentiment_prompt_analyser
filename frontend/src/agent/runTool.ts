@@ -18,7 +18,7 @@ import {
   describeMemories,
   describePassages,
   describeLabels,
-  describeScores,
+  describeResult,
   describeSentences,
   describeThemes,
   describeWordImpact,
@@ -64,7 +64,7 @@ export function inputNames(tool: string): string[] {
 const TOOLS: Record<string, Tool> = {
   async classify([text], { classify }) {
     const [scores] = await classify([text]);
-    return describeScores(scores);
+    return describeResult({ text, scores });
   },
   async compare([before, after], { classify, embed, shareLabels }) {
     const [scoresBefore, scoresAfter] = await classify([before, after]);

@@ -47,6 +47,14 @@ test("reads a CSV file and keeps each cell on one line", async () => {
   });
 });
 
+test("reads a CSV saved by Excel in the Windows encoding", async () => {
+  const bytes = Uint8Array.from("review\nIt\x92s broken\n", (char) => char.charCodeAt(0));
+
+  expect((await messagesFromFile(new File([bytes], "reviews.csv"))).messages).toEqual([
+    "It’s broken",
+  ]);
+});
+
 test("reads any other file one message per line", async () => {
   const file = new File(["review\n\nsecond\n"], "notes.txt");
 

@@ -1,5 +1,6 @@
 import { sortsIntoGroups, type GroupColumn } from "./breakdown";
 import { parseCsv } from "./csv";
+import { decodeText } from "./decodeText";
 import { parseDay } from "./timeline";
 
 const HEADER_NAMES = new Set([
@@ -87,7 +88,7 @@ export function messagesFromCsv(text: string): LoadedFile {
 
 /** Reads one message per line or per CSV row from a file the visitor picked. */
 export async function messagesFromFile(file: File): Promise<LoadedFile> {
-  const contents = await file.text();
+  const contents = decodeText(await file.arrayBuffer());
   if (!file.name.toLowerCase().endsWith(".csv")) {
     return { messages: messagesFromLines(contents), column: null, dates: null, groups: [] };
   }

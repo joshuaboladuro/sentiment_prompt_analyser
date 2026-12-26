@@ -114,6 +114,16 @@ def test_byte_order_mark_from_a_spreadsheet_export_is_ignored(tmp_path: Path) ->
     assert read_file(path).messages == ["Good"]
 
 
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252", "utf-16"])
+@pytest.mark.parametrize("name", ["reviews.csv", "reviews.txt"])
+def test_files_saved_by_excel_and_notepad_are_read(
+    tmp_path: Path, encoding: str, name: str
+) -> None:
+    path = tmp_path / name
+    path.write_bytes("It’s broken\nCafé was lovely\n".encode(encoding))
+    assert read_file(path).messages == ["It’s broken", "Café was lovely"]
+
+
 @pytest.mark.parametrize("text", ["=SUM(A1)", "+44 7700", "-1", "@name"])
 def test_formula_like_text_is_made_safe(text: str) -> None:
     assert neutralise_formula(text) == f"'{text}"

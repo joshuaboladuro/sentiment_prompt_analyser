@@ -1,4 +1,5 @@
 import { countEmotions, summarise, type BatchResult } from "./batch";
+import { worstGroupLine, type Breakdown } from "./breakdown";
 import { formatTenths, toTenths } from "./percent";
 import { themeNames, type Theme } from "./themes";
 import { periodName, worstPeriodLine, type Timeline } from "./timeline";
@@ -13,6 +14,8 @@ export interface ReportParts {
   themes: Theme[] | null;
   /** Null when the batch came without dates. */
   timeline: Timeline | null;
+  /** Left out when the batch came without a column to split it by. */
+  breakdown?: Breakdown | null;
 }
 
 function capitalise(word: string): string {
@@ -28,9 +31,13 @@ function splitOf(shares: Scores): string {
   return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
 }
 
-/** Line breaks and pipes would break a list item or a table cell, so they are taken out of a quote. */
+/** Line breaks and pipes would break a list item or a table cell. */
+function onOneLine(text: string): string {
+  return text.replace(/\s+/g, " ").replace(/\|/g, "\\|");
+}
+
 function quote(text: string): string {
-  return `"${text.replace(/\s+/g, " ").replace(/\|/g, "\\|")}"`;
+  return `"${onOneLine(text)}"`;
 }
 
 function splitSection(results: BatchResult[]): string[] {
@@ -92,6 +99,24 @@ function themeSection(results: BatchResult[], themes: Theme[]): string[] {
   ];
 }
 
+function groupSection({ column, groups, blank }: Breakdown): string[] {
+  const worstLine = worstGroupLine(groups);
+  return [
+    `## By ${onOneLine(column)}`,
+    "",
+    `| ${capitalise(onOneLine(column))} | Messages | ${LABELS.map(capitalise).join(" | ")} |`,
+    "| --- | ---: | ---: | ---: | ---: |",
+    ...groups.map(({ name, summary }) => {
+      const tenths = toTenths(summary.shares);
+      const shares = LABELS.map((label) => formatTenths(tenths[label])).join(" | ");
+      return `| ${onOneLine(name)} | ${summary.total} | ${shares} |`;
+    }),
+    ...(worstLine || blank > 0 ? [""] : []),
+    ...(worstLine ? [worstLine] : []),
+    ...(blank > 0 ? [`${countOf(blank)} left out because the ${column} was blank.`] : []),
+  ];
+}
+
 function timeSection(timeline: Timeline): string[] {
   const { buckets, period, undated } = timeline;
   return [
@@ -117,7 +142,7 @@ function timeSection(timeline: Timeline): string[] {
  * The batch written up as Markdown, to paste into a message or a document. It only repeats
  * figures the page already shows, and leaves out any section there is nothing to say in.
  */
-export function batchReport({ results, themes, timeline }: ReportParts): string {
+export function batchReport({ results, themes, timeline, breakdown }: ReportParts): string {
   const sections = [
     [
       "# Sentiment report",
@@ -128,6 +153,7 @@ export function batchReport({ results, themes, timeline }: ReportParts): string 
     emotionSection(results),
     strongestSection(results, "negative"),
     strongestSection(results, "positive"),
+    breakdown ? groupSection(breakdown) : [],
     themes ? themeSection(results, themes) : [],
     timeline ? timeSection(timeline) : [],
   ];

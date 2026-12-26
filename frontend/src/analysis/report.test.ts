@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import type { BatchResult } from "./batch";
+import { breakDown } from "./breakdown";
 import { batchReport } from "./report";
 import type { Timeline } from "./timeline";
 
@@ -118,4 +119,27 @@ test("keeps a message with a line break or a pipe on one line", () => {
   });
 
   expect(report).toContain('1. "Late \\| again and again" (negative 95.0%)');
+});
+
+test("tabulates the split of each group and names the most negative", () => {
+  const breakdown = breakDown(RESULTS, {
+    column: "team",
+    values: ["Post | parcels", "Phones", "", "Phones"],
+  });
+
+  const report = batchReport({ results: RESULTS, themes: null, timeline: null, breakdown });
+
+  expect(report).toContain(
+    [
+      "## By team",
+      "",
+      "| Team | Messages | Positive | Neutral | Negative |",
+      "| --- | ---: | ---: | ---: | ---: |",
+      "| Post \\| parcels | 1 | 0.0% | 0.0% | 100.0% |",
+      "| Phones | 2 | 50.0% | 0.0% | 50.0% |",
+      "",
+      "The largest negative share was in Post | parcels: 1 of 1 (100.0%).",
+      "1 message left out because the team was blank.",
+    ].join("\n"),
+  );
 });

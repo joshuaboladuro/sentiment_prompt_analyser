@@ -40,7 +40,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split. A map under the themes places every message by meaning, coloured by sentiment, using the two principal components of the embeddings and stating how much of the spread they keep. Once grouped, the downloaded CSV gains a theme column. The grouping runs in the web worker with the models, so a thousand messages do not freeze the page.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser. Each result shows its cosine similarity and its own sentiment, and a summary counts the messages close to the search and splits them by label, with the line for what counts as close yours to move.
 - **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages, with the ones that are not listed for you to check. Under the answers, each passage says which models cited it. Pick the best one and a table builds up of how each model does on your own text. Eight of the models have open weights and three are closed, for comparison.
-- **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning and found through an HNSW index. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
+- **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning, and a question is matched by meaning through an HNSW index and by its words through full text search, with the two rankings added up. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
 - **Memory.** An answer you keep is remembered with the meaning of its question, so a similar question later starts from it. You can see and forget each one.
 - **A language study.** Twenty models, thirteen of them with open weights, answered the same 64 questions about sarcasm, idioms, what a word refers to and what is left unsaid. See every score by skill, with time and cost, then try the questions yourself.
 - **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers, with scores drawn as bars. A rewrite is scored beside the original in one step, with how much of the meaning it kept, and one that reads worse gets another try. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. With nothing loaded yet, the two examples about messages load made up reviews first. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
@@ -157,13 +157,50 @@ Every number the app shows about itself comes from a test in this repo.
 | Honest percentages | Claimed confidence against how often it was right, on the same tweets | Average gap cut from 13.9 points to 4.1 |
 | Topic | 12,952 public customer support requests, seven topics | 72.5% right |
 | Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
+| Finding the right passage | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](#does-the-library-find-the-right-passage)) |
 | Answers from your text | Each sentence of a Model lab answer against the passages it was given | Shown on every answer |
 | Made up citations | Citations to a passage that was never given | Pointed out on the answer |
 | Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
 | Made up scores | Any score in a chat answer that no step measured | Gets a note under it |
 
-The first four run offline and can be repeated from [`training/`](training) and
-`npm run study`. The rest run live on each answer.
+The first five run offline and can be repeated from [`training/`](training),
+`npm run study` and `npm run eval:retrieval`. The rest run live on each answer.
+
+### Does the library find the right passage?
+
+An answer can only be as good as the passages it is given, so this measures the
+search on its own, with no language model involved. The questions are the 5,928
+answerable ones in the development set of
+[SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (CC BY-SA 4.0), about 35
+Wikipedia articles. The script splits, embeds and stores each article with the
+same code and model the app uses. A result counts as right when it comes from
+the question's own paragraph and holds one of the listed answers.
+
+| One document in the library | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
+| --- | --- | --- | --- | --- |
+| Meaning alone | 69.0% | 85.4% | 90.5% | 0.782 |
+| Meaning and words | 77.4% | 91.6% | 94.7% | 0.850 |
+
+| 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
+| --- | --- | --- | --- | --- |
+| Meaning alone | 66.2% | 81.9% | 87.0% | 0.752 |
+| Meaning and words | 75.1% | 89.0% | 92.7% | 0.827 |
+
+The library used to search by meaning alone. This test showed it missing
+passages that share an exact name or number with the question, so the search
+now adds a second ranking by shared words. The two are combined with reciprocal
+rank fusion at its usual setting of 60, which I did not tune on these questions.
+
+How far to trust it: people wrote these questions while looking at the passage,
+so they share more words with it than a real question might, and that favours
+word search. The embedding model saw other SQuAD questions in its training,
+though not this set. The larger library uses an approximate index, so its
+figures move by about 0.1 points between runs.
+
+```bash
+cd frontend
+npm run eval:retrieval
+```
 
 ## The language study
 

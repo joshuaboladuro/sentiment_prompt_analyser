@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { messagesFromLines } from "@/analysis/loadFile";
@@ -43,6 +43,8 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
     setMode("agent");
   };
 
+  const showMessageTab = useCallback(() => setMode("single"), []);
+
   const replaceSearchInput = (text: string, beside: Beside) => {
     setSearchInput(text);
     setSearchBeside(beside);
@@ -75,6 +77,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
             labelStatus={labelStatus}
             shareLabels={shareLabels}
             onAskAi={askAboutMessage}
+            onSharedLink={showMessageTab}
           />
         </ModePanel>
         <ModePanel mode="compare" active={mode}>

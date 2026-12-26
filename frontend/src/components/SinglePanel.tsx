@@ -33,6 +33,8 @@ interface Props {
   shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
   /** Opens the Ask AI tab with a request about the message. */
   onAskAi: (message: string) => void;
+  /** Called when a shared link is opened in a tab that already has the page. */
+  onSharedLink: () => void;
 }
 
 export function SinglePanel({
@@ -43,6 +45,7 @@ export function SinglePanel({
   labelStatus,
   shareLabels,
   onAskAi,
+  onSharedLink,
 }: Props) {
   const [text, setText] = useState("");
   const { result, error } = useLiveSentiment(text, classify);
@@ -54,6 +57,18 @@ export function SinglePanel({
     // Opening on an example shows what the page does before anyone has to type.
     setText(alreadyThere || MIXED_EXAMPLE);
   }, []);
+
+  useEffect(() => {
+    // Only the part after the # differs between shared links, so the browser does not load the page again.
+    const openSharedLink = () => {
+      const shared = readSharedText(window.location.hash, MAX_LENGTH);
+      if (!shared) return;
+      setText(shared);
+      onSharedLink();
+    };
+    window.addEventListener("hashchange", openSharedLink);
+    return () => window.removeEventListener("hashchange", openSharedLink);
+  }, [onSharedLink]);
 
   const words = useWordImpact(result?.overall ?? null, classify);
   const emotions = useReading(result?.overall.text ?? null, readEmotions);

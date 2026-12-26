@@ -24,6 +24,8 @@ DATE_HEADER_NAMES = {
     "timestamp",
     "datetime",
 }
+_DATE_WORDS = {"date", "time", "timestamp"}
+_WRITING_WORDS = {"created", "posted", "published", "submitted"}
 # Longer cells are more likely to be a message about a review than a header such as "Review Text".
 _LONGEST_HEADER_WORDS = 3
 # Ids, dates and ratings hold one word a row, so a column of messages has to beat this on average.
@@ -128,12 +130,17 @@ def _message_column(header: list[str], rows: list[list[str]]) -> int | None:
     return _wordiest_column(header, rows[1:])
 
 
-def _mentions_messages(name: str) -> bool:
-    """Whether a header mentions messages, as "Review Text" and "customer_comments" do."""
+def _header_words(name: str) -> set[str]:
+    """The words of a short header, so that "Review Text" and "reviewText" are alike."""
     spaced = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
     words = re.findall(r"[a-z]+", spaced.lower())
-    return len(words) <= _LONGEST_HEADER_WORDS and any(
-        word in HEADER_NAMES or word.removesuffix("s") in HEADER_NAMES for word in words
+    return set(words) if len(words) <= _LONGEST_HEADER_WORDS else set()
+
+
+def _mentions_messages(name: str) -> bool:
+    return any(
+        word in HEADER_NAMES or word.removesuffix("s") in HEADER_NAMES
+        for word in _header_words(name)
     )
 
 
@@ -162,7 +169,13 @@ def _date_column(header: list[str]) -> int | None:
 
 
 def _is_date_header(name: str) -> bool:
-    return re.sub(r"[ -]", "_", name.lower()) in DATE_HEADER_NAMES
+    """Take "Review Date" and "date_posted", but not a birth date or the date of an order."""
+    if re.sub(r"[ -]", "_", name.lower()) in DATE_HEADER_NAMES:
+        return True
+    words = _header_words(name)
+    return bool(words & _DATE_WORDS) and (
+        _mentions_messages(name) or bool(words & _WRITING_WORDS)
+    )
 
 
 def neutralise_formula(text: str) -> str:

@@ -63,6 +63,12 @@ def test_csv_reads_the_day_of_each_message_kept(tmp_path: Path) -> None:
     assert loaded.days == ["2026-01-04", None, None]
 
 
+@pytest.mark.parametrize("header", ["Review Date", "date_posted", "reviewTime"])
+def test_csv_reads_the_days_under_other_headers(tmp_path: Path, header: str) -> None:
+    contents = f"Birth Date,{header},review\n1990-01-01,2026-10-05,Awful\n"
+    assert read_file(_write(tmp_path, "data.csv", contents)).days == ["2026-10-05"]
+
+
 def test_csv_without_a_date_column_has_no_days(tmp_path: Path) -> None:
     path = _write(tmp_path, "data.csv", "review,stars\nGood,5\n")
     assert read_file(path).days is None

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
+from .breakdown import Breakdown, worst_group_line
 from .models import LABELS
 from .percent import format_tenths, share_tenths
 from .report import Scored
@@ -23,9 +24,13 @@ def _count_of(count: int) -> str:
     return f"{count} {'message' if count == 1 else 'messages'}"
 
 
+def _on_one_line(text: str) -> str:
+    """Line breaks and pipes would break a list item or a table cell."""
+    return _WHITESPACE.sub(" ", text).replace("|", "\\|")
+
+
 def _quote(text: str) -> str:
-    """Line breaks and pipes would break a list item, so they are taken out of a quote."""
-    return '"' + _WHITESPACE.sub(" ", text).replace("|", "\\|") + '"'
+    return f'"{_on_one_line(text)}"'
 
 
 def _split(results: list[Scored]) -> dict[str, tuple[int, str]]:
@@ -95,7 +100,32 @@ def _theme_section(results: list[Scored], themes: list[list[int]]) -> list[str]:
     return lines
 
 
-def markdown_report(results: list[Scored], themes: list[list[int]] | None) -> str:
+def _group_section(breakdown: Breakdown) -> list[str]:
+    column = _on_one_line(breakdown.column)
+    lines = [
+        f"## By {column}",
+        "",
+        f"| {_capitalise(column)} | Messages | {' | '.join(map(_capitalise, LABELS))} |",
+        "| --- | ---: | ---: | ---: | ---: |",
+    ]
+    for group in breakdown.groups:
+        shares = " | ".join(f"{percent}%" for percent in group.percents.values())
+        lines.append(f"| {_on_one_line(group.name)} | {group.total} | {shares} |")
+    notes = []
+    if worst_line := worst_group_line(breakdown.groups):
+        notes.append(worst_line)
+    if breakdown.blank:
+        notes.append(
+            f"{_count_of(breakdown.blank)} left out because the {breakdown.column} was blank."
+        )
+    return [*lines, "", *notes] if notes else lines
+
+
+def markdown_report(
+    results: list[Scored],
+    themes: list[list[int]] | None,
+    breakdown: Breakdown | None = None,
+) -> str:
     """Write the batch up as Markdown, leaving out any section there is nothing to say in."""
     sections = [
         [
@@ -108,6 +138,7 @@ def markdown_report(results: list[Scored], themes: list[list[int]] | None) -> st
         _emotion_section(results),
         _strongest_section(results, "negative"),
         _strongest_section(results, "positive"),
+        _group_section(breakdown) if breakdown else [],
         _theme_section(results, themes) if themes is not None else [],
     ]
     return "\n\n".join("\n".join(section) for section in sections if section) + "\n"

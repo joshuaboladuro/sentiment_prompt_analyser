@@ -32,6 +32,8 @@ class Loaded:
     messages: list[str]
     # The day of each message as YYYY-MM-DD, when the CSV has a date column.
     days: list[str | None] | None = None
+    # The value beside each message in the column asked for with ``by``, empty where blank.
+    groups: list[str] | None = None
 
 
 def parse_day(cell: str) -> str | None:
@@ -49,17 +51,19 @@ def parse_day(cell: str) -> str | None:
         return None
 
 
-def read_file(path: Path, column: str | None = None) -> Loaded:
+def read_file(path: Path, column: str | None = None, by: str | None = None) -> Loaded:
     """Read one message per line, or one per row for a .csv file.
 
     For a CSV the column whose header has a recognisable name is used, wherever
     it sits, and a date column beside it is read too. With no such header the
     first column is read and every row counts as a message. These are the same
-    rules as the web app. Pass ``column`` to pick a column by its header instead.
+    rules as the web app. Pass ``column`` to pick a column by its header instead,
+    and ``by`` to read the column the messages should be split by.
     """
     if path.suffix.lower() != ".csv":
-        if column:
-            raise ValueError("--column only applies to .csv files")
+        for option, value in (("--column", column), ("--by", by)):
+            if value:
+                raise ValueError(f"{option} only applies to .csv files")
         lines = path.read_text(encoding="utf-8-sig").splitlines()
         return Loaded([line.strip() for line in lines if line.strip()])
 
@@ -68,14 +72,26 @@ def read_file(path: Path, column: str | None = None) -> Loaded:
     header = [name.strip() for name in rows[0]] if rows else []
     named = _named_column(header, column) if column else _message_column(header)
     if named is None:
+        if by:
+            raise ValueError(
+                "--by needs a header row, use --column to say which one has the messages"
+            )
         return Loaded(_clean(row[0] for row in rows))
 
     kept = [row for row in rows[1:] if named < len(row) and row[named].strip()]
     dated = _date_column(header)
     days = None
     if dated is not None:
-        days = [parse_day(row[dated]) if dated < len(row) else None for row in kept]
-    return Loaded(_clean(row[named] for row in kept), days)
+        days = [parse_day(_cell(row, dated)) for row in kept]
+    groups = None
+    if by:
+        grouped = _named_column(header, by)
+        groups = [_cell(row, grouped) for row in kept]
+    return Loaded(_clean(row[named] for row in kept), days, groups)
+
+
+def _cell(row: list[str], index: int) -> str:
+    return row[index].strip() if index < len(row) else ""
 
 
 def _clean(cells: Iterable[str]) -> list[str]:

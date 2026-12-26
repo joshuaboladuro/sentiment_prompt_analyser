@@ -2,6 +2,7 @@
 
 spa reviews.csv
 spa reviews.csv --column review -o scored.csv
+spa reviews.csv --by product
 spa reviews.csv --themes
 spa reviews.csv --themes --report report.md
 spa --text "Thanks so much, the new update is brilliant"
@@ -14,6 +15,7 @@ import os
 import sys
 from pathlib import Path
 
+from .breakdown import break_down, summarise_groups
 from .files import Loaded, read_file, write_csv
 from .markdown import markdown_report
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
@@ -39,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
         "else the first)",
     )
     parser.add_argument(
+        "--by",
+        metavar="NAME",
+        help="CSV column to split the results by, by header, such as product or region",
+    )
+    parser.add_argument(
         "-o", "--output", type=Path, help="where to write the results (default: <file>.scored.csv)"
     )
     parser.add_argument("--no-emotions", action="store_true", help="skip the emotion model")
@@ -51,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--report",
         type=Path,
         metavar="FILE",
-        help="also write the summary as a Markdown report, with the themes when --themes is given",
+        help="also write the summary as a Markdown report, with the split and themes when --by and --themes are given",
     )
     parser.add_argument(
         "--models",
@@ -87,7 +94,7 @@ def score(
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    for option in ("themes", "report"):
+    for option in ("by", "themes", "report"):
         if getattr(args, option) and args.text is not None:
             print(f"spa: --{option} needs a file of messages, not --text", file=sys.stderr)
             return 1
@@ -96,7 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        loaded = Loaded([args.text]) if args.text is not None else read_file(args.file, args.column)
+        loaded = (
+            Loaded([args.text])
+            if args.text is not None
+            else read_file(args.file, args.column, args.by)
+        )
     except (OSError, ValueError) as error:
         print(f"spa: {error}", file=sys.stderr)
         return 1
@@ -121,12 +132,15 @@ def main(argv: list[str] | None = None) -> int:
     output = args.output or args.file.with_suffix(".scored.csv")
     write_csv(output, header, rows)
 
+    breakdown = break_down(results, args.by, loaded.groups) if loaded.groups else None
     print(summarise(results))
+    if breakdown:
+        print("\n" + summarise_groups(breakdown))
     if themes is not None:
         print("\n" + summarise_themes(texts, themes))
     print(f"\nWrote {output}")
     if args.report:
-        args.report.write_text(markdown_report(results, themes), encoding="utf-8")
+        args.report.write_text(markdown_report(results, themes, breakdown), encoding="utf-8")
         print(f"Wrote {args.report}")
     return 0
 

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import metrics from "../../public/models/sentiment/metrics.json";
-import { EVALS, EvalsView } from "./EvalsView";
+import { EVALS } from "./evalList";
+import { EvalsView } from "./EvalsView";
 
 test("opens on the sentiment test, with its figures from the file the scoring script writes", () => {
   render(<EvalsView />);

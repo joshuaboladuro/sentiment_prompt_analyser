@@ -1,5 +1,6 @@
 import { countEmotions, summarise, type BatchResult } from "./batch";
 import { worstGroupLine, type Breakdown } from "./breakdown";
+import { looksForeign } from "./language";
 import { formatTenths, toTenths } from "./percent";
 import { themeNames, type Theme } from "./themes";
 import { periodName, worstPeriodLine, type Timeline } from "./timeline";
@@ -60,6 +61,15 @@ function emotionSection(results: BatchResult[]): string[] {
     "## Most common emotions",
     "",
     ...emotions.map(([label, count]) => `- ${capitalise(label)}: ${countOf(count)}`),
+  ];
+}
+
+function languageNote(results: BatchResult[]): string[] {
+  const foreign = results.filter(({ text }) => looksForeign(text)).length;
+  if (foreign === 0) return [];
+  return [
+    "",
+    `${foreign} of ${results.length} may not be in English, where the scores are close to a guess.`,
   ];
 }
 
@@ -148,6 +158,7 @@ export function batchReport({ results, themes, timeline, breakdown }: ReportPart
       "# Sentiment report",
       "",
       `${countOf(results.length)} scored. Each one counts under its highest of positive, neutral and negative.`,
+      ...languageNote(results),
     ],
     splitSection(results),
     emotionSection(results),

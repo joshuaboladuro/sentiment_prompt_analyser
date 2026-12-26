@@ -1,6 +1,7 @@
 import { splitSentences } from "@/analysis/sentences";
 import { STOP_WORDS } from "@/analysis/words";
 import { withoutCitations } from "./citations";
+import { declines } from "./declines";
 
 /** A sentence counts as backed when at least this share of its words is in the passages. */
 export const BACKED_FROM = 0.5;
@@ -49,11 +50,15 @@ function tellingWords(text: string): Set<string> {
   );
 }
 
+/** Saying the passages leave something out is no claim, unless the sentence goes on to make one. */
+const onlyDeclines = (sentence: string) =>
+  declines(sentence) && !/\b(?:but|however|though|although)\b/i.test(sentence);
+
 /** The sentences of an answer that say something a passage could back. */
 export function checkableSentences(answer: string): string[] {
   return splitSentences(answer)
     .map((sentence) => sentence.replace(LIST_NUMBER, ""))
-    .filter((sentence) => tellingWords(sentence).size > 0);
+    .filter((sentence) => tellingWords(sentence).size > 0 && !onlyDeclines(sentence));
 }
 
 /**

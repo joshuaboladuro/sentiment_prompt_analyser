@@ -9,18 +9,9 @@ import { splitIntoPassages } from "../src/library/passages";
 import { createSchema, createStore, type Store } from "../src/library/store";
 import { MAX_PASSAGES } from "../src/library/useLibrary";
 import { openEmbedder, type Embed } from "./embedder";
+import { downloadArticles, type Article } from "./squad";
 
-const DATASET_REVISION = "eee5fdbf62f8613a7812b03419e6b29617b74fd1";
-const DATASET_URL = `https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/${DATASET_REVISION}/dataset/dev-v2.0.json`;
 const RESULTS_FILE = "src/evals/retrieval.json";
-
-interface Article {
-  title: string;
-  paragraphs: {
-    context: string;
-    qas: { question: string; is_impossible: boolean; answers: { text: string }[] }[];
-  }[];
-}
 
 interface LabelledDocument {
   title: string;
@@ -94,13 +85,10 @@ function fillLibrary(documents: LabelledDocument[]): LabelledDocument[] {
 }
 
 async function main() {
-  const response = await fetch(DATASET_URL);
-  if (!response.ok) throw new Error(`Could not download the questions: HTTP ${response.status}`);
-  const { data } = (await response.json()) as { data: Article[] };
-
+  const articles = await downloadArticles();
   const embed = await openEmbedder();
   const documents: LabelledDocument[] = [];
-  for (const article of data) documents.push(await label(article, embed));
+  for (const article of articles) documents.push(await label(article, embed));
 
   const database = await PGlite.create({ extensions: { vector } });
   await createSchema(database);

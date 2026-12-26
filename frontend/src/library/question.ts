@@ -50,6 +50,18 @@ function texts(value: unknown, what: string, most: number, longest: number): str
   return value;
 }
 
+/** The one message a model is sent, with the passages numbered so it can cite them. */
+export function writePrompt(question: string, passages: string[], memories: string[]): string {
+  const sections = [
+    `Passages:\n${passages.map((text, index) => `[${index + 1}] ${text}`).join("\n")}`,
+    ...(memories.length > 0
+      ? [`Earlier notes:\n${memories.map((text) => `- ${text}`).join("\n")}`]
+      : []),
+    `Question: ${question.trim()}`,
+  ];
+  return sections.join("\n\n");
+}
+
 /** Checks a request body and returns the model with the one message to send it. */
 export function parseQuestion(body: unknown): { model: Model; prompt: string } {
   const { model: id, question, passages, memories } = (body ?? {}) as Record<string, unknown>;
@@ -62,10 +74,5 @@ export function parseQuestion(body: unknown): { model: Model; prompt: string } {
   if (found.length === 0) throw new InvalidRequest("A question needs at least one passage.");
   const kept = texts(memories, "earlier notes", MEMORIES_PER_QUESTION, MAX_MEMORY_LENGTH);
 
-  const sections = [
-    `Passages:\n${found.map((text, index) => `[${index + 1}] ${text}`).join("\n")}`,
-    ...(kept.length > 0 ? [`Earlier notes:\n${kept.map((text) => `- ${text}`).join("\n")}`] : []),
-    `Question: ${question.trim()}`,
-  ];
-  return { model, prompt: sections.join("\n\n") };
+  return { model, prompt: writePrompt(question, found, kept) };
 }

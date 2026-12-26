@@ -1,6 +1,7 @@
 import backed from "@/evals/backed.json";
 import claim from "@/evals/claim.json";
 import emotions from "@/evals/emotions.json";
+import grounding from "@/evals/grounding.json";
 import intent from "@/evals/intent.json";
 import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
@@ -12,6 +13,7 @@ import sentiment from "../../public/models/sentiment/metrics.json";
 import { BackedCheck } from "./BackedCheck";
 import { ConfidenceCheck } from "./ConfidenceCheck";
 import { EmotionCheck } from "./EmotionCheck";
+import { GroundingCheck } from "./GroundingCheck";
 import { IntentCheck } from "./IntentCheck";
 import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
@@ -83,6 +85,12 @@ export const EVALS = [
     figure: percent(retrieval.oneDocument.meaningAndWords.recall[2]),
     meaning: "right passage found",
     Detail: RetrievalCheck,
+  },
+  {
+    name: "No answer",
+    figure: percent(grounding.runs[0].elsewhere.declined),
+    meaning: "off topic noticed",
+    Detail: GroundingCheck,
   },
   {
     name: "Made up text",

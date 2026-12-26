@@ -28,6 +28,15 @@ def test_normalise_masks_names_and_links() -> None:
     assert normalise("@sam see https://example.com/a?b=1 now") == "@user see http now"
 
 
+def test_normalise_keeps_emoji_apart_from_words() -> None:
+    assert normalise("This is awful😡") == "This is awful 😡 "
+    assert normalise("love❤️it") == "love ❤️ it"
+
+
+def test_an_emoji_does_not_hide_the_word_it_touches(sentiment: SentimentModel) -> None:
+    assert sentiment.score("This is awful😡")["negative"] > 0.9
+
+
 def test_scores_cover_three_labels_and_add_up_to_one(sentiment: SentimentModel) -> None:
     scores = sentiment.score("The parcel arrived on Tuesday.")
     assert tuple(scores) == LABELS

@@ -4,6 +4,7 @@ const MESSAGES = [
   { text: "Absolutely loved it, best meal in years.", label: "positive" },
   { text: "The parcel is due on Tuesday.", label: "neutral" },
   { text: "Third time it broke. I want my money back.", label: "negative" },
+  { text: "This is awful😡", label: "negative" },
 ];
 
 function readShares(result: string): number[] {

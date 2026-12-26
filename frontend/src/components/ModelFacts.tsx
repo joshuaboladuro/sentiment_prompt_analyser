@@ -1,5 +1,6 @@
 import { BackedCheck } from "./BackedCheck";
 import { ConfidenceCheck } from "./ConfidenceCheck";
+import { EmotionCheck } from "./EmotionCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import metrics from "../../public/models/sentiment/metrics.json";
 
@@ -41,6 +42,7 @@ export function ModelFacts() {
         . It was trained on English tweets, so scores for other languages are not reliable.
       </p>
       <ConfidenceCheck />
+      <EmotionCheck />
       <RetrievalCheck />
       <BackedCheck />
     </div>

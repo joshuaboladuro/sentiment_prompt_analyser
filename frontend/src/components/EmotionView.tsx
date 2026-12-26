@@ -1,25 +1,31 @@
 import type { ModelStatus } from "@/analysis/client";
-import { strongestEmotions, type Emotion } from "@/analysis/emotions";
+import { clearestEmotion, strongestEmotions, type Emotion } from "@/analysis/emotions";
 import { formatTenths } from "@/analysis/percent";
+import { ENOUGH_NAMED } from "@/evals/emotions";
+import evaluation from "@/evals/emotions.json";
 import { Meter } from "./Meter";
 import { Section } from "./Section";
+import { percent } from "./ShareList";
 import { waitingMessage } from "./waitingMessage";
 
 const SHOWN = 4;
-const MODEL_CARD_URL =
-  "https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx";
 
-const INFO = (
-  <>
-    Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are
-    below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test set, from
-    the{" "}
-    <a href={MODEL_CARD_URL} target="_blank" rel="noreferrer" className="underline">
-      model card
-    </a>
-    , so read these as a guide.
-  </>
+const agreedFor = new Map(
+  evaluation.byEmotion
+    .filter(({ named }) => named >= ENOUGH_NAMED)
+    .map(({ label, agreed }) => [label, agreed]),
 );
+
+/** Says how to read the scores and, when an emotion is named, how often people agreed with that one. */
+function describe(clearest: Emotion | null): string {
+  const agreed = clearest && agreedFor.get(clearest.label);
+  return [
+    "Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are below the level the model counts as present.",
+    `When this named an emotion for ${evaluation.all.named.toLocaleString("en-GB")} public comments, people had picked the same one ${percent(evaluation.all.agreed)} of the time.`,
+    ...(agreed ? [`For ${clearest.label} it was ${percent(agreed)}.`] : []),
+    "Read these as a guide.",
+  ].join(" ");
+}
 
 function EmotionRow({ emotion }: { emotion: Emotion }) {
   return (
@@ -56,7 +62,7 @@ export function EmotionView({ emotions, status }: Props) {
 
   const strongest = strongestEmotions(emotions, SHOWN);
   return (
-    <Section title="Emotions" info={INFO}>
+    <Section title="Emotions" info={describe(clearestEmotion(emotions))}>
       {!strongest.some((emotion) => emotion.detected) && (
         <p className="mb-3 text-sm text-soft">
           No clear emotion in this text. These are the closest.

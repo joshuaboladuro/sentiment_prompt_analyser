@@ -1,3 +1,5 @@
+import { rounded } from "./rounded";
+
 export const CUTOFFS = [1, 3, 5] as const;
 /** How far down the list a right passage still counts towards the mean reciprocal rank. */
 export const DEEPEST = 10;
@@ -7,9 +9,6 @@ export interface RetrievalScore {
   recall: number[];
   meanReciprocalRank: number;
 }
-
-const FIGURES_KEPT = 10_000;
-const rounded = (value: number) => Math.round(value * FIGURES_KEPT) / FIGURES_KEPT;
 
 /** Where the first right passage came, counting from 1, or null when none of the results was right. */
 export function firstRight(results: string[], right: ReadonlySet<string>): number | null {

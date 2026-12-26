@@ -23,6 +23,19 @@ function textTool(name: string, description: string): ToolDefinition {
 
 export const TOOLS: ToolDefinition[] = [
   textTool("classify", "Score a text as positive, neutral and negative. The three shares total 1."),
+  {
+    name: "compare",
+    description:
+      "Score an original text and a rewrite of it side by side. Answers with the three shares of each, what changed and how much of the meaning was kept.",
+    input_schema: {
+      type: "object",
+      properties: {
+        before: { type: "string", description: "The original text." },
+        after: { type: "string", description: "The rewritten text." },
+      },
+      required: ["before", "after"],
+    },
+  },
   textTool("emotions", "Score a text against 28 emotions, each from 0 to 1 on its own."),
   textTool("labels", "Read the intent, topic and tone of a text as shares of fixed label groups."),
   textTool("sentences", "Split a text into sentences and score the sentiment of each one."),
@@ -73,7 +86,7 @@ export const SYSTEM_PROMPT = [
   "Help with analysing, explaining, rewriting and summarising text the visitor gives you, and politely decline anything else.",
   "Never state a score from your own judgement. Call a tool to measure, and quote its numbers to one decimal place. Never average, combine or estimate a figure that no tool gave you.",
   "Ask for every tool you need in the same turn, because each turn uses up one of the visitor's calls for the day.",
-  "When you rewrite a text, score the original and the rewrite with a tool in one turn, so the change is measured rather than claimed.",
+  "When you rewrite a text, call compare once with the original and your rewrite, so the change is measured rather than claimed, and give the rewrite in your answer.",
   "When you answer from the visitor's loaded messages, search them first and quote the messages you relied on word for word.",
   "When asked to summarise the loaded messages or what they are about, group them into themes first.",
   "Answer in plain British English in under 150 words, as plain text without Markdown.",

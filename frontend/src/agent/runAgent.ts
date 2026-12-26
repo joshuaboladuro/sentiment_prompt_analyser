@@ -1,4 +1,4 @@
-import { MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
+import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
 import type { AgentResponse, RestingReason } from "./protocol";
 
@@ -72,7 +72,9 @@ export async function runAgent(
     if (turn.status === "invalid") return { status: "failed", message: turn.message };
     onEvent({ type: "calls-left", count: turn.visitorCallsLeft });
 
-    const calls = turn.content.filter(isToolUse);
+    // A model may ask for more tools at once than the route takes back in one message.
+    const content = turn.content.slice(0, MAX_BLOCKS_PER_MESSAGE);
+    const calls = content.filter(isToolUse);
     if (turn.stopReason !== "tool_use" || calls.length === 0) {
       const text = textOf(turn.content);
       return text
@@ -88,7 +90,7 @@ export async function runAgent(
       results.push({ type: "tool_result", tool_use_id: id, content: output });
     }
     messages.push(
-      { role: "assistant", content: replayable(turn.content) },
+      { role: "assistant", content: replayable(content) },
       { role: "user", content: results },
     );
   }

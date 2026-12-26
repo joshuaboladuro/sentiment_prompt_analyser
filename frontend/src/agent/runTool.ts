@@ -1,7 +1,7 @@
 import type { Emotion } from "@/analysis/emotions";
 import { summarise } from "@/analysis/batch";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
-import { atLeast, DEFAULT_MINIMUM, rank, type SearchIndex } from "@/analysis/search";
+import { atLeast, DEFAULT_MINIMUM, rank, similarity, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
 import type { Grouping } from "@/analysis/grouping";
 import { distinctiveWords } from "@/analysis/themes";
@@ -10,6 +10,7 @@ import { measureWordImpact } from "@/analysis/wordImpact";
 import type { Store } from "@/library/store";
 import { MAX_TEXT_LENGTH } from "./limits";
 import {
+  describeComparison,
   describeEmotions,
   describeHits,
   describeMatches,
@@ -44,41 +45,47 @@ export interface Analysers {
   openLibrary: () => Promise<Store>;
 }
 
-type Tool = (text: string, analysers: Analysers) => Promise<string>;
+type Tool = (inputs: string[], analysers: Analysers) => Promise<string>;
 
-/** Each tool takes its one string input under this name, or none at all. */
-const INPUT_NAME: Record<string, string | null> = {
-  search: "query",
-  library: "query",
-  recall: "query",
-  themes: null,
+/** The strings each tool is called with, in order. A tool not listed here takes one text. */
+const INPUT_NAMES: Record<string, string[]> = {
+  compare: ["before", "after"],
+  search: ["query"],
+  library: ["query"],
+  recall: ["query"],
+  themes: [],
 };
 
 const TOOLS: Record<string, Tool> = {
-  async classify(text, { classify }) {
+  async classify([text], { classify }) {
     const [scores] = await classify([text]);
     return describeScores(scores);
   },
-  async emotions(text, { readEmotions }) {
+  async compare([before, after], { classify, embed }) {
+    const [scoresBefore, scoresAfter] = await classify([before, after]);
+    const [vectorBefore, vectorAfter] = await embed([before, after]);
+    return describeComparison(scoresBefore, scoresAfter, similarity(vectorBefore, vectorAfter));
+  },
+  async emotions([text], { readEmotions }) {
     const [emotions] = await readEmotions([text]);
     return describeEmotions(emotions);
   },
-  async labels(text, { shareLabels }) {
+  async labels([text], { shareLabels }) {
     const [shares] = await shareLabels([text], BUILT_IN_GROUPS);
     return describeLabels(readGroups(BUILT_IN_GROUPS, shares));
   },
-  async sentences(text, { classify }) {
+  async sentences([text], { classify }) {
     const sentences = splitSentences(text);
     const scores = await classify(sentences);
     return describeSentences(
       sentences.map((sentence, index) => ({ text: sentence, scores: scores[index] })),
     );
   },
-  async word_impact(text, { classify }) {
+  async word_impact([text], { classify }) {
     const [scores] = await classify([text]);
     return describeWordImpact(await measureWordImpact(text, scores, classify));
   },
-  async search(query, { classify, embed, searchIndex }) {
+  async search([query], { classify, embed, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;
     const [vector] = await embed([query]);
     const ranked = rank(searchIndex, vector);
@@ -108,11 +115,11 @@ const TOOLS: Record<string, Tool> = {
     }
     return describeThemes(summaries, messages.length);
   },
-  async library(query, { embed, openLibrary }) {
+  async library([query], { embed, openLibrary }) {
     const [vector] = await embed([query]);
     return describePassages(await (await openLibrary()).searchPassages(vector, PASSAGES_RETURNED));
   },
-  async recall(query, { embed, openLibrary }) {
+  async recall([query], { embed, openLibrary }) {
     const [vector] = await embed([query]);
     const library = await openLibrary();
     return describeMemories(await library.recall(vector, MEMORY_MINIMUM, MEMORIES_RETURNED));
@@ -131,14 +138,19 @@ export async function runTool(
   const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
   if (!tool) return `There is no tool called ${name}.`;
 
-  const inputName = Object.hasOwn(INPUT_NAME, name) ? INPUT_NAME[name] : "text";
-  const value = inputName === null ? "" : input[inputName];
-  if (typeof value !== "string" || (inputName !== null && !value.trim())) {
-    return `This tool needs a ${inputName}.`;
+  const names = Object.hasOwn(INPUT_NAMES, name) ? INPUT_NAMES[name] : ["text"];
+  const inputs = names.map((inputName) => input[inputName]);
+  if (!inputs.every((value): value is string => typeof value === "string" && value.trim() !== "")) {
+    return `This tool needs: ${names.join(", ")}.`;
   }
 
   try {
-    return fitResult(await tool(value.trim().slice(0, MAX_TEXT_LENGTH), analysers));
+    return fitResult(
+      await tool(
+        inputs.map((value) => value.trim().slice(0, MAX_TEXT_LENGTH)),
+        analysers,
+      ),
+    );
   } catch (error) {
     return `The tool could not run: ${error instanceof Error ? error.message : String(error)}`;
   }

@@ -1,5 +1,6 @@
 import type { MemoryHit, PassageHit } from "@/library/store";
 import type { BatchSummary } from "@/analysis/batch";
+import { describeChange } from "@/analysis/compare";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
 import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
@@ -29,6 +30,16 @@ function percent(share: number): string {
 export function describeScores(scores: Scores): string {
   const tenths = toTenths(scores);
   return LABELS.map((label) => `${label} ${formatTenths(tenths[label])}`).join(", ");
+}
+
+/** Two versions of a text scored alike, so the change between them is measured in one step. */
+export function describeComparison(before: Scores, after: Scores, meaningKept: number): string {
+  return [
+    `Before: ${describeScores(before)}`,
+    `After: ${describeScores(after)}`,
+    describeChange(before, after),
+    `Meaning kept: ${meaningKept.toFixed(3)}, where 1.000 means both say the same thing.`,
+  ].join("\n");
 }
 
 export function describeEmotions(emotions: Emotion[]): string {

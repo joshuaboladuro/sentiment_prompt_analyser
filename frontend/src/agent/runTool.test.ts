@@ -27,6 +27,28 @@ test("classify answers with all three shares", async () => {
   );
 });
 
+test("compare scores both versions and says how much of the meaning was kept", async () => {
+  const classify = vi.fn(async () => [NEGATIVE, POSITIVE]);
+  const embed = vi.fn(async () => [
+    [1, 0],
+    [0.8, 0.6],
+  ]);
+
+  const result = await runTool(
+    "compare",
+    { before: "It is late.", after: "It is on its way." },
+    analysers({ classify, embed }),
+  );
+
+  expect(classify).toHaveBeenCalledWith(["It is late.", "It is on its way."]);
+  expect(result.split("\n")).toEqual([
+    "Before: positive 10.0%, neutral 20.0%, negative 70.0%",
+    "After: positive 80.0%, neutral 15.0%, negative 5.0%",
+    "The second version reads 70.0 points more positive and 65.0 points less negative, which moves it from negative to positive.",
+    "Meaning kept: 0.800, where 1.000 means both say the same thing.",
+  ]);
+});
+
 test("emotions answers with the strongest emotions", async () => {
   expect(await runTool("emotions", { text: "It broke." }, analysers())).toMatch(
     /^anger 70\.0% \(clear\)/,
@@ -171,10 +193,11 @@ test("refuses a tool it does not have without touching a model", async () => {
 });
 
 test("asks for the input a tool needs", async () => {
-  expect(await runTool("classify", { text: "  " }, analysers())).toBe("This tool needs a text.");
-  expect(await runTool("search", { text: "refunds" }, analysers())).toBe(
-    "This tool needs a query.",
+  expect(await runTool("classify", { text: "  " }, analysers())).toBe("This tool needs: text.");
+  expect(await runTool("compare", { before: "It is late." }, analysers())).toBe(
+    "This tool needs: before, after.",
   );
+  expect(await runTool("search", { text: "refunds" }, analysers())).toBe("This tool needs: query.");
 });
 
 test("reports a failing model as a result instead of throwing", async () => {

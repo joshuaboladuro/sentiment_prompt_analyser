@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
+import { MAX_BLOCKS_PER_MESSAGE, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import { parseMessages, type AgentMessage, type Block } from "./messages";
 import type { AgentResponse } from "./protocol";
 import { runAgent, type AgentEvent } from "./runAgent";
@@ -181,4 +181,17 @@ test("a follow up stops a step sooner so the conversation still fits", async () 
 
   expect(send).toHaveBeenCalledTimes(MAX_STEPS - 1);
   expect(outcome).toMatchObject({ message: expect.stringContaining("5 steps") });
+});
+
+test("runs no more tools at once than the route takes back", async () => {
+  const eager = Array.from({ length: MAX_BLOCKS_PER_MESSAGE + 3 }, (_, index) =>
+    toolCall(`call_${index}`, "It broke."),
+  );
+  const { send, sent } = scripted(turn(eager, "tool_use"), ANSWER);
+  const run = hooks(send);
+
+  await runAgent("Score it every way you can", run);
+
+  expect(run.runTool).toHaveBeenCalledTimes(MAX_BLOCKS_PER_MESSAGE);
+  expect(() => parseMessages({ messages: sent[1] })).not.toThrow();
 });

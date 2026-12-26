@@ -1,7 +1,14 @@
 import type { Emotion } from "./emotions";
 import type { Grouping } from "./grouping";
 import type { LabelGroup } from "./labels";
-import type { AnalysisRequest, ModelName, Task, TaskOutput, WorkerMessage } from "./protocol";
+import type {
+  AnalysisRequest,
+  ModelName,
+  Task,
+  TaskOutput,
+  WorkerMessage,
+  WorkerRequest,
+} from "./protocol";
 import type { Scores } from "./types";
 
 export type ModelStatus =
@@ -10,8 +17,9 @@ export type ModelStatus =
   | { phase: "error"; message: string };
 
 export interface AnalysisClient {
-  classify(texts: string[]): Promise<Scores[]>;
-  readEmotions(texts: string[]): Promise<Emotion[][]>;
+  /** Aborting the signal rejects the request and tells the worker to stop working on it. */
+  classify(texts: string[], signal?: AbortSignal): Promise<Scores[]>;
+  readEmotions(texts: string[], signal?: AbortSignal): Promise<Emotion[][]>;
   embed(texts: string[]): Promise<number[][]>;
   shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]>;
   /** Clusters and maps embeddings in the worker, so a large batch cannot freeze the page. */
@@ -19,7 +27,15 @@ export interface AnalysisClient {
   dispose(): void;
 }
 
-type WorkerLike = Pick<Worker, "postMessage" | "addEventListener" | "terminate">;
+interface WorkerLike extends Pick<Worker, "addEventListener" | "terminate"> {
+  postMessage(request: WorkerRequest): void;
+}
+
+interface Options extends Pick<AnalysisRequest, "groups" | "vectors"> {
+  signal?: AbortSignal;
+}
+
+const CANCELLED = "The request was cancelled.";
 
 interface Pending {
   /** The model the request waits on, or null when it needs none. */
@@ -61,8 +77,10 @@ export function createAnalysisClient(
   function run<T extends Task>(
     task: T,
     texts: string[],
-    extra: Pick<AnalysisRequest, "groups" | "vectors"> = {},
+    { signal, ...extra }: Options = {},
   ): Promise<TaskOutput[T]> {
+    if (signal?.aborted) return Promise.reject(new Error(CANCELLED));
+
     const request: AnalysisRequest = { id: nextId++, task, texts, ...extra };
     return new Promise((resolve, reject) => {
       pending.set(request.id, {
@@ -72,6 +90,15 @@ export function createAnalysisClient(
         reject,
       });
       worker.postMessage(request);
+      signal?.addEventListener(
+        "abort",
+        () => {
+          if (!settle(request.id)) return;
+          worker.postMessage({ cancel: request.id });
+          reject(new Error(CANCELLED));
+        },
+        { once: true },
+      );
     });
   }
 
@@ -102,8 +129,8 @@ export function createAnalysisClient(
   });
 
   return {
-    classify: (texts) => run("classify", texts),
-    readEmotions: (texts) => run("emotions", texts),
+    classify: (texts, signal) => run("classify", texts, { signal }),
+    readEmotions: (texts, signal) => run("emotions", texts, { signal }),
     embed: (texts) => run("embed", texts),
     shareLabels: (texts, groups) => run("labels", texts, { groups }),
     groupByMeaning: (vectors) => run("themes", [], { vectors }),

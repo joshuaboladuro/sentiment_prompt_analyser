@@ -28,6 +28,13 @@ export interface AnalysisRequest {
   vectors?: number[][];
 }
 
+/** Tells the worker to give up on a request whose answer is no longer wanted. */
+export interface CancelRequest {
+  cancel: number;
+}
+
+export type WorkerRequest = AnalysisRequest | CancelRequest;
+
 export type WorkerMessage =
   | { type: "progress"; model: ModelName; loadedBytes: number; totalBytes: number }
   | { type: "ready"; model: ModelName }

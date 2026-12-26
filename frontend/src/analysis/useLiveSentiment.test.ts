@@ -25,7 +25,7 @@ test("scores the trimmed text once typing pauses", async () => {
   expect(classify).not.toHaveBeenCalled();
   await finishTyping();
 
-  expect(classify).toHaveBeenCalledWith(["lovely"]);
+  expect(classify).toHaveBeenCalledWith(["lovely"], expect.any(AbortSignal));
   expect(result.current.result).toEqual({
     overall: { text: "lovely", scores: POSITIVE },
     sentences: [],
@@ -38,11 +38,10 @@ test("scores each sentence alongside the whole text", async () => {
 
   await finishTyping();
 
-  expect(classify).toHaveBeenCalledWith([
-    "Loved it. Hated the queue.",
-    "Loved it.",
-    "Hated the queue.",
-  ]);
+  expect(classify).toHaveBeenCalledWith(
+    ["Loved it. Hated the queue.", "Loved it.", "Hated the queue."],
+    expect.any(AbortSignal),
+  );
   expect(result.current.result?.sentences).toEqual([
     { text: "Loved it.", scores: POSITIVE },
     { text: "Hated the queue.", scores: NEGATIVE },
@@ -59,7 +58,7 @@ test("only scores the latest text while the visitor is still typing", async () =
   await finishTyping();
 
   expect(classify).toHaveBeenCalledTimes(1);
-  expect(classify).toHaveBeenCalledWith(["lovely"]);
+  expect(classify).toHaveBeenCalledWith(["lovely"], expect.any(AbortSignal));
 });
 
 test("ignores an answer that arrives after the text has changed", async () => {
@@ -78,6 +77,20 @@ test("ignores an answer that arrives after the text has changed", async () => {
   await act(async () => answerFirst([POSITIVE]));
 
   expect(result.current.result?.overall).toEqual({ text: "awful", scores: NEGATIVE });
+});
+
+test("cancels the scoring of a text once the text changes", async () => {
+  const classify = vi.fn().mockReturnValue(new Promise<Scores[]>(() => {}));
+  const { rerender } = renderHook(({ text }) => useLiveSentiment(text, classify), {
+    initialProps: { text: "lovely" },
+  });
+  await finishTyping();
+  const signal: AbortSignal = classify.mock.calls[0][1];
+  expect(signal.aborted).toBe(false);
+
+  rerender({ text: "awful" });
+
+  expect(signal.aborted).toBe(true);
 });
 
 test("clears the result when the text is emptied", async () => {

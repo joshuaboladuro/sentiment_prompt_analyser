@@ -34,7 +34,6 @@ test("finds the passages closest in meaning when no words are shared", async () 
   expect(hits.map((hit) => hit.text)).toEqual(["Late again", "Slow courier"]);
   expect(hits[0].similarity).toBeCloseTo(1);
   expect(hits[1].similarity).toBeCloseTo(0.8);
-  expect(hits[0].embedding).toHaveLength(384);
 });
 
 test("puts a passage that shares the question's words above ones only a little closer in meaning", async () => {

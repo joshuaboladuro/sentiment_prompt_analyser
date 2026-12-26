@@ -3,18 +3,16 @@
 import { writeFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
-import { env, pipeline } from "@huggingface/transformers";
 import { rank } from "../src/analysis/search";
 import { DEEPEST, firstRight, scoreRanks } from "../src/evals/retrieval";
 import { splitIntoPassages } from "../src/library/passages";
 import { createSchema, createStore, type Store } from "../src/library/store";
 import { MAX_PASSAGES } from "../src/library/useLibrary";
+import { openEmbedder, type Embed } from "./embedder";
 
 const DATASET_REVISION = "eee5fdbf62f8613a7812b03419e6b29617b74fd1";
 const DATASET_URL = `https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/${DATASET_REVISION}/dataset/dev-v2.0.json`;
 const RESULTS_FILE = "src/evals/retrieval.json";
-
-type Embed = (text: string) => Promise<number[]>;
 
 interface Article {
   title: string;
@@ -29,16 +27,6 @@ interface LabelledDocument {
   passages: string[];
   embeddings: number[][];
   questions: { text: string; embedding: number[]; right: Set<string> }[];
-}
-
-async function openEmbedder(): Promise<Embed> {
-  env.allowRemoteModels = false;
-  env.localModelPath = "public/models/";
-  const extract = await pipeline("feature-extraction", "embeddings", { dtype: "q8" });
-  return async (text) => {
-    const embedding = await extract(text, { pooling: "mean", normalize: true });
-    return (embedding.tolist() as number[][])[0];
-  };
 }
 
 /** A passage is right when it comes from the question's own paragraph and holds one of its answers. */

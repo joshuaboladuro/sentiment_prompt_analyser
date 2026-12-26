@@ -1,4 +1,5 @@
 import { similarity } from "./search";
+import { STOP_WORDS } from "./words";
 
 /** Two groups merge while the average similarity between their messages is at least this. */
 export const MIN_SIMILARITY = 0.3;
@@ -6,15 +7,6 @@ export const MIN_SIMILARITY = 0.3;
 export const MIN_THEME_SIZE = 3;
 
 const MIN_WORD_LENGTH = 3;
-const STOP_WORDS = new Set(
-  (
-    "the and for but not you your yours with this that these those have has had was were are " +
-    "its it's i'm i've can could would should will just very really all any been being from " +
-    "they them their there here what when which who how why than then too also into out about " +
-    "after before again still even every some more most much our ours she her his him did does " +
-    "doing done got get one two"
-  ).split(" "),
-);
 
 export interface Theme {
   /** Positions of the messages in the theme, the most typical one first. */

@@ -21,7 +21,7 @@ function fakeStore(): Store {
       passages.length = 0;
     },
     searchPassages: async (_question, _embedding, limit) =>
-      passages.slice(0, limit).map((hit) => ({ ...hit, embedding: [1, 0], similarity: 0.9 })),
+      passages.slice(0, limit).map((hit) => ({ ...hit, similarity: 0.9 })),
     remember: async (question, answer) => {
       memories = [{ id: memories.length + 1, question, answer }, ...memories];
     },

@@ -1,3 +1,4 @@
+import { BackedCheck } from "./BackedCheck";
 import { ConfidenceCheck } from "./ConfidenceCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import metrics from "../../public/models/sentiment/metrics.json";
@@ -41,6 +42,7 @@ export function ModelFacts() {
       </p>
       <ConfidenceCheck />
       <RetrievalCheck />
+      <BackedCheck />
     </div>
   );
 }

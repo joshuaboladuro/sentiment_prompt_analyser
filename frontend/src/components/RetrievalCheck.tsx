@@ -1,11 +1,16 @@
 import { CUTOFFS, type RetrievalScore } from "@/evals/retrieval";
 import results from "@/evals/retrieval.json";
-import { Meter } from "./Meter";
+import { percent, ShareList } from "./ShareList";
 
 const { oneDocument, fullLibrary } = results;
 
 const count = (value: number) => value.toLocaleString("en-GB");
-const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+const toShares = ({ recall }: RetrievalScore) =>
+  CUTOFFS.map((cutoff, index): [string, number] => [
+    cutoff === 1 ? "Came first" : `In the first ${cutoff}`,
+    recall[index],
+  ]);
 
 /** Shows how often the library finds the passage with the answer, from the file the eval script writes. */
 export function RetrievalCheck() {
@@ -26,40 +31,16 @@ export function RetrievalCheck() {
         </p>
       </div>
       <div className="space-y-4">
-        <Finds
+        <ShareList
           name="Meaning and words, as the library searches"
-          score={oneDocument.meaningAndWords}
+          shares={toShares(oneDocument.meaningAndWords)}
         />
-        <Finds name="Meaning alone" score={oneDocument.meaningOnly} faded />
+        <ShareList name="Meaning alone" shares={toShares(oneDocument.meaningOnly)} faded />
         <p className="text-xs text-muted">
           One document at a time, {oneDocument.documents} documents of about {oneDocument.passages}{" "}
           passages.
         </p>
       </div>
     </section>
-  );
-}
-
-function Finds({ name, score, faded }: { name: string; score: RetrievalScore; faded?: boolean }) {
-  return (
-    <div>
-      <h3 className="mb-2 text-xs font-medium text-ink">{name}</h3>
-      <dl className="space-y-2">
-        {CUTOFFS.map((cutoff, index) => (
-          <div
-            key={cutoff}
-            className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-xs tabular-nums"
-          >
-            <dt className="text-muted">{cutoff === 1 ? "Came first" : `In the first ${cutoff}`}</dt>
-            <dd className="contents">
-              <Meter value={score.recall[index]} faded={faded} />
-              <span className="text-right font-medium text-ink">
-                {percent(score.recall[index])}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   );
 }

@@ -158,13 +158,15 @@ Every number the app shows about itself comes from a test in this repo.
 | Topic | 12,952 public customer support requests, seven topics | 72.5% right |
 | Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
 | Finding the right passage | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](#does-the-library-find-the-right-passage)) |
+| Spotting a made up sentence | 5,713 sentences from 875 answers, marked by people | 73.2% of the made up ones flagged, and 28.4% of the sound ones ([details](#does-the-backed-count-notice-a-made-up-sentence)) |
 | Answers from your text | Each sentence of a Model lab answer against the passages it was given | Shown on every answer |
 | Made up citations | Citations to a passage that was never given | Pointed out on the answer |
 | Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
 | Made up scores | Any score in a chat answer that no step measured | Gets a note under it |
 
-The first five run offline and can be repeated from [`training/`](training),
-`npm run study` and `npm run eval:retrieval`. The rest run live on each answer.
+The first six can be repeated from [`training/`](training), `npm run study`,
+`npm run eval:retrieval` and `npm run eval:backed`. The rest run live on each
+answer.
 
 ### Does the library find the right passage?
 
@@ -200,6 +202,38 @@ figures move by about 0.1 points between runs.
 ```bash
 cd frontend
 npm run eval:retrieval
+```
+
+### Does the backed count notice a made up sentence?
+
+Beside each answer the Model lab counts how many sentences the passages back.
+This checks that count against people. [RAGTruth](https://github.com/ParticleMedia/RAGTruth)
+(MIT) holds answers that six language models wrote from three passages each,
+with every made up stretch marked by hand. The script takes the 875 test answers
+to questions, splits them as the app does, and calls a sentence made up when any
+part of it was marked.
+
+| 5,713 sentences, 366 made up | Made up, flagged | Sound, flagged | Made up when flagged |
+| --- | --- | --- | --- |
+| Closeness in meaning, at 0.5 | 32.5% | 21.9% | 9.2% |
+| Shared words, at half | 73.2% | 28.4% | 15.0% |
+
+The lab used to flag a sentence when its embedding was not close to any passage.
+This test showed that was only a little better than guessing: an invented detail
+about the right subject still sits close in meaning. The lab now flags a sentence
+when under half of its words are in any one passage, which catches more than twice
+as many. It also leaves out the bare list numbers it used to count as sentences.
+
+How far to trust it: a flag is a reason to look, not a verdict. Most flagged
+sentences are sound, because made up ones are rare and a good paraphrase uses
+its own words. A sentence can also use the right words and get the facts wrong.
+I chose shared words by looking at the other split of the dataset, where the
+test answers do not appear. The models are all from 2023, and newer ones may slip
+in other ways.
+
+```bash
+cd frontend
+npm run eval:backed
 ```
 
 ## The language study
@@ -392,7 +426,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
 - **Themes without a language model.** Grouping is plain clustering over sentence embeddings, and a theme is named with the words it uses more than the other messages do. It is less polished than a written summary, but it runs on the device, gives the same answer every time and cannot make anything up.
 - **A vector database in the visitor's browser.** A hosted one would mean holding other people's documents. Running Postgres on their device gives the same SQL and the same index with nothing to look after. The cost is a one off download of a few megabytes, made only when the lab is opened, and a library that does not follow the visitor to another device. Two tabs cannot safely write to it at once, so the second one gets a temporary copy and says so.
-- **Backed, not correct.** The lab counts answer sentences whose embedding is within 0.5 cosine similarity of a passage. That catches a model wandering off the text, but a sentence can sit close to a passage and still get it wrong, so the page says it is not proof.
+- **Backed, not correct.** The lab counts an answer sentence as backed when at least half of its words are in one passage. It is easy to check by eye and [caught more than closeness in meaning did](#does-the-backed-count-notice-a-made-up-sentence), but a sentence can use a passage's words and still get it wrong, so the page says it is not proof.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Contributing

@@ -77,7 +77,6 @@ export async function runLane(
   question: string,
   evidence: Evidence,
   store: Store,
-  embed: Embed,
 ): Promise<{ lane: Lane; callsLeft: number | null }> {
   const response = await send(toRequest(model, question, evidence));
   if (response.status !== "ok") {
@@ -86,10 +85,9 @@ export async function runLane(
 
   const { milliseconds, dollars, tokens, visitorCallsLeft } = response;
   const answer = plainCitations(response.answer);
-  const support = await measureSupport(
+  const support = measureSupport(
     answer,
-    evidence.passages.map((passage) => passage.embedding),
-    embed,
+    evidence.passages.map((passage) => passage.text),
   );
   const entryId = await store.addRaceEntry({
     model: model.id,

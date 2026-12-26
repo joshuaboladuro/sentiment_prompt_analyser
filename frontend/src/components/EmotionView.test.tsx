@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import type { Emotion } from "@/analysis/emotions";
+import evaluation from "@/evals/emotions.json";
 import { EmotionView } from "./EmotionView";
 
 const READY = { phase: "ready" } as const;
@@ -48,5 +49,15 @@ test("explains that the other scores still work when the emotion model fails", (
 
   expect(
     screen.getByText("The emotion model could not load. The scores above are not affected."),
+  ).toBeTruthy();
+});
+
+test("says how often people agreed with the emotion on show", () => {
+  render(<EmotionView emotions={GRATEFUL} status={READY} />);
+  fireEvent.click(screen.getByRole("button"));
+
+  const { agreed } = evaluation.byEmotion.find(({ label }) => label === "gratitude")!;
+  expect(
+    screen.getByText(new RegExp(`For gratitude it was ${(agreed * 100).toFixed(1)}%`)),
   ).toBeTruthy();
 });

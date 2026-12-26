@@ -20,7 +20,7 @@ export function ShareList({ name, shares, faded }: Props) {
             key={label}
             className="grid grid-cols-[6.5rem_1fr_3rem] items-center gap-3 text-xs tabular-nums"
           >
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-muted first-letter:uppercase">{label}</dt>
             <dd className="contents">
               <Meter value={share} faded={faded} />
               <span className="text-right font-medium text-ink">{percent(share)}</span>

@@ -36,3 +36,12 @@ test("keeps the number of a list item with its sentence", () => {
 test("does not lose a number with nothing after it", () => {
   expect(splitSentences("How many stars? 5.")).toEqual(["How many stars?", "5."]);
 });
+
+test("keeps a title with the name after it", () => {
+  expect(splitSentences("Dr. Smith was great. I saw Mrs. Lee too.\nAsk the Dr.\nBye.")).toEqual([
+    "Dr. Smith was great.",
+    "I saw Mrs. Lee too.",
+    "Ask the Dr.",
+    "Bye.",
+  ]);
+});

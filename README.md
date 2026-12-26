@@ -109,9 +109,9 @@ The default model is `sentence-transformers/all-MiniLM-L6-v2` fine tuned on the
 [TweetEval](https://huggingface.co/datasets/cardiffnlp/tweet_eval) sentiment
 task and quantised to 8 bit weights.
 
-| Model | Download | Accuracy | Macro recall |
-| --- | --- | --- | --- |
-| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB | 68.3% | 69.3% |
+| Model                            | Download | Accuracy | Macro recall |
+| -------------------------------- | -------- | -------- | ------------ |
+| MiniLM-L6 fine tuned, 8 bit ONNX | 23.1 MB  | 68.3%    | 69.3%        |
 
 Measured on the TweetEval sentiment test split with the same file the browser
 loads, one tweet at a time, which is how the app scores. Macro recall is the
@@ -122,23 +122,23 @@ Most of its mistakes involve a neutral tweet. It took positive for negative, or
 the other way round, in 190 of the 12,284, which is 1.5%.
 
 | People said | Read as positive | Read as neutral | Read as negative |
-| --- | --- | --- | --- |
-| Positive | 69.9% | 26.9% | 3.2% |
-| Neutral | 14.6% | 63.8% | 21.6% |
-| Negative | 2.9% | 23.0% | 74.1% |
+| ----------- | ---------------- | --------------- | ---------------- |
+| Positive    | 69.9%            | 26.9%           | 3.2%             |
+| Neutral     | 14.6%            | 63.8%           | 21.6%            |
+| Negative    | 2.9%             | 23.0%           | 74.1%            |
 
 On its own the model is too sure of itself: when it claimed 90% or more, it was
 right 82.0% of the time. One number, a temperature of 1.68 fitted on the
 separate validation split, evens that out without changing any label.
 
-| Top score | Right, model on its own | Right, calibrated |
-| --- | --- | --- |
-| 90% or more | 82.0% | 91.6% |
-| 80 to 90% | 65.9% | 79.5% |
-| 70 to 80% | 58.7% | 68.0% |
-| 60 to 70% | 51.8% | 60.1% |
-| 50 to 60% | 50.1% | 53.2% |
-| Under 50% | 44.6% | 45.6% |
+| Top score   | Right, model on its own | Right, calibrated |
+| ----------- | ----------------------- | ----------------- |
+| 90% or more | 82.0%                   | 91.6%             |
+| 80 to 90%   | 65.9%                   | 79.5%             |
+| 70 to 80%   | 58.7%                   | 68.0%             |
+| 60 to 70%   | 51.8%                   | 60.1%             |
+| 50 to 60%   | 50.1%                   | 53.2%             |
+| Under 50%   | 44.6%                   | 45.6%             |
 
 Weighted by how many tweets fall in each row, the gap between what the model
 claimed and how often it was right fell from 13.9 points to 4.1 on the test
@@ -159,19 +159,19 @@ Every number the app shows about itself comes from a test in this repo. Open
 
 ![Six figures side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
 
-| What is tested | How | Result |
-| --- | --- | --- |
-| Sentiment | 12,284 public test tweets the model never saw | 68.3% accuracy, 69.3% macro recall |
-| Honest percentages | Claimed confidence against how often it was right, on the same tweets | Average gap cut from 13.9 points to 4.1 |
-| Emotions | 5,427 public comments labelled by people | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion)) |
-| Topic | 12,952 public customer support requests, seven topics | 72.5% right |
-| Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
-| Finding the right passage | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage)) |
-| Spotting a made up sentence | 5,552 sentences from 875 answers, marked by people | 56.2% of the made up ones flagged, and 13.6% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence)) |
-| Answers from your text | Each sentence of a Model lab answer against the passages it was given | Shown on every answer |
-| Made up citations | Citations to a passage that was never given | Pointed out on the answer |
-| Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
-| Made up scores | Any score in a chat answer that no step measured | Gets a note under it |
+| What is tested              | How                                                                              | Result                                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sentiment                   | 12,284 public test tweets the model never saw                                    | 68.3% accuracy, 69.3% macro recall                                                                                                              |
+| Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                         |
+| Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                           |
+| Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                     |
+| Language understanding      | 64 questions on eight skills, put to 20 open and closed models                   | [The language study](#the-language-study)                                                                                                       |
+| Finding the right passage   | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                  |
+| Spotting a made up sentence | 5,552 sentences from 875 answers, marked by people                               | 56.2% of the made up ones flagged, and 13.6% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence)) |
+| Answers from your text      | Each sentence of a Model lab answer against the passages it was given            | Shown on every answer                                                                                                                           |
+| Made up citations           | Citations to a passage that was never given                                      | Pointed out on the answer                                                                                                                       |
+| Rewrites                    | The rewrite scored beside the original, with how much meaning it kept            | Shown on every rewrite                                                                                                                          |
+| Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                            |
 
 The first seven can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
@@ -281,12 +281,12 @@ cd frontend
 cp .env.example .env.local
 ```
 
-| Where the models run | `MODEL_API_URL` | Good for |
-| --- | --- | --- |
-| [OpenRouter](https://openrouter.ai) | `https://openrouter.ai/api/v1` | Open and closed models with one key |
-| [Hugging Face](https://huggingface.co/docs/inference-providers) | `https://router.huggingface.co/v1` | Open weight models, using your Hugging Face token |
-| [Baseten](https://docs.baseten.co/inference/model-apis/overview) | `https://inference.baseten.co/v1` | Open weight models, or one you deploy yourself |
-| Your own machine | `http://localhost:8000/v1` | Nothing leaves your computer and there is no key |
+| Where the models run                                             | `MODEL_API_URL`                    | Good for                                          |
+| ---------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------- |
+| [OpenRouter](https://openrouter.ai)                              | `https://openrouter.ai/api/v1`     | Open and closed models with one key               |
+| [Hugging Face](https://huggingface.co/docs/inference-providers)  | `https://router.huggingface.co/v1` | Open weight models, using your Hugging Face token |
+| [Baseten](https://docs.baseten.co/inference/model-apis/overview) | `https://inference.baseten.co/v1`  | Open weight models, or one you deploy yourself    |
+| Your own machine                                                 | `http://localhost:8000/v1`         | Nothing leaves your computer and there is no key  |
 
 To run one yourself, [vLLM](https://docs.vllm.ai) downloads the weights from
 Hugging Face and serves them in the same format.
@@ -320,13 +320,13 @@ random string and connect a private
 [Blob](https://vercel.com/docs/vercel-blob) store for the counts. Without both,
 the routes make no calls there, because nothing would be capping your bill.
 
-| Limit | Value |
-| --- | --- |
-| Models | Only the ones in [`models.ts`](frontend/src/agent/models.ts), answers capped at 900 tokens |
-| Chat request | 12 messages, 8 blocks a message, 2,000 characters a block, 40,000 characters in all |
-| Lab question | 500 characters, 5 passages of 600, 2 notes of 1,500 |
-| Per visitor | 30 calls a day, so a race of three models uses three |
-| Everyone | 300 calls a day |
+| Limit        | Value                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| Models       | Only the ones in [`models.ts`](frontend/src/agent/models.ts), answers capped at 900 tokens |
+| Chat request | 12 messages, 8 blocks a message, 2,000 characters a block, 40,000 characters in all        |
+| Lab question | 500 characters, 5 passages of 600, 2 notes of 1,500                                        |
+| Per visitor  | 30 calls a day, so a race of three models uses three                                       |
+| Everyone     | 300 calls a day                                                                            |
 
 A call is counted before it is made, and if it cannot be counted it is not
 made. Only counts are stored, against a daily hash of the caller's address.

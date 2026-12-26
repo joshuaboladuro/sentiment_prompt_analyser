@@ -12,21 +12,21 @@ comments of
 (CC BY 4.0), which come from Reddit and carry one or more of 28 labels each. It
 runs the app's own code on the model files the browser loads.
 
-| Rule for naming an emotion | Comments given one | People had picked the same | Right one named, where people saw any |
-| --- | --- | --- | --- |
-| Reaches its threshold, as the app used to do it | 3,365 | 47.4% | 41.7% |
-| Also beats no emotion, as it does now | 2,020 | 61.4% | 32.5% |
+| Rule for naming an emotion                      | Comments given one | People had picked the same | Right one named, where people saw any |
+| ----------------------------------------------- | ------------------ | -------------------------- | ------------------------------------- |
+| Reaches its threshold, as the app used to do it | 3,365              | 47.4%                      | 41.7%                                 |
+| Also beats no emotion, as it does now           | 2,020              | 61.4%                      | 32.5%                                 |
 
 The thresholds come from the model card, and on their own they let through
 emotions the model itself finds less likely than none. Leaving those out makes a
 named emotion more often right. The cost is in the last column: it misses more.
 
-| Agreed most | | Agreed least | |
-| --- | --- | --- | --- |
-| Gratitude | 89.7% | Annoyance | 38.3% |
-| Love | 78.1% | Curiosity | 44.2% |
-| Amusement | 75.7% | Approval | 44.4% |
-| Disgust | 62.9% | Remorse | 49.0% |
+| Agreed most |       | Agreed least |       |
+| ----------- | ----- | ------------ | ----- |
+| Gratitude   | 89.7% | Annoyance    | 38.3% |
+| Love        | 78.1% | Curiosity    | 44.2% |
+| Amusement   | 75.7% | Approval     | 44.4% |
+| Disgust     | 62.9% | Remorse      | 49.0% |
 
 So thanks and laughter can be trusted far more than annoyance. The second table
 leaves out emotions it named fewer than 50 times. Macro F1 over all 28 counts a
@@ -51,14 +51,14 @@ same code and model the app uses. A result counts as right when it comes from
 the question's own paragraph and holds one of the listed answers.
 
 | One document in the library | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
-| --- | --- | --- | --- | --- |
-| Meaning alone | 69.0% | 85.4% | 90.5% | 0.782 |
-| Meaning and words | 77.4% | 91.6% | 94.7% | 0.850 |
+| --------------------------- | ---------- | -------------- | -------------- | -------------------- |
+| Meaning alone               | 69.0%      | 85.4%          | 90.5%          | 0.782                |
+| Meaning and words           | 77.4%      | 91.6%          | 94.7%          | 0.850                |
 
 | 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
-| --- | --- | --- | --- | --- |
-| Meaning alone | 66.2% | 81.9% | 87.0% | 0.752 |
-| Meaning and words | 75.1% | 89.0% | 92.7% | 0.827 |
+| --------------------------------------------- | ---------- | -------------- | -------------- | -------------------- |
+| Meaning alone                                 | 66.2%      | 81.9%          | 87.0%          | 0.752                |
+| Meaning and words                             | 75.1%      | 89.0%          | 92.7%          | 0.827                |
 
 The library used to search by meaning alone. This test showed it missing
 passages that share an exact name or number with the question, so the search
@@ -85,10 +85,10 @@ with every made up stretch marked by hand. The script takes the 875 test answers
 to questions, splits them as the app does, and calls a sentence made up when any
 part of it was marked.
 
-| 5,552 sentences, 365 made up | Made up, flagged | Sound, flagged | Made up when flagged |
-| --- | --- | --- | --- |
-| Closeness in meaning, at 0.5 | 32.1% | 19.7% | 10.3% |
-| Shared words, at half, and no new numbers | 56.2% | 13.6% | 22.5% |
+| 5,552 sentences, 365 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
+| ----------------------------------------- | ---------------- | -------------- | -------------------- |
+| Closeness in meaning, at 0.5              | 32.1%            | 19.7%          | 10.3%                |
+| Shared words, at half, and no new numbers | 56.2%            | 13.6%          | 22.5%                |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail

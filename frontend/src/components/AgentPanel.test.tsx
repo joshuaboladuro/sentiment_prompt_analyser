@@ -3,6 +3,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { MAX_TEXT_LENGTH } from "@/agent/limits";
 import type { AgentResponse } from "@/agent/protocol";
+import type { SearchIndex } from "@/analysis/search";
 import { AgentPanel, explainRequest } from "./AgentPanel";
 
 const NEGATIVE = { positive: 0.05, neutral: 0.15, negative: 0.8 };
@@ -16,8 +17,14 @@ function stubRoute(check: object, ...turns: AgentResponse[]) {
   return fetchMock;
 }
 
-function Panel({ open }: { open: boolean }) {
+interface PanelProps {
+  open: boolean;
+  readMessages?: () => Promise<void>;
+}
+
+function Panel({ open, readMessages = async () => {} }: PanelProps) {
   const [prompt, setPrompt] = useState("");
+  const [index, setIndex] = useState<SearchIndex | null>(null);
   return (
     <AgentPanel
       open={open}
@@ -29,7 +36,11 @@ function Panel({ open }: { open: boolean }) {
       shareLabels={vi.fn()}
       embed={vi.fn()}
       groupByMeaning={vi.fn()}
-      searchIndex={null}
+      searchIndex={index}
+      onReadMessages={async () => {
+        await readMessages();
+        setIndex({ messages: ["Late", "Broken"], embeddings: [[1], [1]] });
+      }}
     />
   );
 }
@@ -239,4 +250,29 @@ test("points out a figure in the answer that no step measured", async () => {
 
   const note = await screen.findByText("Not measured:");
   expect(note.parentElement?.textContent).toContain("0.5");
+});
+
+test("loads messages for an example that asks about them, once", async () => {
+  stubRoute({ status: "ready" });
+  const readMessages = vi.fn(async () => {});
+  render(<Panel open readMessages={readMessages} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Explain a score" }));
+  expect(readMessages).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Summarise the themes" }));
+  expect(screen.getByRole("button", { name: "Ask" }).hasAttribute("disabled")).toBe(true);
+
+  expect(await screen.findByText(/2 messages are loaded in the Search tab/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Ask" }).hasAttribute("disabled")).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Ask about loaded messages" }));
+  expect(readMessages).toHaveBeenCalledTimes(1);
+});
+
+test("says so when the messages could not be read", async () => {
+  stubRoute({ status: "ready" });
+  render(<Panel open readMessages={() => Promise.reject(new Error("offline"))} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Summarise the themes" }));
+
+  expect(await screen.findByText(/The messages could not be read/)).toBeTruthy();
 });

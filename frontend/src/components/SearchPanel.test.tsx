@@ -16,11 +16,14 @@ function classifyByWord(texts: string[]) {
 }
 
 function SearchPanel({ embed }: { embed: Embed }) {
+  const [input, setInput] = useState("");
   const [index, setIndex] = useState<SearchIndex | null>(null);
   return (
     <ControlledSearchPanel
       embed={embed}
       classify={classifyByWord}
+      input={input}
+      onInput={setInput}
       index={index}
       onIndex={setIndex}
     />

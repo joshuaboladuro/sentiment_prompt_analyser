@@ -17,13 +17,14 @@ const HITS_PER_PAGE = 5;
 interface Props {
   embed: (texts: string[]) => Promise<number[][]>;
   classify: (texts: string[]) => Promise<Scores[]>;
-  /** Held by the app rather than here, so the Ask AI tab can search the same messages. */
+  /** The box and its index are held by the app, so the Chat tab can fill and search them too. */
+  input: string;
+  onInput: (input: string) => void;
   index: SearchIndex | null;
   onIndex: (index: SearchIndex | null) => void;
 }
 
-export function SearchPanel({ embed, classify, index, onIndex }: Props) {
-  const [input, setInput] = useState("");
+export function SearchPanel({ embed, classify, input, onInput, index, onIndex }: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
@@ -45,7 +46,7 @@ export function SearchPanel({ embed, classify, index, onIndex }: Props) {
 
   // An index only matches the messages it was built from, so any edit throws it away.
   const replaceInput = (text: string) => {
-    setInput(text);
+    onInput(text);
     setFileNote(null);
     onIndex(null);
     setShown(HITS_PER_PAGE);

@@ -2,11 +2,13 @@
 
 import { MotionConfig } from "framer-motion";
 import { useState } from "react";
-import type { SearchIndex } from "@/analysis/search";
+import { MAX_MESSAGES, messagesFromLines } from "@/analysis/batch";
+import { buildIndex, type SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { AgentPanel, explainRequest } from "./AgentPanel";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
+import { EXAMPLE_REVIEWS } from "./examples";
 import { LabPanel } from "./LabPanel";
 import { ModelProgress } from "./ModelProgress";
 import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
@@ -26,12 +28,22 @@ export function SentimentApp() {
     groupByMeaning,
   } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
+  const [searchInput, setSearchInput] = useState("");
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
   const [agentPrompt, setAgentPrompt] = useState("");
 
   const askAboutMessage = (message: string) => {
     setAgentPrompt(explainRequest(message));
     setMode("agent");
+  };
+
+  /** Reads what is waiting in the Search tab, or made up reviews when that is empty. */
+  const readMessages = async () => {
+    const waiting = messagesFromLines(searchInput);
+    if (waiting.length > MAX_MESSAGES) throw new Error("Too many messages to read at once.");
+    const messages = waiting.length > 0 ? waiting : EXAMPLE_REVIEWS;
+    setSearchIndex(await buildIndex(messages, embed));
+    setSearchInput(messages.join("\n"));
   };
 
   return (
@@ -70,6 +82,8 @@ export function SentimentApp() {
           <SearchPanel
             embed={embed}
             classify={classify}
+            input={searchInput}
+            onInput={setSearchInput}
             index={searchIndex}
             onIndex={setSearchIndex}
           />
@@ -86,6 +100,7 @@ export function SentimentApp() {
             embed={embed}
             groupByMeaning={groupByMeaning}
             searchIndex={searchIndex}
+            onReadMessages={readMessages}
           />
         </ModePanel>
         <ModePanel mode="lab" active={mode}>

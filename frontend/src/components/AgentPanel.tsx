@@ -14,7 +14,14 @@ import { Card } from "./Card";
 import { RESTING_DETAIL } from "./restingDetail";
 import { HEADING } from "./textStyle";
 
-const EXAMPLE_REQUESTS = [
+interface ExampleRequest {
+  name: string;
+  prompt: string;
+  /** Whether it asks about the messages loaded in the Search tab. */
+  aboutMessages?: boolean;
+}
+
+const EXAMPLE_REQUESTS: ExampleRequest[] = [
   {
     name: "Explain a score",
     prompt:
@@ -28,12 +35,17 @@ const EXAMPLE_REQUESTS = [
   {
     name: "Summarise the themes",
     prompt: "Summarise the main themes in the messages I loaded in the Search tab.",
+    aboutMessages: true,
   },
   {
     name: "Ask about loaded messages",
     prompt: "What are people unhappy about in the messages I loaded in the Search tab?",
+    aboutMessages: true,
   },
 ];
+
+/** Whether messages are being turned into vectors for a request about them. */
+type Reading = "idle" | "reading" | "failed";
 
 const MEASURE = "Measure without AI";
 
@@ -51,6 +63,8 @@ interface Props extends Omit<Analysers, "openLibrary"> {
   /** Held by the app so another tab can hand over a request to ask. */
   prompt: string;
   onPrompt: (prompt: string) => void;
+  /** Loads some messages, so a request about them works before the Search tab has been used. */
+  onReadMessages: () => Promise<void>;
 }
 
 /** A request to explain one message, short enough to fit in the box whatever the message. */
@@ -64,7 +78,14 @@ function canAsk(availability: Availability): boolean {
   return availability.state === "ready";
 }
 
-export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }: Props) {
+export function AgentPanel({
+  open,
+  labelStatus,
+  prompt,
+  onPrompt,
+  onReadMessages,
+  ...analysers
+}: Props) {
   const { classify, readEmotions, shareLabels, embed, groupByMeaning, searchIndex } = analysers;
   const runBrowserTool = useCallback(
     (name: string, input: Record<string, unknown>) =>
@@ -80,6 +101,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
     [classify, readEmotions, shareLabels, embed, groupByMeaning, searchIndex],
   );
   const [model, setModel] = useState(DEFAULT_MODEL);
+  const [reading, setReading] = useState<Reading>("idle");
   const { availability, runs, callsLeft, ask, measure, startAgain } = useAgent(
     open,
     runBrowserTool,
@@ -89,6 +111,18 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
   const running = runs.at(-1)?.outcome === null;
   const request = prompt.trim();
   const measureOnly = availability.state === "resting" && !canAsk(availability);
+
+  async function pick(example: ExampleRequest) {
+    onPrompt(example.prompt);
+    if (!example.aboutMessages || searchIndex || reading === "reading") return;
+    setReading("reading");
+    try {
+      await onReadMessages();
+      setReading("idle");
+    } catch {
+      setReading("failed");
+    }
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -117,7 +151,9 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
           <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
             <button
               type="submit"
-              disabled={!request || running || availability.state === "checking"}
+              disabled={
+                !request || running || reading === "reading" || availability.state === "checking"
+              }
               className={BUTTON}
             >
               {running ? "Working..." : measureOnly ? MEASURE : "Ask"}
@@ -159,7 +195,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
               <li key={example.name}>
                 <button
                   type="button"
-                  onClick={() => onPrompt(example.prompt)}
+                  onClick={() => pick(example)}
                   className="rounded-xl border border-zinc-200 px-3 py-1.5 text-left text-sm text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-zinc-50"
                 >
                   {example.name}
@@ -167,6 +203,9 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
               </li>
             ))}
           </ul>
+          <p role="status" className="mt-3 text-sm text-zinc-600 empty:hidden dark:text-zinc-300">
+            {describeLoaded(searchIndex?.messages.length ?? 0, reading)}
+          </p>
         </div>
 
         <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-400">
@@ -200,6 +239,14 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
       </Card>
     </div>
   );
+}
+
+function describeLoaded(count: number, reading: Reading): string | null {
+  if (reading === "reading") return "Reading the messages in your browser...";
+  if (count > 0)
+    return `${count} messages are loaded in the Search tab. Swap them for yours there.`;
+  if (reading === "failed") return "The messages could not be read. Check them in the Search tab.";
+  return null;
 }
 
 function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: boolean }) {

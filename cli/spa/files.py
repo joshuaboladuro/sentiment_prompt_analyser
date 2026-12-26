@@ -24,6 +24,10 @@ DATE_HEADER_NAMES = {
     "timestamp",
     "datetime",
 }
+# Longer cells are more likely to be a message about a review than a header such as "Review Text".
+_LONGEST_HEADER_WORDS = 3
+# Ids, dates and ratings hold one word a row, so a column of messages has to beat this on average.
+_MIN_WORDS_A_ROW = 2
 _LINE_BREAKS = re.compile(r"\s*\n\s*")
 _YEAR_FIRST = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 
@@ -68,9 +72,9 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
     """Read one message per line, or one per row for a .csv file.
 
     For a CSV the column whose header has a recognisable name is used, wherever
-    it sits, and a date column beside it is read too. With no such header the
-    first column is read and every row counts as a message. These are the same
-    rules as the web app. Pass ``column`` to pick a column by its header instead,
+    it sits, and failing that the column with the most words. A date column
+    beside it is read too. When nothing in the first row looks like a header,
+    every row counts as a message. These are the same rules as the web app. Pass ``column`` to pick a column by its header instead,
     and ``by`` to read the column the messages should be split by.
     """
     if path.suffix.lower() != ".csv":
@@ -83,13 +87,14 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
     with path.open(newline="", encoding=_encoding(path)) as handle:
         rows = [row for row in csv.reader(handle) if row]
     header = [name.strip() for name in rows[0]] if rows else []
-    named = _named_column(header, column) if column else _message_column(header)
+    named = _named_column(header, column) if column else _message_column(header, rows)
     if named is None:
         if by:
             raise ValueError(
                 "--by needs a header row, use --column to say which one has the messages"
             )
-        return Loaded(_clean(row[0] for row in rows))
+        wordiest = _wordiest_column(header, rows)
+        return Loaded(_clean(_cell(row, wordiest) for row in rows))
 
     kept = [row for row in rows[1:] if named < len(row) and row[named].strip()]
     dated = _date_column(header)
@@ -111,9 +116,39 @@ def _clean(cells: Iterable[str]) -> list[str]:
     return [_LINE_BREAKS.sub(" ", cell.strip()) for cell in cells if cell.strip()]
 
 
-def _message_column(header: list[str]) -> int | None:
+def _message_column(header: list[str], rows: list[list[str]]) -> int | None:
+    """The position of the column of messages, or None when the first row is not a header."""
     lowered = [name.lower() for name in header]
-    return next((index for index, name in enumerate(lowered) if name in HEADER_NAMES), None)
+    exact = next((index for index, name in enumerate(lowered) if name in HEADER_NAMES), None)
+    if exact is not None:
+        return exact
+    looks_like_header = _date_column(header) is not None or any(map(_mentions_messages, header))
+    if len(header) < 2 or not looks_like_header:
+        return None
+    return _wordiest_column(header, rows[1:])
+
+
+def _mentions_messages(name: str) -> bool:
+    """Whether a header mentions messages, as "Review Text" and "customer_comments" do."""
+    spaced = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
+    words = re.findall(r"[a-z]+", spaced.lower())
+    return len(words) <= _LONGEST_HEADER_WORDS and any(
+        word in HEADER_NAMES or word.removesuffix("s") in HEADER_NAMES for word in words
+    )
+
+
+def _wordiest_column(header: list[str], rows: list[list[str]]) -> int:
+    """The column with the most words, looking first at those whose header mentions messages."""
+    counts = [
+        0 if _is_date_header(name) else sum(len(_cell(row, index).split()) for row in rows)
+        for index, name in enumerate(header)
+    ]
+    likely = [
+        count if _mentions_messages(name) and count > len(rows) * _MIN_WORDS_A_ROW else 0
+        for name, count in zip(header, counts, strict=True)
+    ]
+    choices = likely if any(likely) else counts
+    return choices.index(max(choices)) if choices else 0
 
 
 def _named_column(header: list[str], column: str) -> int:
@@ -123,8 +158,11 @@ def _named_column(header: list[str], column: str) -> int:
 
 
 def _date_column(header: list[str]) -> int | None:
-    names = [re.sub(r"[ -]", "_", name.lower()) for name in header]
-    return next((index for index, name in enumerate(names) if name in DATE_HEADER_NAMES), None)
+    return next((index for index, name in enumerate(header) if _is_date_header(name)), None)
+
+
+def _is_date_header(name: str) -> bool:
+    return re.sub(r"[ -]", "_", name.lower()) in DATE_HEADER_NAMES
 
 
 def neutralise_formula(text: str) -> str:

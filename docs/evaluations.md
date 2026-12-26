@@ -363,6 +363,49 @@ cd frontend
 MODEL_API_URL=http://localhost:8080/v1 npm run eval:tools -- model-id "Model name"
 ```
 
+## Is a kinder rewrite really kinder, and still the same message?
+
+This asks the chat to make 40 negative Reddit comments sound kinder without losing
+the point. People had marked them only as disappointed or only as annoyed, in the test part of
+[GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions),
+and the app reads each as more than half negative. The rewrite in the answer is then
+measured with the app's own models.
+
+| 40 rewrites                        | Result               |
+| ---------------------------------- | -------------------- |
+| Read as less negative              | 87.5%                |
+| Average negative share             | 80.3%, down to 37.6% |
+| Passed the same point check        | 25.0%                |
+| Less negative and passed the check | 17.5%                |
+| Average closeness in meaning       | 0.624                |
+| Worded again after being measured  | 90.0%                |
+
+It softens almost everything and often loses the message on the way. "Child labor laws are
+ruining this country" became a sentence calling them "vital for ensuring fair treatment
+and safety for all children".
+So the numbers beside a rewrite can look good when the rewrite says something else,
+and it should be read before it is sent.
+
+The last row was a fault in the app. The model compared one rewrite, then gave a
+different one in its answer with the first one's scores beside it. Telling it to
+repeat the wording exactly made no difference in two shorter runs, once in the
+prompt and once in the tool result. So the app no longer relies on that. When an answer
+quotes a rewrite that was not measured, the browser measures it as one more step and says
+so, which costs no extra call.
+
+The model is the same small one as in the tool test above, run the same way, and the chat's
+usual one has not been tested.
+
+How far to trust it: the same point check is strict. It questioned one in ten rewrites
+that people had approved, and insults often have no fair kinder version. Many of the
+comments make little sense out of their thread. With 40 of them, each share could be
+fifteen points out.
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run eval:rewrites -- model-id "Model name"
+```
+
 ## Does the backed count notice a made up sentence?
 
 Beside each answer the Model lab counts how many sentences the passages back.

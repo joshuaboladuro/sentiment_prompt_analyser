@@ -3,6 +3,7 @@
 import { useState } from "react";
 import backed from "@/evals/backed.json";
 import emotions from "@/evals/emotions.json";
+import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
 import calibration from "../../public/models/sentiment/calibration.json";
 import topics from "../../public/models/labels/metrics.json";
@@ -10,6 +11,7 @@ import sentiment from "../../public/models/sentiment/metrics.json";
 import { BackedCheck } from "./BackedCheck";
 import { ConfidenceCheck } from "./ConfidenceCheck";
 import { EmotionCheck } from "./EmotionCheck";
+import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import { SentimentCheck } from "./SentimentCheck";
 import { percent } from "./ShareList";
@@ -41,6 +43,12 @@ export const EVALS = [
     figure: percent(topics.accuracy),
     meaning: "right topic",
     Detail: TopicCheck,
+  },
+  {
+    name: "Meaning kept",
+    figure: meaning.correlation.toFixed(2),
+    meaning: "in step with people",
+    Detail: MeaningCheck,
   },
   {
     name: "Library",

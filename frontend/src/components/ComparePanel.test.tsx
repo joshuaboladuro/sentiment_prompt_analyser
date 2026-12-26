@@ -65,6 +65,20 @@ test("sums the change up in a sentence and says how much of the meaning was kept
   expect(difference.textContent).toContain("Meaning kept: 0.600");
 });
 
+test("warns that opposites can look close when only one version has a word like not", async () => {
+  const embed = vi.fn().mockResolvedValue([[1], [0.9]]);
+  render(<ComparePanel classify={classifyByPoliteness} embed={embed} />);
+
+  await typeBothVersions();
+  expect(screen.queryByText(/a word like "not"/)).toBeNull();
+
+  fireEvent.change(screen.getByLabelText("Second version"), {
+    target: { value: "Do not fix this please" },
+  });
+  await act(() => vi.advanceTimersByTimeAsync(DEBOUNCE_MS));
+  expect(screen.getByText(/Only the second version has a word like "not"/)).toBeTruthy();
+});
+
 test("swaps the two versions over", () => {
   render(<ComparePanel classify={vi.fn()} embed={NEVER} />);
   const first = screen.getByLabelText("First version") as HTMLTextAreaElement;

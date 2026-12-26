@@ -72,7 +72,7 @@ The same example reviews over time, with their made up dates:
 
 Two versions of the same feedback in Compare, and a search by meaning over the made up example messages:
 
-![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, and how much of the meaning was kept](docs/screenshots/compare.png)
+![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, how much of the meaning was kept and a note that only one version has a word like not](docs/screenshots/compare.png)
 
 ![A search for billing problem that counts three close messages, all negative, above the five closest results with their similarity and sentiment](docs/screenshots/search.png)
 
@@ -165,6 +165,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                         |
 | Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                           |
 | Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                     |
+| Meaning kept                | 1,379 public pairs of sentences that people scored for how alike they are        | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#does-meaning-kept-mean-what-it-says))       |
 | Language understanding      | 64 questions on eight skills, put to 20 open and closed models                   | [The language study](#the-language-study)                                                                                                       |
 | Finding the right passage   | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                  |
 | Spotting a made up sentence | 5,552 sentences from 875 answers, marked by people                               | 56.2% of the made up ones flagged, and 13.6% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence)) |
@@ -173,7 +174,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                    | The rewrite scored beside the original, with how much meaning it kept            | Shown on every rewrite                                                                                                                          |
 | Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                            |
 
-The first seven can be repeated from [`training/`](training), `npm run study`
+The first eight can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

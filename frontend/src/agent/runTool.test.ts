@@ -49,6 +49,18 @@ test("compare scores both versions and says how much of the meaning was kept", a
   ]);
 });
 
+test("compare points out a word like not that only one version has", async () => {
+  const classify = vi.fn(async () => [NEGATIVE, POSITIVE]);
+
+  const result = await runTool(
+    "compare",
+    { before: "It did not work.", after: "It worked." },
+    analysers({ classify, embed: vi.fn(async () => [[1], [0.9]]) }),
+  );
+
+  expect(result).toContain('Only the first version has a word like "not"');
+});
+
 test("emotions answers with the strongest emotions", async () => {
   expect(await runTool("emotions", { text: "It broke." }, analysers())).toMatch(
     /^anger 70\.0% \(clear\)/,

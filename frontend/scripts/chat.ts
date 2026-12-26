@@ -8,6 +8,10 @@ import { SYSTEM_PROMPT, TOOLS } from "../src/agent/tools";
 import { withRetries } from "../src/analysis/retry";
 import type { Step } from "../src/evals/toolUse";
 
+interface ChatStep extends Step {
+  id: string;
+}
+
 /** The model id and the name to show, from the end of the command. */
 export function readModel(): { model: string; name: string } {
   const [model, name] = process.argv.slice(2);
@@ -28,16 +32,17 @@ export function openChat(model: string, analysers: Analysers) {
       ),
     );
 
-  return async (request: string): Promise<{ steps: Step[]; answer: string | null }> => {
-    const steps: Step[] = [];
+  return async (request: string): Promise<{ steps: ChatStep[]; answer: string | null }> => {
+    const steps: ChatStep[] = [];
     const outcome = await runAgent(request, {
       send: async (messages) => ({ status: "ok", visitorCallsLeft: 0, ...(await send(messages)) }),
-      runTool: async (tool, input) => {
-        const output = await runTool(tool, input, analysers);
-        steps.push({ tool, input, output });
-        return output;
+      runTool: (tool, input) => runTool(tool, input, analysers),
+      onEvent(event) {
+        if (event.type === "tool-started") {
+          steps.push({ id: event.id, tool: event.name, input: event.input, output: "" });
+        }
+        if (event.type === "tool-finished") steps[steps.length - 1].output = event.output;
       },
-      onEvent: () => {},
     });
     return { steps, answer: outcome.status === "answered" ? outcome.text : null };
   };

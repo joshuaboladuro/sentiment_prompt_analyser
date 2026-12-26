@@ -124,6 +124,39 @@ test("adds a date column before the theme when the messages came with dates", ()
   expect(colour.slice(-2)).toEqual(["", ""]);
 });
 
+test("keeps the grouping columns of the uploaded file between the date and the theme", () => {
+  const csv = resultsToCsv(
+    [
+      { text: "Parcel was late", scores: NEGATIVE, emotion: null },
+      { text: "Lovely colour", scores: POSITIVE, emotion: null },
+    ],
+    {
+      days: ["2026-10-05", null],
+      columns: [
+        { column: "product", values: ["kettle", ""] },
+        { column: "region", values: ["North", "=1+1"] },
+      ],
+      themes: ["late, parcel", null],
+    },
+  );
+
+  expect(parseCsv(csv).map((row) => row.slice(-4))).toEqual([
+    ["date", "product", "region", "theme"],
+    ["2026-10-05", "kettle", "North", "late, parcel"],
+    ["", "", "'=1+1", ""],
+  ]);
+});
+
+test("renames a kept column that shares a name with one of the results", () => {
+  const csv = resultsToCsv([{ text: "Awful", scores: NEGATIVE, emotion: null }], {
+    columns: [{ column: "label", values: ["complaint"] }],
+  });
+
+  const [header, row] = parseCsv(csv);
+  expect(header.at(-1)).toBe("original_label");
+  expect(row.at(-1)).toBe("complaint");
+});
+
 test("leaves the date column out when no date could be read", () => {
   const csv = resultsToCsv([{ text: "Awful", scores: NEGATIVE, emotion: null }], { days: [null] });
 

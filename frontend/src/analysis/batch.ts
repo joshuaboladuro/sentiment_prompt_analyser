@@ -1,3 +1,4 @@
+import type { GroupColumn } from "./breakdown";
 import { toCsv } from "./csv";
 import { clearestEmotion, type Emotion } from "./emotions";
 import { toTenths } from "./percent";
@@ -83,9 +84,25 @@ export function countEmotions(results: BatchResult[]): [label: string, count: nu
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
+const RESULT_COLUMNS = [
+  "text",
+  "label",
+  ...LABELS.map((label) => `${label}_percent`),
+  "emotion",
+  "emotion_percent",
+];
+
+/** A column of the uploaded file can share a name with one written here, such as label. */
+function keptColumnName(column: string): string {
+  const taken = [...RESULT_COLUMNS, "date", "theme"].includes(column);
+  return neutraliseFormula(taken ? `original_${column}` : column);
+}
+
 export interface ExtraColumns {
   /** The day of each message, in the same order as the results. */
   days?: (string | null)[] | null;
+  /** The columns that sort the messages into groups, kept from the uploaded file. */
+  columns?: GroupColumn[];
   /** The theme of each message, in the same order as the results. */
   themes?: (string | null)[] | null;
 }
@@ -94,15 +111,15 @@ export interface ExtraColumns {
  * Without extra columns the layout matches the file the command line tool writes.
  * A date column is only added when at least one day could be read.
  */
-export function resultsToCsv(results: BatchResult[], { days, themes }: ExtraColumns = {}): string {
+export function resultsToCsv(
+  results: BatchResult[],
+  { days, columns = [], themes }: ExtraColumns = {},
+): string {
   const dated = days?.some((day) => day !== null) ? days : null;
   const header = [
-    "text",
-    "label",
-    ...LABELS.map((label) => `${label}_percent`),
-    "emotion",
-    "emotion_percent",
+    ...RESULT_COLUMNS,
     ...(dated ? ["date"] : []),
+    ...columns.map(({ column }) => keptColumnName(column)),
     ...(themes ? ["theme"] : []),
   ];
   const rows = results.map(({ text, scores, emotion }, position) => {
@@ -114,6 +131,7 @@ export function resultsToCsv(results: BatchResult[], { days, themes }: ExtraColu
       emotion?.label ?? "",
       emotion ? (emotion.score * 100).toFixed(1) : "",
       ...(dated ? [dated[position] ?? ""] : []),
+      ...columns.map(({ values }) => neutraliseFormula(values[position] ?? "")),
       ...(themes ? [themes[position] ?? ""] : []),
     ];
   });

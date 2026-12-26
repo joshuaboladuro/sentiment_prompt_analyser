@@ -495,7 +495,7 @@ or bring your own idea, and open a pull request.
 
 ## Licence
 
-Copyright © 2025-2026 Joshua Boladuro.
+Copyright © 2025-2026 [Joshua Boladuro](https://joshuaboladuro.com).
 
 The code is under the [MIT licence](LICENSE), so you can use and change it as
 long as my copyright notice and the licence stay with every copy. The models

@@ -10,6 +10,11 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Scrollbars, sliders and other native controls are drawn by the browser, so it has to be told. */
+.dark {
+  color-scheme: dark;
+}
+
 .dark body {
   background: linear-gradient(180deg, #09090b 0%, #18181b 100%);
 }

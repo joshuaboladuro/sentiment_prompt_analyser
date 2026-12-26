@@ -160,7 +160,7 @@ language.
 Every number the app shows about itself comes from a test in this repo. Open
 "How accurate is it?" at the foot of the page to see them all.
 
-![Every test as one figure, side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
+![Eighteen tests as one figure each, in four groups, with the sentiment one open and a table of what the model said for each label people gave](docs/screenshots/evals.png)
 
 | What is tested                     | How                                                                                         | Result                                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,7 +186,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first sixteen can be repeated from [`training/`](training), `npm run study`
+The first seventeen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

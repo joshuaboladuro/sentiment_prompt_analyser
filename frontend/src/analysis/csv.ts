@@ -26,7 +26,7 @@ export function parseCsv(text: string): string[][] {
       } else {
         field += char;
       }
-    } else if (char === '"') {
+    } else if (char === '"' && field === "") {
       quoted = true;
     } else if (char === ",") {
       endField();

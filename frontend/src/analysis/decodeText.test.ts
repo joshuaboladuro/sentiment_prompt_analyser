@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { decodeText } from "./decodeText";
+
+function decode(...bytes: number[]): string {
+  return decodeText(new Uint8Array(bytes).buffer);
+}
+
+test("reads UTF-8 and drops its byte order mark", () => {
+  expect(decode(0xef, 0xbb, 0xbf, 0x63, 0x61, 0x66, 0xc3, 0xa9)).toBe("café");
+});
+
+test("reads the Windows encoding Excel saves a plain CSV in", () => {
+  expect(decode(0x49, 0x74, 0x92, 0x73, 0x20, 0x80, 0x35)).toBe("It’s €5");
+});
+
+test("reads UTF-16 in either byte order", () => {
+  expect(decode(0xff, 0xfe, 0x48, 0x00, 0x69, 0x00)).toBe("Hi");
+  expect(decode(0xfe, 0xff, 0x00, 0x48, 0x00, 0x69)).toBe("Hi");
+});
+
+test("reads an empty file as empty text", () => {
+  expect(decode()).toBe("");
+});

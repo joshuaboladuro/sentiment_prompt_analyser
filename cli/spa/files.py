@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import re
 from collections.abc import Iterable
@@ -51,6 +52,18 @@ def parse_day(cell: str) -> str | None:
         return None
 
 
+def _encoding(path: Path) -> str:
+    """Tell UTF-8 from UTF-16 and from the Windows encoding Excel saves a plain CSV in."""
+    contents = path.read_bytes()
+    if contents.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return "utf-16"
+    try:
+        contents.decode("utf-8")
+    except UnicodeDecodeError:
+        return "cp1252"
+    return "utf-8-sig"
+
+
 def read_file(path: Path, column: str | None = None, by: str | None = None) -> Loaded:
     """Read one message per line, or one per row for a .csv file.
 
@@ -64,10 +77,10 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         for option, value in (("--column", column), ("--by", by)):
             if value:
                 raise ValueError(f"{option} only applies to .csv files")
-        lines = path.read_text(encoding="utf-8-sig").splitlines()
+        lines = path.read_text(encoding=_encoding(path)).splitlines()
         return Loaded([line.strip() for line in lines if line.strip()])
 
-    with path.open(newline="", encoding="utf-8-sig") as handle:
+    with path.open(newline="", encoding=_encoding(path)) as handle:
         rows = [row for row in csv.reader(handle) if row]
     header = [name.strip() for name in rows[0]] if rows else []
     named = _named_column(header, column) if column else _message_column(header)

@@ -49,10 +49,10 @@ def language_note(results: list[Scored]) -> str | None:
     return f"{foreign} of {len(results)} may not be in English, where the scores are close to a guess."
 
 
-def to_row(result: Scored) -> list[str]:
+def to_row(result: Scored, neutralise_text: bool = True) -> list[str]:
     emotion = result.emotion
     return [
-        neutralise_formula(result.text),
+        neutralise_formula(result.text) if neutralise_text else result.text,
         result.label,
         *result.percents.values(),
         emotion.label if emotion else "",
@@ -60,10 +60,11 @@ def to_row(result: Scored) -> list[str]:
     ]
 
 
-def kept_column_name(column: str) -> str:
+def kept_column_name(column: str, neutralise: bool = True) -> str:
     """A column of the file being read can share a name with one written here, such as label."""
     taken = column in CSV_HEADER or column in EXTRA_COLUMNS
-    return neutralise_formula(f"original_{column}" if taken else column)
+    name = f"original_{column}" if taken else column
+    return neutralise_formula(name) if neutralise else name
 
 
 def _preview(text: str) -> str:

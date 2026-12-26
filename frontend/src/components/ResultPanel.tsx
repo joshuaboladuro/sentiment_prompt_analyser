@@ -5,6 +5,7 @@ import { looksForeign } from "@/analysis/language";
 import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
 import { QUIET_BUTTON } from "./buttonStyle";
+import { EmojiNote } from "./EmojiNote";
 import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
@@ -79,6 +80,7 @@ export function ResultPanel({
       <div className="space-y-7">
         <ResultCard result={result.overall} />
         <LanguageNote foreign={Number(looksForeign(result.overall.text))} total={1} />
+        <EmojiNote texts={[result.overall.text]} />
         <InShort
           scores={result.overall.scores}
           sentencesDisagree={mixed !== null}

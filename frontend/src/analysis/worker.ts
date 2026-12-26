@@ -6,6 +6,7 @@ import {
 } from "@huggingface/transformers";
 import calibration from "../../public/models/sentiment/calibration.json";
 import { DOWNLOAD_BYTES, trackDownload } from "./downloadProgress";
+import { spaceEmoji } from "./emoji";
 import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
 import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
@@ -135,7 +136,7 @@ async function embed(texts: string[], stillWanted: StillWanted): Promise<number[
   return eachAlone(
     texts,
     async (text) => {
-      const embedding = await extract(text, { pooling: "mean", normalize: true });
+      const embedding = await extract(spaceEmoji(text), { pooling: "mean", normalize: true });
       return (embedding.tolist() as number[][])[0];
     },
     stillWanted,
@@ -148,7 +149,7 @@ async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<numbe
   for (const text of texts) {
     const perGroup: number[][] = [];
     for (const { labels, template } of groups) {
-      const ranked = await label(text, labels, { hypothesis_template: template });
+      const ranked = await label(spaceEmoji(text), labels, { hypothesis_template: template });
       perGroup.push(inAskedOrder(labels, ranked as RankedLabels));
     }
     shares.push(perGroup);

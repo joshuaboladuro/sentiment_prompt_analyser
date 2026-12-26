@@ -4,6 +4,7 @@ import { looksForeign } from "@/analysis/language";
 import type { Label } from "@/analysis/types";
 import { BatchTable } from "./BatchTable";
 import { Card } from "./Card";
+import { EmojiNote } from "./EmojiNote";
 import { LanguageNote } from "./LanguageNote";
 import { Meter } from "./Meter";
 import { ScoreLegend } from "./ScoreLegend";
@@ -68,6 +69,7 @@ export function BatchResults({ results, actions }: Props) {
           )}
         </div>
         <LanguageNote foreign={foreign} total={total} />
+        <EmojiNote texts={results.map(({ text }) => text)} />
       </Section>
 
       <BatchTable results={results} counts={counts} />

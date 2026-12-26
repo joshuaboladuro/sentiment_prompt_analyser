@@ -1,12 +1,12 @@
 {
   "ranOn": "2026-12-26",
   "texts": 5427,
-  "macroF1": 0.3477,
+  "macroF1": 0.3479,
   "all": {
-    "named": 2020,
-    "agreed": 0.6139
+    "named": 2021,
+    "agreed": 0.6141
   },
-  "found": 0.3245,
+  "found": 0.3248,
   "byEmotion": [
     {
       "label": "gratitude",
@@ -25,8 +25,8 @@
     },
     {
       "label": "disgust",
-      "named": 62,
-      "agreed": 0.629
+      "named": 63,
+      "agreed": 0.6349
     },
     {
       "label": "fear",
@@ -145,8 +145,8 @@
     }
   ],
   "byThresholdAlone": {
-    "named": 3365,
-    "agreed": 0.474,
-    "found": 0.4174
+    "named": 3366,
+    "agreed": 0.4742,
+    "found": 0.4177
   }
 }

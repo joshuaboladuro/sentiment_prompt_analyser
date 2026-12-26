@@ -18,8 +18,8 @@ test("shares out each label people gave between the three the model can say", ()
 
   const [, ...body] = screen.getAllByRole("row");
   expect(body.map((row) => row.textContent)).toEqual([
-    "Positive69.9%26.9%3.2%",
-    "Neutral14.6%63.8%21.6%",
+    "Positive70.1%26.7%3.2%",
+    "Neutral14.7%63.7%21.6%",
     "Negative2.9%23.0%74.1%",
   ]);
 });

@@ -1,12 +1,12 @@
 {
   "arabic": {
     "tweets": 870,
-    "right": 0.3356,
+    "right": 0.3368,
     "questioned": 0.9989
   },
   "english": {
     "tweets": 870,
-    "right": 0.708,
+    "right": 0.7069,
     "questioned": 0.0059
   },
   "french": {
@@ -32,7 +32,7 @@
   "portuguese": {
     "tweets": 870,
     "right": 0.3448,
-    "questioned": 0.9863
+    "questioned": 0.9875
   },
   "spanish": {
     "tweets": 870,

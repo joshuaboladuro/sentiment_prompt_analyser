@@ -72,7 +72,9 @@ The page starts a web worker as soon as it opens. The worker downloads the
 sentiment model first, then the embedding model (the browser caches both after
 that), and scores text on request. The zero shot model is only fetched when a
 visitor asks for intent, topic and tone. Typing never blocks because the models
-run off the main thread, and the app itself is a static site.
+run off the main thread, and the app itself is a static site. When the text
+changes, the page tells the worker to drop what it was still scoring for the
+old text, so editing a long message does not queue up work nobody will see.
 
 ## The model
 

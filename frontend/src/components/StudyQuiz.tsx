@@ -33,18 +33,16 @@ export function StudyQuiz() {
   return (
     <Card aria-label="Try the questions">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold text-zinc-900 dark:text-zinc-50">Can you beat the models?</h2>
-        <p className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">
+        <h2 className="font-semibold text-ink">Can you beat the models?</h2>
+        <p className="text-sm tabular-nums text-muted">
           Question {place + 1} of {ORDER.length}, {right} right so far
         </p>
       </div>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-1 text-sm text-muted">
         {skill}. The ones that caught the most models come first.
       </p>
-      <blockquote className="mt-5 text-xl leading-relaxed text-zinc-900 dark:text-zinc-50">
-        {text}
-      </blockquote>
-      <p className="mt-4 text-zinc-700 dark:text-zinc-200">{question}</p>
+      <blockquote className="mt-5 text-xl leading-relaxed text-ink">{text}</blockquote>
+      <p className="mt-4 text-soft">{question}</p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {options.map((option, position) => {
           const letter = LETTERS[position];
@@ -61,18 +59,15 @@ export function StudyQuiz() {
                   ? "border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-50"
                   : isWrongPick
                     ? "border-red-600 bg-red-50 text-red-950 dark:border-red-500 dark:bg-red-950 dark:text-red-50"
-                    : "border-zinc-200 text-zinc-800 dark:border-zinc-700 dark:text-zinc-100"
-              } ${picked === null ? "hover:border-zinc-500" : "cursor-default"}`}
+                    : "border-line text-ink"
+              } ${picked === null ? "hover:border-muted" : "cursor-default"}`}
             >
               {option}
             </button>
           );
         })}
       </div>
-      <div
-        aria-live="polite"
-        className="my-4 min-h-[3rem] text-sm text-zinc-700 dark:text-zinc-200"
-      >
+      <div aria-live="polite" className="my-4 min-h-[3rem] text-sm text-soft">
         {picked && (
           <p>
             {picked === answer

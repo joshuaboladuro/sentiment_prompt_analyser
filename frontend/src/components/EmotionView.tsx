@@ -1,32 +1,38 @@
 import type { ModelStatus } from "@/analysis/client";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import { formatTenths } from "@/analysis/percent";
+import { Meter } from "./Meter";
+import { Section } from "./Section";
 import { waitingMessage } from "./waitingMessage";
 
 const SHOWN = 4;
 const MODEL_CARD_URL =
   "https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx";
 
-const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const INFO = (
+  <>
+    Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are
+    below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test set, from
+    the{" "}
+    <a href={MODEL_CARD_URL} target="_blank" rel="noreferrer" className="underline">
+      model card
+    </a>
+    , so read these as a guide.
+  </>
+);
 
 function EmotionRow({ emotion }: { emotion: Emotion }) {
-  const tenths = Math.round(emotion.score * 1000);
-  const tone = emotion.detected
-    ? { text: "text-zinc-800 dark:text-zinc-100", bar: "bg-indigo-500" }
-    : { text: "text-zinc-500 dark:text-zinc-400", bar: "bg-zinc-300 dark:bg-zinc-600" };
-
   return (
-    <li className={tone.text}>
-      <div className="mb-1 flex items-baseline justify-between text-sm">
-        <span className="capitalize">{emotion.label}</span>
-        <span className="font-semibold tabular-nums">{formatTenths(tenths)}</span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-        <div
-          className={`h-full rounded-full transition-[width] duration-500 ${tone.bar}`}
-          style={{ width: `${tenths / 10}%` }}
-        />
-      </div>
+    <li
+      className={`grid grid-cols-[7.5rem_1fr_3.5rem] items-center gap-3 text-sm ${
+        emotion.detected ? "text-ink" : "text-muted"
+      }`}
+    >
+      <span className="capitalize">{emotion.label}</span>
+      <Meter value={emotion.score} faded={!emotion.detected} />
+      <span className="text-right font-medium tabular-nums">
+        {formatTenths(Math.round(emotion.score * 1000))}
+      </span>
     </li>
   );
 }
@@ -40,45 +46,27 @@ interface Props {
 export function EmotionView({ emotions, status }: Props) {
   if (!emotions) {
     return (
-      <div>
-        <h2 className={HEADING}>Emotions</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <Section title="Emotions">
+        <p className="text-sm text-muted">
           {waitingMessage(status, "emotion", "Reading emotions...")}
         </p>
-      </div>
+      </Section>
     );
   }
 
   const strongest = strongestEmotions(emotions, SHOWN);
-  const anyDetected = strongest.some((emotion) => emotion.detected);
-
   return (
-    <div>
-      <h2 className={HEADING}>Emotions</h2>
-      {!anyDetected && (
-        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-300">
+    <Section title="Emotions" info={INFO}>
+      {!strongest.some((emotion) => emotion.detected) && (
+        <p className="mb-3 text-sm text-soft">
           No clear emotion in this text. These are the closest.
         </p>
       )}
-      <ul className="space-y-3">
+      <ul className="space-y-2.5">
         {strongest.map((emotion) => (
           <EmotionRow key={emotion.label} emotion={emotion} />
         ))}
       </ul>
-      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are
-        below the level the model counts as present. Macro F1 is 0.397 on the GoEmotions test set,
-        from the{" "}
-        <a
-          href={MODEL_CARD_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="underline hover:text-zinc-600 dark:hover:text-zinc-300"
-        >
-          model card
-        </a>
-        , so read these as a guide.
-      </p>
-    </div>
+    </Section>
   );
 }

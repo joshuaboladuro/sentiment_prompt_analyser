@@ -10,6 +10,7 @@ import { LABELS } from "@/analysis/types";
 import { Card } from "./Card";
 import { LabelKey } from "./LabelKey";
 import { LABEL_STYLE } from "./labelStyle";
+import { Section } from "./Section";
 
 const EACH: Record<Period, string> = {
   day: "day by day",
@@ -30,60 +31,59 @@ export function OverTime({ timeline }: { timeline: Timeline }) {
   const busiest = Math.max(...buckets.map((bucket) => bucket.total));
   const worstLine = worstPeriodLine(timeline);
 
+  const info = (
+    <>
+      The height of a bar is how many messages fall in it and the colours show how many of them read
+      positive, neutral and negative, in that order from the top.
+      {period === "week" && " A week runs Monday to Sunday and is named by its Monday."}
+      {undated > 0 &&
+        ` ${undated} ${undated === 1 ? "message is" : "messages are"} left out because the date could not be read.`}
+    </>
+  );
+
   return (
     <Card aria-label="Over time">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Over time, {EACH[period]}
-      </h2>
-      <div className="mt-4 overflow-x-auto pb-1">
-        <ol className="flex min-w-full items-end gap-1.5">
-          {buckets.map((bucket) => (
-            <li
-              key={bucket.start}
-              title={describe(bucket, period)}
-              className="flex min-w-9 flex-1 flex-col items-center gap-1"
-            >
-              <span className="sr-only">{describe(bucket, period)}</span>
-              <span aria-hidden className="text-xs tabular-nums text-zinc-600 dark:text-zinc-300">
-                {bucket.total}
-              </span>
-              <div aria-hidden className="flex h-32 w-full max-w-12 flex-col justify-end">
-                <div
-                  className="flex w-full flex-col overflow-hidden rounded-t-md"
-                  style={{ height: `${(bucket.total / busiest) * 100}%` }}
-                >
-                  {LABELS.map((label) => (
-                    <div
-                      key={label}
-                      style={{
-                        flexGrow: bucket.counts[label],
-                        background: LABEL_STYLE[label].color,
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-              <span
-                aria-hidden
-                className="whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400"
+      <Section title={`Over time, ${EACH[period]}`} info={info}>
+        <div className="mt-4 overflow-x-auto pb-1">
+          <ol className="flex min-w-full items-end gap-1.5">
+            {buckets.map((bucket) => (
+              <li
+                key={bucket.start}
+                title={describe(bucket, period)}
+                className="flex min-w-9 flex-1 flex-col items-center gap-1"
               >
-                {periodName(bucket.start, period)}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <LabelKey className="mt-3" />
-      <p className="mt-4 text-sm text-zinc-700 dark:text-zinc-300">
-        {worstLine ?? "No message read negative in any period."}
-      </p>
-      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-        The height of a bar is how many messages fall in it and the colours show how many of them
-        read positive, neutral and negative, in that order from the top.
-        {period === "week" && " A week runs Monday to Sunday and is named by its Monday."}
-        {undated > 0 &&
-          ` ${undated} ${undated === 1 ? "message is" : "messages are"} left out because the date could not be read.`}
-      </p>
+                <span className="sr-only">{describe(bucket, period)}</span>
+                <span aria-hidden className="text-xs tabular-nums text-soft">
+                  {bucket.total}
+                </span>
+                <div aria-hidden className="flex h-32 w-full max-w-12 flex-col justify-end">
+                  <div
+                    className="flex w-full flex-col overflow-hidden rounded-t-md"
+                    style={{ height: `${(bucket.total / busiest) * 100}%` }}
+                  >
+                    {LABELS.map((label) => (
+                      <div
+                        key={label}
+                        style={{
+                          flexGrow: bucket.counts[label],
+                          background: LABEL_STYLE[label].color,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span aria-hidden className="whitespace-nowrap text-xs text-muted">
+                  {periodName(bucket.start, period)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <LabelKey className="mt-3" />
+        <p className="mt-4 text-sm text-soft">
+          {worstLine ?? "No message read negative in any period."}
+        </p>
+      </Section>
     </Card>
   );
 }

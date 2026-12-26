@@ -294,6 +294,6 @@ test("shows a comparison with the original first, however the model wrote it", a
 
   askFor("Make it kinder");
 
-  const step = (await screen.findByText("Compared the two versions")).parentElement!;
+  const step = (await screen.findByText("Compared the two versions")).closest("li")!;
   expect(step.textContent).toMatch(/It is late\..*It is on its way\./);
 });

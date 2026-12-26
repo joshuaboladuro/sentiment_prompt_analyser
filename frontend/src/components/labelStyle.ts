@@ -9,9 +9,9 @@ interface LabelStyle {
 }
 
 export const LABEL_STYLE: Record<Label, LabelStyle> = {
-  positive: { name: "Positive", color: "#10b981", text: "text-emerald-700 dark:text-emerald-400" },
-  neutral: { name: "Neutral", color: "#6b7280", text: "text-gray-600 dark:text-gray-400" },
-  negative: { name: "Negative", color: "#ef4444", text: "text-red-700 dark:text-red-400" },
+  positive: { name: "Positive", color: "#1fa971", text: "text-emerald-700 dark:text-emerald-400" },
+  neutral: { name: "Neutral", color: "#8b8d92", text: "text-soft" },
+  negative: { name: "Negative", color: "#e5533f", text: "text-red-700 dark:text-red-400" },
 };
 
 /** Turns a #rrggbb colour into an rgba() value with the given opacity. */

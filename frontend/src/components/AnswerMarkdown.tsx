@@ -26,11 +26,7 @@ const COMPONENTS: Components = {
     </div>
   ),
   th: ({ children }) => <th className="py-1.5 pr-4 font-medium">{children}</th>,
-  td: ({ children }) => (
-    <td className="border-t border-zinc-100 py-1.5 pr-4 align-top dark:border-zinc-800">
-      {children}
-    </td>
-  ),
+  td: ({ children }) => <td className="border-t border-line py-1.5 pr-4 align-top">{children}</td>,
 };
 
 /** Links and images are left out, because loading or following one could leak what was asked. */

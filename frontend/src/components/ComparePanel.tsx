@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeftRight } from "lucide-react";
 import { useState } from "react";
 import { compareScores, describeChange } from "@/analysis/compare";
 import { formatPoints, formatTenths } from "@/analysis/percent";
@@ -9,8 +10,11 @@ import { useSimilarity } from "@/analysis/useSimilarity";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_PAIR } from "./examples";
+import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
+import { Meter } from "./Meter";
 import { ResultCard } from "./ResultCard";
+import { Section } from "./Section";
 import { VersionDiff } from "./VersionDiff";
 
 interface Props {
@@ -31,37 +35,42 @@ export function ComparePanel({ classify, embed }: Props) {
     setFirst(second);
     setSecond(first);
   };
-  const useExample = () => {
+  const showExample = () => {
     setFirst(EXAMPLE_PAIR.first);
     setSecond(EXAMPLE_PAIR.second);
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={useExample} className={QUIET_BUTTON}>
-          Try an example pair
-        </button>
-        <button type="button" onClick={swap} disabled={!first && !second} className={QUIET_BUTTON}>
-          Swap the two versions
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col gap-6">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <Card className="space-y-6">
           <CompareInput name="First version" value={first} onChange={setFirst} />
           {firstResult && <ResultCard result={firstResult} />}
         </Card>
-        <Card className="flex flex-col gap-6">
+        <Card className="space-y-6">
           <CompareInput name="Second version" value={second} onChange={setSecond} />
           {secondResult && <ResultCard result={secondResult} />}
         </Card>
       </div>
+      <div className="flex justify-center gap-2">
+        <ExamplesButton onClick={showExample} />
+        <button
+          type="button"
+          onClick={swap}
+          disabled={!first && !second}
+          aria-label="Swap the two versions"
+          title="Swap the two versions"
+          className={QUIET_BUTTON}
+        >
+          <ArrowLeftRight size={16} aria-hidden />
+          Swap
+        </button>
+      </div>
 
-      <Card aria-label="Difference" className="space-y-6">
+      <Card aria-label="Difference" className="space-y-7">
         {firstResult && secondResult ? (
           <>
-            <p className="text-lg font-medium text-zinc-900 dark:text-zinc-100">
+            <p className="text-xl font-medium leading-snug text-ink">
               {describeChange(firstResult.scores, secondResult.scores)}
             </p>
             <ChangeTable before={firstResult.scores} after={secondResult.scores} />
@@ -69,7 +78,7 @@ export function ComparePanel({ classify, embed }: Props) {
             {closeness !== null && <Closeness value={closeness} />}
           </>
         ) : (
-          <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-center text-sm text-muted">
             Write two versions of a message to see how the wording changes the score.
           </p>
         )}
@@ -87,16 +96,14 @@ interface InputProps {
 function CompareInput({ name, value, onChange }: InputProps) {
   return (
     <label className="block">
-      <span className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        {name}
-      </span>
+      <span className="text-sm font-medium text-ink">{name}</span>
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Type or paste a message..."
         rows={3}
         maxLength={MAX_LENGTH}
-        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+        className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
     </label>
   );
@@ -104,32 +111,32 @@ function CompareInput({ name, value, onChange }: InputProps) {
 
 function Closeness({ value }: { value: number }) {
   return (
-    <p className="border-t border-zinc-100 pt-4 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-300">
-      Meaning kept:{" "}
-      <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-        {value.toFixed(3)}
-      </span>{" "}
-      cosine similarity between the sentence embeddings of the two versions. 1.000 means they say
-      the same thing, so a rewrite that changes the tone and keeps the point should stay high.
-    </p>
+    <Section
+      title={
+        <>
+          Meaning kept: <span className="tabular-nums">{value.toFixed(3)}</span>
+        </>
+      }
+      info="Cosine similarity between the sentence embeddings of the two versions. 1.000 means they say the same thing, so a rewrite that changes the tone and keeps the point should stay high."
+    >
+      <Meter value={value} />
+    </Section>
   );
 }
 
 function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
   return (
     <table className="w-full text-left text-sm">
-      <caption className="mb-3 text-left text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        From the first version to the second
-      </caption>
-      <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+      <caption className="sr-only">From the first version to the second</caption>
+      <thead className="text-xs text-muted">
         <tr>
           <th className="pb-2 font-medium">Label</th>
           <th className="pb-2 text-right font-medium">First</th>
           <th className="pb-2 text-right font-medium">Second</th>
-          <th className="pb-2 text-right font-medium">Change in points</th>
+          <th className="pb-2 text-right font-medium">Change</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-zinc-100 tabular-nums text-zinc-700 dark:divide-zinc-800 dark:text-zinc-300">
+      <tbody className="divide-y divide-line tabular-nums text-soft">
         {compareScores(before, after).map(({ label, beforeTenths, afterTenths, changeTenths }) => (
           <tr key={label}>
             <th className={`py-2 font-medium ${LABEL_STYLE[label].text}`}>
@@ -137,7 +144,7 @@ function ChangeTable({ before, after }: { before: Scores; after: Scores }) {
             </th>
             <td className="py-2 text-right">{formatTenths(beforeTenths)}</td>
             <td className="py-2 text-right">{formatTenths(afterTenths)}</td>
-            <td className="py-2 text-right font-semibold text-zinc-900 dark:text-zinc-100">
+            <td className="py-2 text-right font-semibold text-ink">
               {formatPoints(changeTenths / 1000)}
             </td>
           </tr>

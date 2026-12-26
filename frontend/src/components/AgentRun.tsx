@@ -1,9 +1,9 @@
+import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { unmeasuredFigures } from "@/agent/numberCheck";
 import { inputNames } from "@/agent/runTool";
 import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
-import { HEADING } from "./textStyle";
 import { UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
@@ -32,34 +32,34 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
   const { prompt, steps, outcome } = run;
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className={HEADING}>You asked</h2>
-        <p className="break-words text-sm text-zinc-800 dark:text-zinc-200">{prompt}</p>
+      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-sunken px-4 py-2.5">
+        <h2 className="sr-only">You asked</h2>
+        <p className="break-words">{prompt}</p>
       </div>
 
       {steps.length > 0 && (
         <div>
-          <h2 className={HEADING}>Steps</h2>
-          <ol className="space-y-4">
-            {steps.map((step, position) => (
-              <StepRow key={step.id} step={step} number={position + 1} labelStatus={labelStatus} />
+          <h2 className="sr-only">Steps</h2>
+          <ol className="space-y-1.5">
+            {steps.map((step) => (
+              <StepRow key={step.id} step={step} labelStatus={labelStatus} />
             ))}
           </ol>
         </div>
       )}
 
       {outcome === null && steps.every((step) => step.output !== null) && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Thinking...</p>
+        <p className="text-sm text-muted">Thinking...</p>
       )}
       {outcome?.status === "answered" && (
         <div>
-          <h2 className={HEADING}>Answer</h2>
+          <h2 className="sr-only">Answer</h2>
           <AnswerText text={outcome.text} />
           <UnmeasuredNote figures={unmeasuredFigures(outcome.text, sources)} />
         </div>
       )}
       {outcome?.status === "measured" && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           No AI wrote an answer and nothing left your browser. These are the numbers the tools
           measured.
         </p>
@@ -75,11 +75,10 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
 
 interface StepRowProps {
   step: ToolStep;
-  number: number;
   labelStatus: ModelStatus;
 }
 
-function StepRow({ step, number, labelStatus }: StepRowProps) {
+function StepRow({ step, labelStatus }: StepRowProps) {
   // Read by name, because a model may write the inputs in any order.
   const inputs = inputNames(step.name)
     .map((name) => step.input[name])
@@ -88,26 +87,36 @@ function StepRow({ step, number, labelStatus }: StepRowProps) {
     step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
 
   return (
-    <li className="flex gap-3">
-      <span
-        aria-hidden
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold tabular-nums text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"
-      >
-        {number}
-      </span>
-      <div className="min-w-0 text-sm">
-        <p className="font-medium text-zinc-800 dark:text-zinc-100">
-          {STEP_NAMES[step.name] ?? step.name}
-        </p>
-        {inputs.map((input, index) => (
-          <p key={index} className="break-words text-zinc-500 dark:text-zinc-400">
-            &ldquo;{input}&rdquo;
+    <li>
+      <details className="group rounded-lg border border-line text-sm">
+        <summary className="flex list-none items-center gap-2.5 px-3 py-2 [&::-webkit-details-marker]:hidden">
+          {step.output === null ? (
+            <LoaderCircle size={16} aria-hidden className="shrink-0 animate-spin text-muted" />
+          ) : (
+            <Check
+              size={16}
+              aria-hidden
+              className="shrink-0 text-emerald-700 dark:text-emerald-400"
+            />
+          )}
+          <span className="font-medium">{STEP_NAMES[step.name] ?? step.name}</span>
+          <ChevronDown
+            size={16}
+            aria-hidden
+            className="ml-auto shrink-0 text-muted transition group-open:rotate-180"
+          />
+        </summary>
+        <div className="space-y-1 px-3 pb-3 pl-[2.4rem]">
+          {inputs.map((input, index) => (
+            <p key={index} className="break-words text-muted">
+              &ldquo;{input}&rdquo;
+            </p>
+          ))}
+          <p className="whitespace-pre-wrap break-words tabular-nums text-soft">
+            {step.output ?? waiting}
           </p>
-        ))}
-        <p className="mt-1 whitespace-pre-wrap break-words tabular-nums text-zinc-700 dark:text-zinc-300">
-          {step.output ?? waiting}
-        </p>
-      </div>
+        </div>
+      </details>
     </li>
   );
 }

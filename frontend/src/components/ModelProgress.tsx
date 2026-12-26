@@ -1,9 +1,16 @@
+import { ShieldCheck } from "lucide-react";
 import type { ModelStatus } from "@/analysis/client";
 
 const BYTES_IN_MB = 1_000_000;
 
 export function megabytes(bytes: number): string {
   return (bytes / BYTES_IN_MB).toFixed(1);
+}
+
+/** How much of a model has arrived, as a whole percentage. */
+export function percentLoaded(status: ModelStatus): number {
+  if (status.phase !== "loading" || status.totalBytes === 0) return 0;
+  return Math.floor((status.loadedBytes / status.totalBytes) * 100);
 }
 
 interface Props {
@@ -14,49 +21,59 @@ interface Props {
 export function ModelProgress({ status, onRetry }: Props) {
   if (status.phase === "ready") {
     return (
-      <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-positive" aria-hidden />
-        Model ready. It runs in your browser, so scoring never sends your text anywhere.
+      <p
+        title="The model runs in your browser, so scoring never sends your text anywhere."
+        className="flex items-center gap-1.5 px-2 text-xs text-muted"
+      >
+        <ShieldCheck size={18} aria-hidden className="text-emerald-700 dark:text-emerald-400" />
+        <span className="sr-only">
+          Model ready. It runs in your browser, so scoring never sends your text anywhere.
+        </span>
       </p>
     );
   }
 
   if (status.phase === "error") {
     return (
-      <p role="alert" className="text-xs text-red-700 dark:text-red-400">
-        The model could not load. Check your connection, then{" "}
+      <p role="alert" className="max-w-52 text-xs text-red-700 dark:text-red-400">
+        The model could not load.{" "}
         <button type="button" onClick={onRetry} className="font-medium underline">
           try again
         </button>
-        .
       </p>
     );
   }
 
   const known = status.totalBytes > 0;
-  const downloaded = known && status.loadedBytes === status.totalBytes;
-  const percent = known ? Math.round((status.loadedBytes / status.totalBytes) * 100) : 0;
+  const percent = percentLoaded(status);
 
   return (
-    <div className="text-xs text-zinc-500 dark:text-zinc-400">
-      <p className="flex justify-between gap-3">
-        <span>{downloaded ? "Starting the model" : "Downloading the model to your browser"}</span>
-        {known && (
-          <span className="tabular-nums">
+    <div className="px-2 text-xs text-muted">
+      <p className="flex gap-2">
+        <span className="sr-only">
+          {percent === 100 ? "Starting the model" : "Downloading the model"}
+        </span>
+        {known ? (
+          <span className="whitespace-nowrap tabular-nums md:max-lg:hidden">
             {megabytes(status.loadedBytes)} of {megabytes(status.totalBytes)} MB
+          </span>
+        ) : (
+          <span aria-hidden className="md:max-lg:hidden">
+            Loading...
           </span>
         )}
       </p>
+      {/* Drawn along the foot of the header, so nothing moves when the download ends. */}
       <div
         role="progressbar"
         aria-label="Model download"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+        className="absolute inset-x-0 -bottom-px h-0.5"
       >
         <div
-          className="h-full rounded-full bg-zinc-900 transition-[width] duration-200 dark:bg-zinc-100"
+          className="h-full bg-accent transition-[width] duration-200"
           style={{ width: `${percent}%` }}
         />
       </div>

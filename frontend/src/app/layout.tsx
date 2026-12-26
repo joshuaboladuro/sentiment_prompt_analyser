@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Hanken_Grotesk } from "next/font/google";
 import { SHOW_STALLED_NOTICE_SCRIPT } from "@/components/stalledNotice";
 import { APPLY_THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const bodyFont = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" });
 
 const TITLE = "Sentiment Prompt Analyser";
 const DESCRIPTION =
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPLY_THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SHOW_STALLED_NOTICE_SCRIPT }} />

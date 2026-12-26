@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { resultsToCsv } from "@/analysis/batch";
 import { batchReport, type ReportParts } from "@/analysis/report";
 import { themeOfEachMessage } from "@/analysis/themes";
@@ -32,23 +33,24 @@ export function BatchDownloads({ days, ...parts }: Props) {
       <button
         type="button"
         onClick={() => download("sentiment-results.csv", csv(), "text/csv")}
+        aria-label="Download results as CSV"
+        title="Download results as CSV"
         className={QUIET_BUTTON}
       >
-        Download results as CSV
+        <Download size={16} aria-hidden />
+        CSV
       </button>
       <button
         type="button"
         onClick={() => download("sentiment-report.md", report(), "text/markdown")}
+        aria-label="Download report"
+        title="Download report"
         className={QUIET_BUTTON}
       >
-        Download report
+        <Download size={16} aria-hidden />
+        Report
       </button>
-      <CopyButton
-        value={report}
-        label="Copy report"
-        copiedLabel="Report copied"
-        className={QUIET_BUTTON}
-      />
+      <CopyButton value={report} label="Copy report" copiedLabel="Report copied" iconOnly />
     </>
   );
 }

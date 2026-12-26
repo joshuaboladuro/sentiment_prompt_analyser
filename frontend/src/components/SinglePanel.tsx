@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
@@ -11,6 +12,7 @@ import { useHistory } from "@/analysis/useHistory";
 import { useLabels } from "@/analysis/useLabels";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useWordImpact } from "@/analysis/useWordImpact";
+import { ICON_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
@@ -49,50 +51,62 @@ export function SinglePanel({
     // On a slow connection the box can be typed in before the scripts arrive.
     // That text is on the page but not in state, and the next render would wipe it.
     const alreadyThere = readSharedText(window.location.hash, MAX_LENGTH) ?? box.current?.value;
-    if (alreadyThere) setText(alreadyThere);
+    // Opening on an example shows what the page does before anyone has to type.
+    setText(alreadyThere || MIXED_EXAMPLE);
   }, []);
 
   const words = useWordImpact(result?.overall ?? null, classify);
   const emotions = useReading(result?.overall.text ?? null, readEmotions);
   const labels = useLabels(result?.overall.text ?? null, shareLabels);
-  const { history, clear } = useHistory(result?.overall ?? null);
+  const { history, clear } = useHistory(result && text !== MIXED_EXAMPLE ? result.overall : null);
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr]">
       <Card className="flex flex-col gap-4">
         <textarea
           ref={box}
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onFocus={(event) => {
+            // The first key pressed then replaces the opening example instead of adding to it.
+            if (text === MIXED_EXAMPLE) event.target.select();
+          }}
           placeholder="Type or paste a message..."
-          rows={5}
+          rows={4}
           maxLength={MAX_LENGTH}
           aria-label="Text to analyse"
-          className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-none bg-transparent text-xl leading-relaxed text-ink placeholder:text-muted focus:outline-none"
         />
-        <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:text-zinc-400 dark:border-zinc-800">
-          <span className="tabular-nums">
+        <div className="flex min-h-9 items-center gap-1">
+          <span className="mr-auto text-xs tabular-nums text-muted">
             {text.length}/{MAX_LENGTH}
           </span>
           {text && (
-            <span className="flex gap-4">
+            <>
               <button
                 type="button"
                 onClick={() => onAskAi(text.trim())}
-                className="font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                title="Ask AI"
+                className={ICON_BUTTON}
               >
-                Ask AI
+                <Sparkles size={16} aria-hidden />
+                <span className="sr-only">Ask AI</span>
               </button>
               <CopyLinkButton text={text} />
               <button
                 type="button"
                 onClick={() => setText("")}
-                className="font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                title="Clear"
+                className={ICON_BUTTON}
               >
-                Clear
+                <X size={16} aria-hidden />
+                <span className="sr-only">Clear</span>
               </button>
-            </span>
+            </>
           )}
+        </div>
+        <div className="border-t border-line pt-4">
+          <ExampleChips onPick={setText} />
         </div>
       </Card>
 
@@ -124,10 +138,11 @@ export function SinglePanel({
         </Card>
       )}
 
-      <Card className="space-y-6 lg:col-start-1">
-        <ExampleChips onPick={setText} />
-        <HistoryList history={history} onPick={setText} onClear={clear} />
-      </Card>
+      {history.length > 0 && (
+        <Card className="lg:col-start-1">
+          <HistoryList history={history} onPick={setText} onClear={clear} />
+        </Card>
+      )}
     </div>
   );
 }

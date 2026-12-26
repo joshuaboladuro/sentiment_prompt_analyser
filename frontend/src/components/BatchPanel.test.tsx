@@ -43,7 +43,7 @@ test("scores each line and shows the split by top label", async () => {
   const common = within(results)
     .getAllByRole("listitem")
     .map((item) => item.textContent);
-  expect(common).toEqual(["joy 2", "anger 1"]);
+  expect(common).toEqual(["joy2", "anger1"]);
   expect(within(results).getByText("None clear")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download results as CSV" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Group similar messages" })).toBeTruthy();

@@ -56,7 +56,7 @@ function typeMessages(text: string) {
 
 async function readMessages(count: number) {
   fireEvent.click(screen.getByRole("button", { name: `Read ${count} messages` }));
-  await screen.findByRole("button", { name: `${count} messages ready to search` });
+  await screen.findByText(`${count} messages ready`);
 }
 
 async function searchFor(query: string) {

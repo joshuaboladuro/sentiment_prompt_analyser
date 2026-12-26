@@ -19,17 +19,17 @@ interface Props {
 /** Counts the messages close enough to the query and shows how those ones read. */
 export function SearchMatches({ matches, total, minimum, onMinimum, scores }: Props) {
   return (
-    <section aria-label="Matches" className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/50">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        About this
-      </h2>
-      <p className="mt-1 text-sm text-zinc-800 dark:text-zinc-200">
+    <section aria-label="Matches" className="rounded-lg bg-sunken p-4">
+      <h2 className="sr-only">Matches</h2>
+      <p className="text-sm text-ink">
         <span className="text-2xl font-semibold tabular-nums">{matches.length}</span> of {total}{" "}
         {total === 1 ? "message" : "messages"} at {minimum.toFixed(2)} or closer
       </p>
       <Split matches={matches} scores={scores} />
-      <label className="mt-4 flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-300">
-        Count as a match from
+      <label className="mt-4 flex items-center gap-3 text-xs text-soft">
+        <span title="Lower counts looser matches, higher keeps only the closest.">
+          Count as a match from
+        </span>
         <input
           type="range"
           min={0.1}
@@ -37,14 +37,10 @@ export function SearchMatches({ matches, total, minimum, onMinimum, scores }: Pr
           step={0.05}
           value={minimum}
           onChange={(event) => onMinimum(Number(event.target.value))}
-          className="flex-1 accent-indigo-600 dark:accent-indigo-400"
+          className="flex-1 accent-accent"
         />
         <span className="w-8 text-right font-semibold tabular-nums">{minimum.toFixed(2)}</span>
       </label>
-      <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-        Where to draw the line is a judgement, so it is yours to move. Lower counts looser matches,
-        higher keeps only the closest.
-      </p>
     </section>
   );
 }
@@ -52,7 +48,7 @@ export function SearchMatches({ matches, total, minimum, onMinimum, scores }: Pr
 function Split({ matches, scores }: Pick<Props, "matches" | "scores">) {
   if (matches.length === 0) {
     return (
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
+      <p className="mt-2 text-sm text-soft">
         Nothing is that close. Lower the line or describe it another way.
       </p>
     );
@@ -63,7 +59,7 @@ function Split({ matches, scores }: Pick<Props, "matches" | "scores">) {
     return answer ? [{ text, scores: answer }] : [];
   });
   if (scored.length < matches.length) {
-    return <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">Scoring the matches...</p>;
+    return <p className="mt-2 text-sm text-soft">Scoring the matches...</p>;
   }
 
   const summary = summarise(scored);
@@ -73,11 +69,11 @@ function Split({ matches, scores }: Pick<Props, "matches" | "scores">) {
       <dl className="mt-3 grid grid-cols-3 gap-4">
         {LABELS.map((label) => (
           <div key={label}>
-            <dt className="text-xs text-zinc-600 dark:text-zinc-300">{LABEL_STYLE[label].name}</dt>
+            <dt className="text-xs text-soft">{LABEL_STYLE[label].name}</dt>
             <dd className={`text-lg font-semibold tabular-nums ${LABEL_STYLE[label].text}`}>
               {formatTenths(shares[label])}
             </dd>
-            <dd className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+            <dd className="text-xs tabular-nums text-muted">
               {summary.counts[label]} of {summary.total}
             </dd>
           </div>

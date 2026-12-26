@@ -7,6 +7,7 @@ import { fitToBox, nearestPoint, type Projection } from "@/analysis/projection";
 import { topLabel } from "@/analysis/types";
 import { LabelKey } from "./LabelKey";
 import { LABEL_STYLE } from "./labelStyle";
+import { Section } from "./Section";
 
 const WIDTH = 100;
 const HEIGHT = 56;
@@ -39,38 +40,40 @@ export function MessageMap({ results, projection, themeOf }: Props) {
     position === picked ||
     (pickedTheme !== null && themeOf[position] === pickedTheme);
 
+  const info = (
+    <>
+      Each message is 384 numbers. The map keeps the two directions they vary along most (principal
+      component analysis), which hold {(projection.kept * 100).toFixed(1)}% of the spread between
+      these messages. Dots that sit together usually mean similar things, but the rest of the spread
+      is not shown, so read it as a sketch.
+    </>
+  );
+
   return (
-    <div className="mt-6">
-      <h3 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Map of the messages
-      </h3>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label={`Map of ${results.length} messages, placed by meaning and coloured by sentiment`}
-        onPointerMove={pickNearest}
-        onPointerDown={pickNearest}
-        className="mt-3 w-full cursor-crosshair touch-pan-y rounded-xl border border-zinc-100 dark:border-zinc-800"
-      >
-        {dots.map(([x, y], position) => (
-          <circle
-            key={position}
-            cx={x}
-            cy={y}
-            r={position === picked ? radius * 1.6 : radius}
-            fill={LABEL_STYLE[topLabel(results[position].scores)].color}
-            opacity={standsOut(position) ? 0.9 : 0.2}
-          />
-        ))}
-      </svg>
-      <LabelKey className="mt-2" />
-      <PickedMessage result={picked === null ? null : results[picked]} theme={pickedTheme} />
-      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        Each message is 384 numbers. The map keeps the two directions they vary along most
-        (principal component analysis), which hold {(projection.kept * 100).toFixed(1)}% of the
-        spread between these messages. Dots that sit together usually mean similar things, but the
-        rest of the spread is not shown, so read it as a sketch.
-      </p>
+    <div className="mt-8">
+      <Section title="Map of the messages" info={info}>
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="img"
+          aria-label={`Map of ${results.length} messages, placed by meaning and coloured by sentiment`}
+          onPointerMove={pickNearest}
+          onPointerDown={pickNearest}
+          className="w-full cursor-crosshair touch-pan-y rounded-lg bg-sunken"
+        >
+          {dots.map(([x, y], position) => (
+            <circle
+              key={position}
+              cx={x}
+              cy={y}
+              r={position === picked ? radius * 1.6 : radius}
+              fill={LABEL_STYLE[topLabel(results[position].scores)].color}
+              opacity={standsOut(position) ? 0.9 : 0.2}
+            />
+          ))}
+        </svg>
+        <LabelKey className="mt-2" />
+        <PickedMessage result={picked === null ? null : results[picked]} theme={pickedTheme} />
+      </Section>
     </div>
   );
 }
@@ -78,7 +81,7 @@ export function MessageMap({ results, projection, themeOf }: Props) {
 function PickedMessage({ result, theme }: { result: BatchResult | null; theme: string | null }) {
   if (!result) {
     return (
-      <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="mt-3 text-sm text-muted">
         Point at the map, or tap it, to read the nearest message.
       </p>
     );
@@ -86,12 +89,12 @@ function PickedMessage({ result, theme }: { result: BatchResult | null; theme: s
 
   const label = topLabel(result.scores);
   return (
-    <p className="mt-3 text-sm text-zinc-800 dark:text-zinc-200">
+    <p className="mt-3 text-sm text-ink">
       &ldquo;{result.text}&rdquo;{" "}
       <span className={`whitespace-nowrap font-medium tabular-nums ${LABEL_STYLE[label].text}`}>
         {LABEL_STYLE[label].name} {formatTenths(toTenths(result.scores)[label])}
       </span>{" "}
-      <span className="text-zinc-500 dark:text-zinc-400">
+      <span className="text-muted">
         {theme ? (
           <>
             Theme: <span className="capitalize">{theme}</span>

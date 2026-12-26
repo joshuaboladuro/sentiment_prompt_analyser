@@ -17,7 +17,7 @@ const AnswerMarkdown = lazy(() => import("./AnswerMarkdown").catch(() => ({ defa
 /** What a language model wrote, with the Markdown it may use turned into formatting. */
 export function AnswerText({ text }: Props) {
   return (
-    <div className="leading-relaxed text-zinc-900 dark:text-zinc-100">
+    <div className="leading-relaxed text-ink">
       <Suspense fallback={<PlainText text={text} />}>
         <AnswerMarkdown text={text} />
       </Suspense>

@@ -85,7 +85,7 @@ test("keeps one answer and then stops offering", () => {
 
   rerender(<RaceView race={raceOf(...lanes, LARGE)} onKeep={onKeep} />);
   expect(screen.getByText("Kept as the best answer")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Best answer, keep it" })).toBeNull();
 });
 
 test("says why a model did not answer", () => {

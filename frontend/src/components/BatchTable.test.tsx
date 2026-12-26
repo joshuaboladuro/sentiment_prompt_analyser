@@ -64,18 +64,19 @@ function manyResults(count: number): BatchResult[] {
   }));
 }
 
-test("lists a long batch fifty messages at a time", () => {
+test("starts with ten messages of a long batch and shows more on request", () => {
   render(
     <BatchTable results={manyResults(120)} counts={{ positive: 60, neutral: 0, negative: 60 }} />,
   );
 
-  expect(messagesShown()).toHaveLength(50);
-  expect(screen.getByRole("status").textContent).toContain("Showing 50 of 120 messages.");
+  expect(messagesShown()).toHaveLength(10);
+  expect(screen.getByRole("status").textContent).toBe("Showing 10 of 120");
 
   fireEvent.click(screen.getByRole("button", { name: "Show 50 more" }));
-  expect(messagesShown()).toHaveLength(100);
+  expect(messagesShown()).toHaveLength(60);
 
-  fireEvent.click(screen.getByRole("button", { name: "Show 20 more" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show 50 more" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show 10 more" }));
   expect(messagesShown()).toHaveLength(120);
   expect(screen.queryByRole("button", { name: /^Show/ })).toBeNull();
 });
@@ -105,7 +106,7 @@ test("sorts the whole batch, not only the messages on show", () => {
   expect(messagesShown()[0]).toBe("Worst");
 });
 
-test("goes back to the first fifty when another label is picked", () => {
+test("goes back to the first ten when another label is picked", () => {
   render(
     <BatchTable results={manyResults(120)} counts={{ positive: 60, neutral: 0, negative: 60 }} />,
   );
@@ -113,8 +114,8 @@ test("goes back to the first fifty when another label is picked", () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Positive 60" }));
 
-  expect(messagesShown()).toHaveLength(50);
-  expect(screen.getByRole("status").textContent).toContain("Showing 50 of 60 messages.");
+  expect(messagesShown()).toHaveLength(10);
+  expect(screen.getByRole("status").textContent).toBe("Showing 10 of 60");
 });
 
 test("says nothing about how many are shown when the batch fits", () => {

@@ -1,6 +1,8 @@
 "use client";
 
+import { Check, Copy, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ICON_BUTTON, QUIET_BUTTON } from "./buttonStyle";
 
 const CONFIRMATION_MS = 2000;
 
@@ -9,13 +11,11 @@ interface Props {
   value: () => string;
   label: string;
   copiedLabel: string;
-  className?: string;
+  icon?: LucideIcon;
+  iconOnly?: boolean;
 }
 
-const LINK_STYLE =
-  "text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100";
-
-export function CopyButton({ value, label, copiedLabel, className = LINK_STYLE }: Props) {
+export function CopyButton({ value, label, copiedLabel, icon, iconOnly = false }: Props) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -29,9 +29,16 @@ export function CopyButton({ value, label, copiedLabel, className = LINK_STYLE }
     setCopied(true);
   };
 
+  const Icon = copied ? Check : (icon ?? Copy);
   return (
-    <button type="button" onClick={copy} className={className}>
-      {copied ? copiedLabel : label}
+    <button
+      type="button"
+      onClick={copy}
+      title={iconOnly ? label : undefined}
+      className={iconOnly ? ICON_BUTTON : QUIET_BUTTON}
+    >
+      <Icon size={16} aria-hidden />
+      <span className={iconOnly ? "sr-only" : ""}>{copied ? copiedLabel : label}</span>
     </button>
   );
 }

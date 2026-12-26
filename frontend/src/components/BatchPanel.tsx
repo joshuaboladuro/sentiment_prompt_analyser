@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
@@ -14,12 +14,14 @@ import { buildTimeline } from "@/analysis/timeline";
 import { BatchDownloads } from "./BatchDownloads";
 import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
-import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
+import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS, EXAMPLE_REVIEW_TEAMS } from "./examples";
+import { ExamplesButton } from "./ExamplesButton";
 import { GroupSplit } from "./GroupSplit";
 import { OverTime } from "./OverTime";
 import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
+import { UploadButton } from "./UploadButton";
 
 /** What came beside the messages, with one entry for each of them in the same order. */
 interface Beside {
@@ -74,16 +76,13 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     setStoppedShortOf(null);
   };
 
-  const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const loadFile = async (file: File) => {
     const loaded = await messagesFromFile(file);
     replaceInput(loaded.messages.join("\n"), {
       days: loaded.dates?.days ?? null,
       columns: loaded.groups,
     });
     setFileNote(describeLoad(file.name, loaded));
-    event.target.value = "";
   };
 
   const run = async () => {
@@ -111,7 +110,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <Card className="flex flex-col gap-4">
         <textarea
           value={input}
@@ -123,12 +122,12 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
           }
-          rows={7}
+          rows={6}
           readOnly={running}
           aria-label="Messages to analyse, one per line"
-          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none"
         />
-        <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
           <button
             type="button"
             onClick={run}
@@ -139,26 +138,19 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
               ? `Analysing ${done} of ${messages.length}`
               : `Analyse ${messages.length} ${messages.length === 1 ? "message" : "messages"}`}
           </button>
-          <button
-            type="button"
+          <ExamplesButton
             onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLES_BESIDE)}
-            className={QUIET_BUTTON}
-          >
-            Use made up examples
-          </button>
-          <label className={`${QUIET_BUTTON} cursor-pointer`}>
-            Upload a .csv or .txt file
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
-          </label>
-          {results && (
-            <BatchDownloads
-              results={results}
-              days={scoredBeside.days}
-              themes={themes}
-              timeline={timeline}
-              breakdown={breakdown}
-            />
-          )}
+          />
+          <UploadButton
+            files="a .csv or .txt file"
+            accept=".csv,.txt,text/csv,text/plain"
+            onFile={loadFile}
+          />
+          <p className="text-xs text-muted sm:ml-auto">
+            {overLimit
+              ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
+              : `Up to ${MAX_MESSAGES}, one per line. Read in your browser, never uploaded.`}
+          </p>
         </div>
         {running && (
           <BatchProgress
@@ -167,18 +159,13 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
             onStop={() => stopper.current?.abort()}
           />
         )}
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          {overLimit
-            ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
-            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column, a date column adds a chart over time, and a column such as product or region lets you split the results by it. Files are read in your browser and never uploaded.`}
-        </p>
         {fileNote && (
-          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-sm text-soft">
             {fileNote}
           </p>
         )}
         {results && stoppedShortOf && (
-          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-sm text-soft">
             Stopped after {results.length} of {stoppedShortOf} messages. Everything below covers
             those {results.length}.
           </p>
@@ -190,7 +177,20 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
         )}
       </Card>
 
-      {results && <BatchResults results={results} />}
+      {results && (
+        <BatchResults
+          results={results}
+          actions={
+            <BatchDownloads
+              results={results}
+              days={scoredBeside.days}
+              themes={themes}
+              timeline={timeline}
+              breakdown={breakdown}
+            />
+          }
+        />
+      )}
       {breakdown && (
         <GroupSplit
           breakdown={breakdown}

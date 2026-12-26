@@ -34,7 +34,7 @@ test("other keys are left alone", () => {
 test("the right arrow selects and focuses the next tab", () => {
   render(<Tabs />);
 
-  fireEvent.keyDown(screen.getByRole("tab", { name: "One message" }), { key: "ArrowRight" });
+  fireEvent.keyDown(screen.getByRole("tab", { name: "Message" }), { key: "ArrowRight" });
 
   const compare = screen.getByRole("tab", { name: "Compare" });
   expect(compare.getAttribute("aria-selected")).toBe("true");
@@ -44,13 +44,13 @@ test("the right arrow selects and focuses the next tab", () => {
 test("only the selected tab is in the tab order", () => {
   render(<Tabs />);
 
-  expect(screen.getByRole("tab", { name: "One message" }).tabIndex).toBe(0);
+  expect(screen.getByRole("tab", { name: "Message" }).tabIndex).toBe(0);
   expect(screen.getByRole("tab", { name: "Compare" }).tabIndex).toBe(-1);
 });
 
 test("each panel is named by its tab and only the selected one shows", () => {
   render(<Tabs />);
 
-  expect(screen.getByRole("tabpanel", { name: "One message" })).toBeTruthy();
+  expect(screen.getByRole("tabpanel", { name: "Message" })).toBeTruthy();
   expect(screen.queryByRole("tabpanel", { name: "Compare" })).toBeNull();
 });

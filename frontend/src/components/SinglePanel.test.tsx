@@ -30,10 +30,24 @@ test("keeps what was typed before the scripts loaded", async () => {
   expect(screen.getByLabelText<HTMLTextAreaElement>("Text to analyse").value).toBe("Too slow");
 });
 
-test("fills the box with an example from the empty state", () => {
+function box() {
+  return screen.getByLabelText<HTMLTextAreaElement>("Text to analyse");
+}
+
+test("opens on an example, all of it selected once the box is used", () => {
   render(panel);
+
+  expect(box().value).toBe(MIXED_EXAMPLE);
+  fireEvent.focus(box());
+  expect(box().selectionEnd! - box().selectionStart!).toBe(MIXED_EXAMPLE.length);
+});
+
+test("brings an example back from the empty state", () => {
+  render(panel);
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(box().value).toBe("");
 
   fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
 
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Text to analyse").value).toBe(MIXED_EXAMPLE);
+  expect(box().value).toBe(MIXED_EXAMPLE);
 });

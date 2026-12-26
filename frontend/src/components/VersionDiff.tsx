@@ -1,9 +1,8 @@
 import { countChanged, diffWords, type DiffToken } from "@/analysis/wordDiff";
 
-const HEADING = "text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
-const REMOVED = "text-zinc-500 line-through dark:text-zinc-400";
-const ADDED =
-  "rounded bg-indigo-100 px-0.5 font-medium text-indigo-900 no-underline dark:bg-indigo-950 dark:text-indigo-200";
+const HEADING = "text-sm font-medium text-ink";
+const REMOVED = "text-muted line-through";
+const ADDED = "rounded bg-accent/15 px-0.5 font-medium text-ink no-underline";
 
 function words(count: number): string {
   return count === 1 ? "1 word" : `${count} words`;
@@ -18,12 +17,12 @@ export function VersionDiff({ first, second }: { first: string; second: string }
       <p className={HEADING}>
         Wording: {words(countChanged(before))} taken out, {words(countChanged(after))} put in
       </p>
-      <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">
+      <p className="leading-relaxed text-ink">
         {before.map((token, index) => (
           <DiffWord key={index} token={token} as="del" className={REMOVED} />
         ))}
       </p>
-      <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">
+      <p className="leading-relaxed text-ink">
         {after.map((token, index) => (
           <DiffWord key={index} token={token} as="ins" className={ADDED} />
         ))}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent } from "react";
+import { Check } from "lucide-react";
+import { useMemo, useState } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
@@ -10,8 +11,10 @@ import { useSearch } from "@/analysis/useSearch";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { EXAMPLE_MESSAGES, EXAMPLE_QUERIES } from "./examples";
+import { ExamplesButton } from "./ExamplesButton";
 import { SearchHits } from "./SearchHits";
 import { SearchMatches } from "./SearchMatches";
+import { UploadButton } from "./UploadButton";
 
 const HITS_PER_PAGE = 5;
 
@@ -53,14 +56,11 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
     setShown(HITS_PER_PAGE);
   };
 
-  const loadFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const loadFile = async (file: File) => {
     const loaded = await messagesFromFile(file);
     replaceInput(loaded.messages.join("\n"));
     // Search only uses the messages, so the note leaves out what came beside them.
     setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
-    event.target.value = "";
   };
 
   const run = async () => {
@@ -76,7 +76,7 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <Card className="flex flex-col gap-4">
         <textarea
           value={input}
@@ -84,38 +84,40 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           placeholder="Paste one message per line, then search them by meaning..."
           rows={9}
           aria-label="Messages to search, one per line"
-          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+          className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none"
         />
-        <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-          <button
-            type="button"
-            onClick={run}
-            disabled={messages.length === 0 || overLimit || running || index !== null}
-            className={BUTTON}
-          >
-            {running
-              ? `Reading ${done} of ${messages.length}`
-              : readButtonName(messages.length, index)}
-          </button>
-          <button
-            type="button"
-            onClick={() => replaceInput(EXAMPLE_MESSAGES.join("\n"))}
-            className={QUIET_BUTTON}
-          >
-            Use made up examples
-          </button>
-          <label className={`${QUIET_BUTTON} cursor-pointer`}>
-            Upload a .csv or .txt file
-            <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={loadFile} hidden />
-          </label>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          {index ? (
+            <p role="status" className="flex items-center gap-1.5 py-2 pr-2 text-sm text-soft">
+              <Check size={16} aria-hidden className="text-emerald-700 dark:text-emerald-400" />
+              {countOf(messages.length)} ready
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={run}
+              disabled={messages.length === 0 || overLimit || running}
+              className={BUTTON}
+            >
+              {running
+                ? `Reading ${done} of ${messages.length}`
+                : `Read ${countOf(messages.length)}`}
+            </button>
+          )}
+          <ExamplesButton onClick={() => replaceInput(EXAMPLE_MESSAGES.join("\n"))} />
+          <UploadButton
+            files="a .csv or .txt file"
+            accept=".csv,.txt,text/csv,text/plain"
+            onFile={loadFile}
+          />
         </div>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-muted">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
-            : `Up to ${MAX_MESSAGES} messages. Each one is turned into a vector in your browser, so nothing is uploaded.`}
+            : `Up to ${MAX_MESSAGES}, one per line. Read in your browser, never uploaded.`}
         </p>
         {fileNote && (
-          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-sm text-soft">
             {fileNote}
           </p>
         )}
@@ -134,7 +136,7 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           disabled={!index}
           placeholder={index ? "Describe what you are looking for..." : "Read the messages first"}
           aria-label="Search by meaning"
-          className="w-full rounded-lg border border-zinc-200 bg-transparent px-3 py-2 text-zinc-900 placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-zinc-400 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100"
+          className="w-full rounded-lg border border-line bg-transparent px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
         />
         {hits && index ? (
           <>
@@ -158,9 +160,8 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           </>
         ) : (
           <>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Search finds messages that mean the same thing, even when they share no words.
-              {index && " Try one of these:"}
+            <p className="text-sm text-muted">
+              Finds messages that mean the same thing, even with no words in common.
             </p>
             {index && (
               <ul className="flex flex-wrap gap-2">
@@ -184,7 +185,6 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
   );
 }
 
-function readButtonName(count: number, index: SearchIndex | null): string {
-  const noun = count === 1 ? "message" : "messages";
-  return index ? `${count} ${noun} ready to search` : `Read ${count} ${noun}`;
+function countOf(messages: number): string {
+  return `${messages} ${messages === 1 ? "message" : "messages"}`;
 }

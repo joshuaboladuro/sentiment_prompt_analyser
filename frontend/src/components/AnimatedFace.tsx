@@ -6,8 +6,8 @@ import type { Label } from "@/analysis/types";
 export function AnimatedFace({ label, color }: { label: Label; color: string }) {
   return (
     <motion.svg
-      width="120"
-      height="120"
+      width="96"
+      height="96"
       viewBox="0 0 120 120"
       initial={{ scale: 0.7, rotate: -8, opacity: 0 }}
       animate={{ scale: 1, rotate: 0, opacity: 1 }}

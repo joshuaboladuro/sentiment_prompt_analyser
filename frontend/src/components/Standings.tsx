@@ -9,10 +9,10 @@ const CELL = "py-2 pr-3 text-right tabular-nums last:pr-0";
 export function Standings({ standings }: { standings: Standing[] }) {
   return (
     <Card aria-label="Your results so far">
-      <h2 className="font-semibold text-zinc-900 dark:text-zinc-50">Your results so far</h2>
+      <h2 className="font-semibold text-ink">Your results so far</h2>
       <div tabIndex={0} role="group" aria-label="Table of results" className="mt-3 overflow-x-auto">
-        <table className="w-full whitespace-nowrap text-sm text-zinc-800 dark:text-zinc-200">
-          <thead className="text-xs text-zinc-500 dark:text-zinc-400">
+        <table className="w-full whitespace-nowrap text-sm text-ink">
+          <thead className="text-xs text-muted">
             <tr>
               <th className="py-2 pr-3 text-left font-medium">Model</th>
               <th className={`${CELL} font-medium`}>Best</th>
@@ -21,7 +21,7 @@ export function Standings({ standings }: { standings: Standing[] }) {
               <th className={`${CELL} font-medium`}>Cost of 1,000</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <tbody className="divide-y divide-line">
             {standings.map(({ model, races, wins, milliseconds, dollars, backedShare }) => (
               <tr key={model}>
                 <th className="py-2 pr-3 text-left font-medium">{modelName(model)}</th>

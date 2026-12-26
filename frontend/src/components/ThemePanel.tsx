@@ -16,6 +16,9 @@ import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { LabelSplit } from "./LabelSplit";
 import { MessageMap } from "./MessageMap";
+import { Section } from "./Section";
+
+const INFO = `Messages are grouped while the average cosine similarity between their sentence embeddings is at least ${MIN_SIMILARITY.toFixed(2)}, and groups of fewer than ${MIN_THEME_SIZE} are left out. The words on each theme are the ones it uses more than the other messages do.`;
 
 export interface ThemePanelProps {
   results: BatchResult[];
@@ -50,36 +53,32 @@ export function ThemePanel({ results, themes, onThemes, embed, groupByMeaning }:
 
   return (
     <Card aria-label="Themes">
-      <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-        Themes
-      </h2>
-      {themes ? (
-        <>
-          <ThemeList themes={themes} results={results} />
-          {projection && (
-            <MessageMap
-              results={results}
-              projection={projection}
-              themeOf={themeOfEachMessage(messages, themes)}
-            />
-          )}
-        </>
-      ) : (
-        <div className="mt-3 flex flex-wrap items-center gap-4">
-          <button type="button" onClick={run} disabled={done !== null} className={BUTTON}>
-            {done === null ? "Group similar messages" : `Reading ${done} of ${results.length}`}
-          </button>
-          <p className="max-w-xl text-sm text-zinc-500 dark:text-zinc-400">
-            Finds messages that say the same kind of thing, even in different words, and shows how
-            each group feels.
+      <Section title="Themes" info={INFO}>
+        {themes ? (
+          <>
+            <ThemeList themes={themes} results={results} />
+            {projection && (
+              <MessageMap
+                results={results}
+                projection={projection}
+                themeOf={themeOfEachMessage(messages, themes)}
+              />
+            )}
+          </>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <button type="button" onClick={run} disabled={done !== null} className={BUTTON}>
+              {done === null ? "Group similar messages" : `Reading ${done} of ${results.length}`}
+            </button>
+            <p className="text-sm text-muted">Finds messages that say the same kind of thing.</p>
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
+            {error}
           </p>
-        </div>
-      )}
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      )}
+        )}
+      </Section>
     </Card>
   );
 }
@@ -94,7 +93,7 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
   return (
     <div className="mt-3">
       {themes.length === 0 ? (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-muted">
           No theme found. A theme needs at least {MIN_THEME_SIZE} messages that mean similar things.
         </p>
       ) : (
@@ -104,11 +103,8 @@ function ThemeList({ themes, results }: { themes: Theme[]; results: BatchResult[
           ))}
         </ol>
       )}
-      <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-        {grouped} of {results.length} messages fell into a theme. Messages are grouped while the
-        average cosine similarity between their sentence embeddings is at least{" "}
-        {MIN_SIMILARITY.toFixed(2)}, and groups of fewer than {MIN_THEME_SIZE} are left out. The
-        words on each theme are the ones it uses more than the other messages do.
+      <p className="mt-4 text-xs text-muted">
+        {grouped} of {results.length} messages fell into a theme.
       </p>
     </div>
   );
@@ -125,24 +121,20 @@ function ThemeCard({ theme, results, name }: ThemeCardProps) {
   const shareOfBatch = ((members.length / results.length) * 100).toFixed(1);
 
   return (
-    <li className="min-w-0 rounded-xl border border-zinc-100 p-4 dark:border-zinc-800">
+    <li className="min-w-0 rounded-lg bg-sunken p-4">
       <p className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-semibold capitalize text-zinc-900 dark:text-zinc-100">{name}</span>
-        <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
+        <span className="font-semibold capitalize text-ink">{name}</span>
+        <span className="shrink-0 tabular-nums text-muted">
           {members.length} messages, {shareOfBatch}%
         </span>
       </p>
-      <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-        &ldquo;{members[0].text}&rdquo;
-      </p>
+      <p className="mt-2 text-sm text-soft">&ldquo;{members[0].text}&rdquo;</p>
       <div className="mt-3">
         <LabelSplit shares={summarise(members).shares} />
       </div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">
-          All {members.length} messages
-        </summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-zinc-700 dark:text-zinc-300">
+        <summary className="cursor-pointer text-muted">All {members.length} messages</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-soft">
           {members.map((member, position) => (
             <li key={position}>{member.text}</li>
           ))}

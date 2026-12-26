@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { MODELS } from "@/agent/models";
 import type { AnswerResponse } from "@/library/question";
 import type { Memory, RaceEntry, Store } from "@/library/store";
 import { LabPanel } from "./LabPanel";
@@ -161,17 +160,16 @@ test("leaves kept answers out when asked to", async () => {
   expect(JSON.parse(fetchMock.mock.calls[0][1].body as string).memories).toEqual([]);
 });
 
-test("takes no more than three models at once", async () => {
+test("lets a fourth model take the place of the first one picked", async () => {
   render(<LabPanel open embed={embed} />);
   await screen.findByText(/0 of 2000 passages/);
+  const box = (name: string) =>
+    screen.getByRole("checkbox", { name: new RegExp(`^${name} `) }) as HTMLInputElement;
+  expect(box("Ministral 3B").checked).toBe(true);
 
-  const boxes = MODELS.map(
-    ({ name }) =>
-      screen.getByRole("checkbox", { name: new RegExp(`^${name} `) }) as HTMLInputElement,
-  );
-  expect(boxes.filter((box) => box.checked)).toHaveLength(3);
-  expect(boxes.filter((box) => box.disabled)).toHaveLength(MODELS.length - 3);
+  fireEvent.click(box("Gemma 4 26B"));
 
-  fireEvent.click(boxes.find((box) => box.checked)!);
-  expect(boxes.every((box) => !box.disabled)).toBe(true);
+  expect(box("Gemma 4 26B").checked).toBe(true);
+  expect(box("Ministral 3B").checked).toBe(false);
+  expect(screen.getAllByRole("checkbox", { checked: true, name: /\d+B / })).toHaveLength(3);
 });

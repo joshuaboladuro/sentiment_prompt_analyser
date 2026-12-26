@@ -1,12 +1,13 @@
 "use client";
 
 import { MotionConfig } from "framer-motion";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
 import { messagesFromLines } from "@/analysis/loadFile";
 import { buildIndex, type SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { AgentPanel, explainRequest } from "./AgentPanel";
+import { AppHeader } from "./AppHeader";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { EXAMPLE_REVIEWS } from "./examples";
@@ -15,9 +16,10 @@ import { ModelProgress } from "./ModelProgress";
 import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
 import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
+import { StalledNotice } from "./StalledNotice";
 import { StudyPanel } from "./StudyPanel";
 
-export function SentimentApp() {
+export function SentimentApp({ children }: { children?: ReactNode }) {
   const {
     status,
     embeddingStatus,
@@ -50,14 +52,12 @@ export function SentimentApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <ModeTabs mode={mode} onChange={setMode} />
-          <div className="sm:w-80">
-            <ModelProgress status={status} onRetry={restart} />
-          </div>
-        </div>
-
+      <AppHeader
+        tabs={<ModeTabs mode={mode} onChange={setMode} />}
+        status={<ModelProgress status={status} onRetry={restart} />}
+      />
+      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-12">
+        <StalledNotice />
         <ModePanel mode="single" active={mode}>
           <SinglePanel
             status={status}
@@ -111,7 +111,8 @@ export function SentimentApp() {
         <ModePanel mode="study" active={mode}>
           <StudyPanel />
         </ModePanel>
-      </div>
+        {children}
+      </main>
     </MotionConfig>
   );
 }

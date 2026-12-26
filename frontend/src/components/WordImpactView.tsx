@@ -5,6 +5,7 @@ import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
 import { LABELS, type Scores } from "@/analysis/types";
 import { MAX_WORDS, type WordImpact } from "@/analysis/wordImpact";
 import { LABEL_STYLE, withAlpha } from "./labelStyle";
+import { Section } from "./Section";
 
 type MeasuredWord = WordImpact & { impact: number; without: Scores };
 
@@ -22,19 +23,34 @@ function direction(impact: number): string {
   return impact > 0 ? "towards positive" : "towards negative";
 }
 
-const HEADING = "mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const TITLE = "What drove the score";
 
 function WithoutWord({ word }: { word: MeasuredWord }) {
   const tenths = toTenths(word.without);
   return (
-    <p role="status" className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
-      Without <span className="font-medium text-zinc-800 dark:text-zinc-100">{word.text}</span>:{" "}
+    <p role="status" className="mt-3 text-sm text-soft">
+      Without <span className="font-medium text-ink">{word.text}</span>:{" "}
       <span className="tabular-nums">
         {LABELS.map((label) => `${LABEL_STYLE[label].name} ${formatTenths(tenths[label])}`).join(
           ", ",
         )}
       </span>
     </p>
+  );
+}
+
+/** Grows from the middle: right for a push towards positive, left for one towards negative. */
+function ImpactBar({ impact }: { impact: number }) {
+  const { color } = impact > 0 ? LABEL_STYLE.positive : LABEL_STYLE.negative;
+  const width = `${Math.min(1, Math.abs(impact)) * 50}%`;
+  const side = impact > 0 ? { left: "50%" } : { right: "50%" };
+  return (
+    <span aria-hidden className="relative h-1.5 rounded-full bg-track">
+      <span
+        className="absolute inset-y-0 rounded-full"
+        style={{ ...side, width, background: color }}
+      />
+    </span>
   );
 }
 
@@ -45,10 +61,9 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
 
   if (!words) {
     return (
-      <div>
-        <h2 className={HEADING}>What drove the score</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Measuring each word...</p>
-      </div>
+      <Section title={TITLE}>
+        <p className="text-sm text-muted">Measuring each word...</p>
+      </Section>
     );
   }
 
@@ -63,10 +78,18 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
   const wordCount = words.filter((word) => word.isWord).length;
   const shown = measured.find((word) => word === picked);
 
+  const info = (
+    <>
+      Each word is removed in turn and the text is scored again. Points are the change in positive
+      minus negative, so a single word can move it by up to 200. Green words pushed it towards
+      positive, red towards negative. Pick a word to see the scores without it.
+      {wordCount > MAX_WORDS && ` Only the first ${MAX_WORDS} words are tested.`}
+    </>
+  );
+
   return (
-    <div>
-      <h2 className={HEADING}>What drove the score</h2>
-      <p className="leading-8 text-zinc-800 dark:text-zinc-200">
+    <Section title={TITLE} info={info}>
+      <p className="text-lg leading-10 text-ink">
         {words.map((word, index) =>
           word.impact === null ? (
             <span key={index}>{word.text}</span>
@@ -77,7 +100,7 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
               aria-pressed={word === picked}
               onClick={() => setPicked(word === picked ? null : word)}
               title={`${formatPoints(word.impact)} points ${direction(word.impact)}`}
-              className="max-w-full rounded px-0.5 py-1 aria-pressed:ring-2 aria-pressed:ring-zinc-500"
+              className="max-w-full rounded-md px-1 py-1 aria-pressed:ring-2 aria-pressed:ring-muted"
               style={{ background: tint(word.impact, strongest) }}
             >
               {word.text}
@@ -87,25 +110,19 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
       </p>
       {shown && <WithoutWord word={shown} />}
       {ranked.length > 0 && (
-        <ul className="mt-3 space-y-1 text-sm">
+        <ul className="mt-4 space-y-2 text-sm">
           {ranked.map((word, index) => (
-            <li key={index} className="flex justify-between gap-3">
-              <span className="min-w-0 font-medium text-zinc-800 dark:text-zinc-200">
-                {word.text}
-              </span>
-              <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
-                {formatPoints(word.impact)} points {direction(word.impact)}
+            <li key={index} className="grid grid-cols-[1fr_1fr_4rem] items-center gap-3">
+              <span className="min-w-0 font-medium text-ink">{word.text}</span>
+              <ImpactBar impact={word.impact / strongest} />
+              <span className="text-right tabular-nums text-soft">
+                {formatPoints(word.impact)}
+                <span className="sr-only"> points {direction(word.impact)}</span>
               </span>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
-        Each word is removed in turn and the text is scored again. Points are the change in positive
-        minus negative, so a single word can move it by up to 200. Green words pushed it towards
-        positive, red towards negative. Pick a word to see the scores without it.
-        {wordCount > MAX_WORDS && ` Only the first ${MAX_WORDS} words are tested.`}
-      </p>
-    </div>
+    </Section>
   );
 }

@@ -1,6 +1,9 @@
+import { Trash2 } from "lucide-react";
 import { formatTenths, toTenths } from "@/analysis/percent";
 import { topLabel, type SentimentResult } from "@/analysis/types";
+import { ICON_BUTTON } from "./buttonStyle";
 import { LABEL_STYLE } from "./labelStyle";
+import { Section } from "./Section";
 
 interface Props {
   history: SentimentResult[];
@@ -12,20 +15,17 @@ export function HistoryList({ history, onPick, onClear }: Props) {
   if (history.length === 0) return null;
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-          Recent
-        </h2>
-        <button
-          type="button"
-          onClick={onClear}
-          className="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-        >
-          Clear history
+    <Section
+      title="Recent"
+      info="Kept in this browser only."
+      actions={
+        <button type="button" onClick={onClear} title="Clear history" className={ICON_BUTTON}>
+          <Trash2 size={16} aria-hidden />
+          <span className="sr-only">Clear history</span>
         </button>
-      </div>
-      <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+      }
+    >
+      <ul className="divide-y divide-line">
         {history.map((entry) => {
           const label = topLabel(entry.scores);
           return (
@@ -35,9 +35,7 @@ export function HistoryList({ history, onPick, onClear }: Props) {
                 onClick={() => onPick(entry.text)}
                 className="flex w-full items-center gap-3 py-2 text-left text-sm"
               >
-                <span className="min-w-0 flex-1 truncate text-zinc-700 dark:text-zinc-200">
-                  {entry.text}
-                </span>
+                <span className="min-w-0 flex-1 truncate text-soft">{entry.text}</span>
                 <span
                   className={`shrink-0 text-xs font-semibold tabular-nums ${LABEL_STYLE[label].text}`}
                 >
@@ -48,7 +46,6 @@ export function HistoryList({ history, onPick, onClear }: Props) {
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Kept in this browser only.</p>
-    </div>
+    </Section>
   );
 }

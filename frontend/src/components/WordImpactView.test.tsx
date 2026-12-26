@@ -30,8 +30,8 @@ test("tints the strongest word most and keeps every word of the text", () => {
 
   const awful = screen.getByTitle("\u221264.2 points towards negative");
   const food = screen.getByTitle("+3.1 points towards positive");
-  expect(awful.style.background).toBe("rgba(239, 68, 68, 0.5)");
-  expect(food.style.background).toBe("rgba(16, 185, 129, 0.02)");
+  expect(awful.style.background).toBe("rgba(229, 83, 63, 0.5)");
+  expect(food.style.background).toBe("rgba(31, 169, 113, 0.02)");
   expect(container.querySelector("p")?.textContent).toBe("The food was awful");
 });
 

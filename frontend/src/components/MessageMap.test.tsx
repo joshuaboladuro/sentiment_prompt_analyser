@@ -42,7 +42,7 @@ test("draws one dot per message in the colour of its top label", () => {
   render(<MessageMap results={RESULTS} projection={PROJECTION} themeOf={THEME_OF} />);
 
   expect(screen.getByRole("img").getAttribute("aria-label")).toContain("3 messages");
-  expect(dots().map((dot) => dot.getAttribute("fill"))).toEqual(["#ef4444", "#ef4444", "#10b981"]);
+  expect(dots().map((dot) => dot.getAttribute("fill"))).toEqual(["#e5533f", "#e5533f", "#1fa971"]);
 });
 
 test("states how much of the spread the map keeps", () => {

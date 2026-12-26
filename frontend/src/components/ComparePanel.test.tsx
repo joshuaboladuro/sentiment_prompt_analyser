@@ -42,7 +42,7 @@ test("shows the change in points between the two versions", async () => {
 
   const rows = within(screen.getByRole("table")).getAllByRole("row");
   expect(rows.map((row) => row.textContent)).toEqual([
-    "LabelFirstSecondChange in points",
+    "LabelFirstSecondChange",
     "Positive5.0%60.0%+55.0",
     "Neutral15.0%30.0%+15.0",
     "Negative80.0%10.0%\u221270.0",
@@ -80,7 +80,7 @@ test("swaps the two versions over", () => {
 test("fills in an example pair on request", () => {
   render(<ComparePanel classify={vi.fn()} embed={NEVER} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Try an example pair" }));
+  fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
 
   expect((screen.getByLabelText("First version") as HTMLTextAreaElement).value).not.toBe("");
   expect((screen.getByLabelText("Second version") as HTMLTextAreaElement).value).not.toBe("");

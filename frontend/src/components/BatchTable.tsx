@@ -10,8 +10,9 @@ import { DistributionBar } from "./DistributionBar";
 import { LABEL_STYLE } from "./labelStyle";
 
 const FILTERS: LabelFilter[] = ["all", ...LABELS];
-/** A long batch would otherwise push everything under the table dozens of screens down a phone. */
-const PAGE_SIZE = 50;
+/** Short at first, so the charts under the table are close by. */
+const FIRST_ROWS = 10;
+const MORE_ROWS = 50;
 
 interface Props {
   results: BatchResult[];
@@ -22,13 +23,13 @@ interface Props {
 export function BatchTable({ results, counts }: Props) {
   const [filter, setFilter] = useState<LabelFilter>("all");
   const [sortBy, setSortBy] = useState<Label | null>(null);
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [limit, setLimit] = useState(FIRST_ROWS);
 
   const rows = rowOrder(results, filter, sortBy);
   const shown = rows.slice(0, limit);
   const showFiltered = (option: LabelFilter) => {
     setFilter(option);
-    setLimit(PAGE_SIZE);
+    setLimit(FIRST_ROWS);
   };
   const countOf = (option: LabelFilter) => (option === "all" ? results.length : counts[option]);
 
@@ -43,14 +44,12 @@ export function BatchTable({ results, counts }: Props) {
             onClick={() => showFiltered(option)}
             className={`rounded-full border px-3 py-1 text-sm transition ${
               filter === option
-                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                : "border-zinc-200 text-zinc-700 hover:border-zinc-400 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500"
+                ? "border-ink bg-ink text-page"
+                : "border-line text-soft hover:border-muted"
             }`}
           >
             {option === "all" ? "All" : LABEL_STYLE[option].name}{" "}
-            <span
-              className={`tabular-nums ${filter === option ? "opacity-70" : "text-zinc-500 dark:text-zinc-400"}`}
-            >
+            <span className={`tabular-nums ${filter === option ? "opacity-70" : "text-muted"}`}>
               {countOf(option)}
             </span>
           </button>
@@ -65,7 +64,7 @@ export function BatchTable({ results, counts }: Props) {
         className="mt-4 overflow-x-auto"
       >
         <table className="w-full min-w-[42rem] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <thead className="text-xs text-muted">
             <tr>
               <th className="pb-2 pr-4 font-medium">Message</th>
               <th className="pb-2 pr-4 font-medium">Label</th>
@@ -80,7 +79,7 @@ export function BatchTable({ results, counts }: Props) {
                     type="button"
                     onClick={() => setSortBy(sortBy === label ? null : label)}
                     title={sortBy === label ? "Back to the order given" : `Most ${label} first`}
-                    className="whitespace-nowrap uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100"
+                    className="whitespace-nowrap hover:text-ink"
                   >
                     {LABEL_STYLE[label].name}
                     <span aria-hidden className={sortBy === label ? "" : "invisible"}>
@@ -91,32 +90,30 @@ export function BatchTable({ results, counts }: Props) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <tbody className="divide-y divide-line">
             {shown.map((position) => (
               <ResultRow key={position} result={results[position]} />
             ))}
           </tbody>
         </table>
         {rows.length === 0 && (
-          <p className="py-4 text-sm text-zinc-500 dark:text-zinc-400">
-            No message in this batch has that label.
-          </p>
+          <p className="py-4 text-sm text-muted">No message in this batch has that label.</p>
         )}
       </div>
 
-      {rows.length > PAGE_SIZE && (
+      {rows.length > FIRST_ROWS && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-300">
-            Showing {shown.length} of {rows.length} messages. The download has every one.
+          <p role="status" className="text-sm text-soft">
+            Showing {shown.length} of {rows.length}
           </p>
           {shown.length < rows.length && (
             <>
               <button
                 type="button"
-                onClick={() => setLimit(limit + PAGE_SIZE)}
+                onClick={() => setLimit(limit + MORE_ROWS)}
                 className={QUIET_BUTTON}
               >
-                Show {Math.min(PAGE_SIZE, rows.length - shown.length)} more
+                Show {Math.min(MORE_ROWS, rows.length - shown.length)} more
               </button>
               <button type="button" onClick={() => setLimit(rows.length)} className={QUIET_BUTTON}>
                 Show all {rows.length}
@@ -135,7 +132,7 @@ function ResultRow({ result }: { result: BatchResult }) {
 
   return (
     <tr>
-      <td className="py-2 pr-4 text-zinc-800 [overflow-wrap:anywhere] dark:text-zinc-200">
+      <td className="py-2 pr-4 text-ink [overflow-wrap:anywhere]">
         {result.text}
         <div className="mt-1.5 max-w-[12rem]">
           <DistributionBar scores={result.scores} thin />
@@ -144,18 +141,15 @@ function ResultRow({ result }: { result: BatchResult }) {
       <td className={`py-2 pr-4 font-medium ${LABEL_STYLE[label].text}`}>
         {LABEL_STYLE[label].name}
       </td>
-      <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-300">
+      <td className="py-2 pr-4 text-soft">
         {result.emotion ? (
           <span className="capitalize">{result.emotion.label}</span>
         ) : (
-          <span className="text-zinc-500 dark:text-zinc-400">None clear</span>
+          <span className="text-muted">None clear</span>
         )}
       </td>
       {LABELS.map((score) => (
-        <td
-          key={score}
-          className="py-2 pl-4 text-right tabular-nums text-zinc-600 dark:text-zinc-300"
-        >
+        <td key={score} className="py-2 pl-4 text-right tabular-nums text-soft">
           {formatTenths(tenths[score])}
         </td>
       ))}

@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  CircleHelp,
+  MessagesSquare,
+  PenLine,
+  RotateCcw,
+  Shapes,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import { DEFAULT_MODEL, MODELS } from "@/agent/models";
@@ -9,13 +17,13 @@ import { useAgent, type Availability, type Run } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { openStore } from "@/library/openStore";
 import { AgentRun } from "./AgentRun";
-import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
+import { BUTTON, ICON_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { RESTING_DETAIL } from "./restingDetail";
-import { HEADING } from "./textStyle";
 
 interface ExampleRequest {
   name: string;
+  icon: LucideIcon;
   prompt: string;
   /** Whether it asks about the messages loaded in the Search tab. */
   aboutMessages?: boolean;
@@ -24,21 +32,25 @@ interface ExampleRequest {
 const EXAMPLE_REQUESTS: ExampleRequest[] = [
   {
     name: "Explain a score",
+    icon: CircleHelp,
     prompt:
       'Explain why this reads as negative: "The update broke everything again and support never replied."',
   },
   {
     name: "Rewrite more positively",
+    icon: PenLine,
     prompt:
       'Rewrite this to sound more positive and score both versions: "Your order is late and we cannot say when it will arrive."',
   },
   {
     name: "Summarise the themes",
+    icon: Shapes,
     prompt: "Summarise the main themes in the messages I loaded in the Search tab.",
     aboutMessages: true,
   },
   {
     name: "Ask about loaded messages",
+    icon: MessagesSquare,
     prompt: "What are people unhappy about in the messages I loaded in the Search tab?",
     aboutMessages: true,
   },
@@ -132,111 +144,121 @@ export function AgentPanel({
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+    <div className="mx-auto max-w-3xl space-y-4">
+      <Card aria-live="polite" aria-label="AI answer">
+        {availability.state === "resting" && (
+          <Resting reason={availability.reason} canMeasure={measureOnly} />
+        )}
+        {runs.length === 0 ? (
+          <Welcome onPick={pick} />
+        ) : (
+          <div className="space-y-10">
+            {runs.map((run, position) => (
+              <AgentRun
+                key={position}
+                run={run}
+                sources={shownBefore(runs.slice(0, position + 1))}
+                labelStatus={labelStatus}
+              />
+            ))}
+          </div>
+        )}
+      </Card>
+
       <Card>
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form onSubmit={submit} className="space-y-3">
           <textarea
             value={prompt}
             onChange={(event) => onPrompt(event.target.value)}
             placeholder={
               runs.length > 0 && !measureOnly
                 ? "Ask a follow up..."
-                : "Ask for something in plain English, with the text in quotes..."
+                : "Ask anything about a message, with the text in quotes..."
             }
-            rows={5}
+            rows={3}
             maxLength={MAX_TEXT_LENGTH}
             aria-label="What to ask the AI"
-            className="w-full resize-none bg-transparent text-lg leading-relaxed text-zinc-900 placeholder:text-zinc-500 focus:outline-none dark:placeholder:text-zinc-400 dark:text-zinc-100"
+            className="w-full resize-none bg-transparent text-lg leading-relaxed text-ink placeholder:text-muted focus:outline-none"
           />
-          <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center gap-2">
+            {!measureOnly && (
+              <select
+                value={model}
+                onChange={(event) => setModel(event.target.value)}
+                disabled={running}
+                aria-label="Model"
+                className="rounded-lg bg-sunken px-3 py-2 text-sm font-medium text-ink"
+              >
+                {MODELS.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {runs.length > 0 && !running && (
+              <button
+                type="button"
+                onClick={startAgain}
+                title="Start again"
+                className={ICON_BUTTON}
+              >
+                <RotateCcw size={16} aria-hidden />
+                <span className="sr-only">Start again</span>
+              </button>
+            )}
+            {callsLeft !== null && (
+              <span className="text-xs tabular-nums text-muted">
+                {callsLeft} of {VISITOR_DAILY_CALLS} AI calls left for you today
+              </span>
+            )}
             <button
               type="submit"
               disabled={
                 !request || running || reading === "reading" || availability.state === "checking"
               }
-              className={BUTTON}
+              className={`${BUTTON} ml-auto`}
             >
               {running ? "Working..." : measureOnly ? MEASURE : "Ask"}
             </button>
-            {!measureOnly && (
-              <label className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
-                Model
-                <select
-                  value={model}
-                  onChange={(event) => setModel(event.target.value)}
-                  disabled={running}
-                  className="rounded-lg border border-zinc-200 bg-white px-2 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                >
-                  {MODELS.map(({ id, name }) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {runs.length > 0 && !running && (
-              <button type="button" onClick={startAgain} className={QUIET_BUTTON}>
-                Start again
-              </button>
-            )}
-            {callsLeft !== null && (
-              <span className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                {callsLeft} of {VISITOR_DAILY_CALLS} AI calls left for you today
-              </span>
-            )}
           </div>
-        </form>
-
-        <div className="mt-6">
-          <p className={HEADING}>Try one</p>
-          <ul className="flex flex-wrap gap-2">
-            {EXAMPLE_REQUESTS.map((example) => (
-              <li key={example.name}>
-                <button
-                  type="button"
-                  onClick={() => pick(example)}
-                  className="rounded-xl border border-zinc-200 px-3 py-1.5 text-left text-sm text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:text-zinc-50"
-                >
-                  {example.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p role="status" className="mt-3 text-sm text-zinc-600 empty:hidden dark:text-zinc-300">
+          <p role="status" className="text-sm text-soft empty:hidden">
             {describeLoaded(searchIndex?.messages.length ?? 0, reading)}
           </p>
-        </div>
+        </form>
+      </Card>
 
-        <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-400">
+      <details className="px-1 text-xs text-muted">
+        <summary>What gets sent, and where</summary>
+        <p className="mt-2 leading-relaxed">
           {measureOnly ? PRIVACY_WHILE_RESTING : PRIVACY_WHEN_ASKING}
         </p>
-      </Card>
+      </details>
+    </div>
+  );
+}
 
-      <Card aria-live="polite" aria-label="AI answer">
-        {availability.state === "resting" && (
-          <Resting reason={availability.reason} canMeasure={measureOnly} />
-        )}
-        {runs.length === 0 && availability.state !== "resting" && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Ask for an explanation, a rewrite or a summary. The model chooses which tools to run,
-            they run in your browser, and each step appears here with its numbers.
-          </p>
-        )}
-        {runs.length > 0 && (
-          <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {runs.map((run, position) => (
-              <div key={position} className="py-6 first:pt-0 last:pb-0">
-                <AgentRun
-                  run={run}
-                  sources={shownBefore(runs.slice(0, position + 1))}
-                  labelStatus={labelStatus}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+function Welcome({ onPick }: { onPick: (example: ExampleRequest) => void }) {
+  return (
+    <div className="py-2">
+      <p className="text-xl font-medium">What would you like to know?</p>
+      <p className="mt-1 text-sm text-muted">
+        The model chooses which tools to run, and they run in your browser.
+      </p>
+      <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+        {EXAMPLE_REQUESTS.map((example) => (
+          <li key={example.name}>
+            <button
+              type="button"
+              onClick={() => onPick(example)}
+              className="flex w-full items-center gap-3 rounded-lg bg-sunken px-4 py-3.5 text-left text-sm font-medium transition hover:bg-track"
+            >
+              <example.icon size={18} aria-hidden className="shrink-0 text-muted" />
+              {example.name}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -251,13 +273,11 @@ function describeLoaded(count: number, reading: Reading): string | null {
 
 function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: boolean }) {
   return (
-    <div role="status" className="mb-4 last:mb-0">
-      <p className="font-medium text-zinc-700 dark:text-zinc-200">
-        AI features are resting, the rest still works.
-      </p>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{RESTING_DETAIL[reason]}</p>
+    <div role="status" className="mb-6 rounded-lg bg-sunken px-4 py-3">
+      <p className="font-medium text-soft">AI features are resting, the rest still works.</p>
+      <p className="mt-1 text-sm text-muted">{RESTING_DETAIL[reason]}</p>
       {canMeasure && (
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-muted">
           {MEASURE} still runs the same tools on the text you put in quotes and shows their numbers
           here. You get the measurements, just not a written answer.
         </p>

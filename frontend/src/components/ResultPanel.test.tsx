@@ -75,7 +75,7 @@ test("shows the summary, emotions, then the labels under the scores", () => {
   renderPanel({ result: { overall, sentences: [] }, emotions, hasText: true });
 
   const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
-  expect(headings).toEqual(["In short", "Emotions", "Intent, topic and tone"]);
+  expect(headings).toEqual(["Emotions", "Intent, topic and tone"]);
   expect(screen.getByRole("region", { name: "In short" }).textContent).toContain(
     "Reads positive at 90.0%. The clearest emotion is gratitude at 87.0%.",
   );

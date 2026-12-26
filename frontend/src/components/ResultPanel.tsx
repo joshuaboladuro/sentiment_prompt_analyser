@@ -8,7 +8,9 @@ import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
 import { MixedNote } from "./MixedNote";
+import { percentLoaded } from "./ModelProgress";
 import { ResultCard } from "./ResultCard";
+import { ScoreRing } from "./ScoreRing";
 
 interface Props {
   result: Analysis | null;
@@ -24,15 +26,22 @@ interface Props {
 
 interface HintProps {
   title: string;
+  /** What sits in the middle of the empty ring. */
+  centre?: string;
   children: React.ReactNode;
   action?: React.ReactNode;
 }
 
-function Hint({ title, children, action }: HintProps) {
+function Hint({ title, centre, children, action }: HintProps) {
   return (
-    <div className="flex h-full min-h-56 flex-col items-center justify-center text-center">
-      <p className="font-medium text-zinc-700 dark:text-zinc-200">{title}</p>
-      <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">{children}</p>
+    <div className="flex flex-col items-center gap-1 py-4 text-center">
+      <div className="mb-4">
+        <ScoreRing scores={null}>
+          {centre && <span className="text-3xl font-semibold tabular-nums">{centre}</span>}
+        </ScoreRing>
+      </div>
+      <p className="font-medium text-soft">{title}</p>
+      <p className="mt-1 max-w-xs text-sm text-muted">{children}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -65,7 +74,7 @@ export function ResultPanel({
   if (result) {
     const mixed = readMixed(result.sentences);
     return (
-      <div className="space-y-8">
+      <div className="space-y-7">
         <ResultCard result={result.overall} />
         <InShort
           scores={result.overall.scores}
@@ -81,7 +90,9 @@ export function ResultPanel({
   }
   if (hasText && status.phase === "loading") {
     return (
-      <Hint title="Almost there">Your scores will appear as soon as the model has loaded.</Hint>
+      <Hint title="Almost there" centre={`${percentLoaded(status)}%`}>
+        Your scores will appear as soon as the model has loaded.
+      </Hint>
     );
   }
   return (
@@ -93,7 +104,7 @@ export function ResultPanel({
         </button>
       }
     >
-      Type a message or pick an example. The scores update as you type.
+      The scores update as you type.
     </Hint>
   );
 }

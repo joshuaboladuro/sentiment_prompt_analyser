@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml/badge.svg)](https://github.com/joshuaboladuro/sentiment_prompt_analyser/actions/workflows/ci.yml)
 
+A project about language semantics: what words mean, what they leave unsaid, and
+how much of that small and large models pick up.
+
 Type a message and see how positive, neutral and negative it reads, with exact
 percentages for all three, which words drove the score and how each sentence
 scored. A small open model does the work inside your browser, so there is no
@@ -83,7 +86,7 @@ flowchart LR
   W -.->|"on request"| L["Intent, topic and tone<br/>zero shot xtremedistil, 25.6 MB"]
   UI --> DB["Postgres with pgvector<br/>PGlite, saved in the browser"]
   UI -.->|"Chat and Model lab"| R["/api/agent and /api/answer<br/>limits and daily cap"]
-  R --> CL["AI Gateway<br/>open and closed models"]
+  R --> CL["Any model provider<br/>open and closed models"]
   API["FastAPI backend<br/>twitter-roberta-base"] -.->|"optional, for use from code"| C["Your scripts"]
 ```
 
@@ -162,11 +165,16 @@ the gateway and change with how busy each provider is.
 
 The [questions](frontend/src/study/questions.json) and
 [every answer](frontend/src/study/results.json) are in the repo. To run it again
-with your own Vercel AI Gateway key, which costs well under a dollar:
+with [your own provider](#bring-your-own-models), which costs well under a dollar:
 
 ```bash
-cd frontend && AI_GATEWAY_API_KEY=your-key npm run study
+cd frontend
+MODEL_API_URL=https://openrouter.ai/api/v1 MODEL_API_KEY=your-key npm run study
 ```
+
+Set the ids in [`models.json`](frontend/src/study/models.json) to the names your
+provider uses. The published run also set `REASONING_EFFORT=low`, for providers
+that take it.
 
 ## Run it locally
 
@@ -178,8 +186,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The model file is in the repo, so there is nothing
-else to set up.
+Open http://localhost:3000. The model file is in the repo, so scoring, batches,
+themes and search work with nothing else to set up. The Chat and Model lab tabs
+also need a [model provider](#bring-your-own-models).
 
 Or with Docker, and no Node.js on your machine:
 
@@ -225,20 +234,55 @@ uvicorn api:app --reload --port 8000
 
 See [`backend/README.md`](backend/README.md) for examples and Docker.
 
-### The AI routes (optional)
+### Bring your own models
 
-Both routes relay capped requests through [Vercel AI
-Gateway](https://vercel.com/docs/ai-gateway), which gives every model on the
-list one address and one bill. Everything else works without them.
+The Chat and Model lab tabs talk to language models through the chat completions
+format, which most providers share. Pick one, and put its address and your key
+in `frontend/.env.local`:
+
+```bash
+cd frontend
+cp .env.example .env.local
+```
+
+| Where the models run | `MODEL_API_URL` | Good for |
+| --- | --- | --- |
+| [OpenRouter](https://openrouter.ai) | `https://openrouter.ai/api/v1` | Open and closed models with one key |
+| [Hugging Face](https://huggingface.co/docs/inference-providers) | `https://router.huggingface.co/v1` | Open weight models, using your Hugging Face token |
+| [Baseten](https://docs.baseten.co/inference/model-apis/overview) | `https://inference.baseten.co/v1` | Open weight models, or one you deploy yourself |
+| Your own machine | `http://localhost:8000/v1` | Nothing leaves your computer and there is no key |
+
+To run one yourself, [vLLM](https://docs.vllm.ai) downloads the weights from
+Hugging Face and serves them in the same format.
+[gpt-oss 20B](https://huggingface.co/openai/gpt-oss-20b) needs a graphics card
+with about 16 GB of memory:
+
+```bash
+vllm serve openai/gpt-oss-20b --tool-call-parser openai --enable-auto-tool-choice
+```
+
+Then check two things:
+
+1. **Names.** Providers name the same model differently. Change each `id` in [`models.ts`](frontend/src/agent/models.ts) to the one your provider lists, and delete the models it does not have. The Chat tab starts with `DEFAULT_MODEL` from the same file.
+2. **Prices.** The costs on the page come from the prices in that file, so set them to what you pay.
+
+The chat needs a model that can call tools. The lab works with any of them.
+
+The live app is hosted on Vercel and uses its AI Gateway, which is what the code
+falls back to when no address is set.
+
+### The AI routes
+
+Everything outside the Chat and Model lab tabs works without these.
 
 - `POST /api/answer` takes a model, a question, up to five passages and up to two earlier notes, and returns the answer with its time, tokens and cost. The Model lab calls it once for each model in a race.
 - `POST /api/agent` relays one turn of a chat. The tools the model may ask for run in the visitor's browser, not on the server. The Chat tab loops between the two for up to six turns.
 
-They answer "resting" until the host has all of these:
-
-- A way to sign in to the gateway. On Vercel that is automatic. Anywhere else, set `AI_GATEWAY_API_KEY`.
-- `VISITOR_HASH_SECRET`, any long random string, used to hash visitor addresses.
-- A private [Vercel Blob](https://vercel.com/docs/vercel-blob) store connected to the project, which keeps the daily call counts.
+On your own machine calls are counted in memory, so the limits below hold until
+you restart. To put it online on Vercel, set `VISITOR_HASH_SECRET` to any long
+random string and connect a private
+[Blob](https://vercel.com/docs/vercel-blob) store for the counts. Without both,
+the routes make no calls there, because nothing would be capping your bill.
 
 | Limit | Value |
 | --- | --- |

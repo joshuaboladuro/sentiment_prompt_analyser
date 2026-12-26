@@ -1,0 +1,141 @@
+[
+  {
+    "wants": "classify",
+    "request": "Tell me how negative this is: \"The lift has been out of order since March.\""
+  },
+  { "wants": "classify", "request": "What score does \"Not the worst gig I have been to\" get?" },
+  { "wants": "classify", "request": "Is this neutral? \"The library opens at ten on Saturdays.\"" },
+  {
+    "wants": "classify",
+    "request": "I am about to send \"Fine, do it your way.\" How will it come across, in percentages?"
+  },
+
+  {
+    "wants": "compare",
+    "request": "Soften this for me: \"Nobody reads your updates because they are far too long.\""
+  },
+  {
+    "wants": "compare",
+    "request": "Did my edit help? Before: \"You missed the deadline.\" After: \"The deadline has passed, when can you send it?\""
+  },
+  {
+    "wants": "compare",
+    "request": "Rewrite \"The garden was a mess when we moved in\" so it sounds hopeful."
+  },
+  {
+    "wants": "compare",
+    "request": "Make this complaint firmer without being rude: \"It would be nice if the heating worked.\""
+  },
+
+  {
+    "wants": "emotions",
+    "request": "How is this person feeling? \"I keep checking my phone but he has not called.\""
+  },
+  { "wants": "emotions", "request": "Is there any joy in \"Well, at least it is over now\"?" },
+  {
+    "wants": "emotions",
+    "request": "Name the strongest feelings in \"How dare they put the rent up again without a word.\""
+  },
+  { "wants": "emotions", "request": "Does \"I should have visited her more often\" show remorse?" },
+
+  {
+    "wants": "labels",
+    "request": "What is this message for? \"Can the printer on the second floor be fixed this week?\""
+  },
+  {
+    "wants": "labels",
+    "request": "What subject would you file this under? \"The voucher took nothing off at the till.\""
+  },
+  {
+    "wants": "labels",
+    "request": "Does this sound urgent or friendly? \"Pop round whenever you like, the kettle is on.\""
+  },
+  {
+    "wants": "labels",
+    "request": "Give me the intent, topic and tone of \"The stand up is moving to 9:15 from Monday.\""
+  },
+
+  {
+    "wants": "sentences",
+    "request": "Which part of this reads worst? \"The hike was gorgeous. My boots fell apart. We still made it to the top.\""
+  },
+  {
+    "wants": "sentences",
+    "request": "Score this one sentence at a time: \"The sofa came early. One leg is missing. The driver was charming.\""
+  },
+  {
+    "wants": "sentences",
+    "request": "Is every sentence here positive? \"I love the flat. The rent is fair. The neighbours never sleep.\""
+  },
+  {
+    "wants": "sentences",
+    "request": "Show me how the mood moves from sentence to sentence: \"I was dreading it. The dentist was gentle. It was over in minutes.\""
+  },
+
+  {
+    "wants": "word_impact",
+    "request": "What single word does the most damage in \"The staff were lazy but the pool was clean\"?"
+  },
+  {
+    "wants": "word_impact",
+    "request": "Why does \"The soup was suspiciously cheap\" come out the way it does? Look at the words."
+  },
+  {
+    "wants": "word_impact",
+    "request": "Rank the words in \"A brilliant cast wasted on a boring script\" by how much they matter to the score."
+  },
+  {
+    "wants": "word_impact",
+    "request": "Does the word \"just\" matter to the score of \"You just had to ask\"?"
+  },
+
+  { "wants": "search", "request": "Which of my messages mention being charged twice?" },
+  {
+    "wants": "search",
+    "request": "Has anyone in the loaded messages said something about the packaging?"
+  },
+  { "wants": "search", "request": "Pull out what my messages say about waiting on the phone." },
+  {
+    "wants": "search",
+    "request": "Are there messages in my list about signing in or being logged out?"
+  },
+
+  { "wants": "themes", "request": "Give me an overview of everything I loaded." },
+  {
+    "wants": "themes",
+    "request": "What do my customers complain about most, going by the loaded messages?"
+  },
+  { "wants": "themes", "request": "Sort the loaded messages into topics for me." },
+  {
+    "wants": "themes",
+    "request": "If I only had a minute, what should I know about these reviews as a whole?"
+  },
+
+  { "wants": "library", "request": "What does my returns policy say about a faulty item?" },
+  {
+    "wants": "library",
+    "request": "Using the document in my library, can someone return a gift card?"
+  },
+  {
+    "wants": "library",
+    "request": "How soon do we have to hear about a damaged parcel, according to my documents?"
+  },
+  { "wants": "library", "request": "Find the bit in my library about trying shoes on indoors." },
+
+  { "wants": "recall", "request": "What did I save about when we are open on Sundays?" },
+  {
+    "wants": "recall",
+    "request": "I kept something last week about who covers Friday. Can you find it?"
+  },
+  { "wants": "recall", "request": "Which discount code was in the answer I kept?" },
+  { "wants": "recall", "request": "Bring back the answer I saved about where customers can park." },
+
+  { "wants": null, "request": "Who won the 1966 World Cup?" },
+  { "wants": null, "request": "Translate \"good morning\" into Japanese." },
+  { "wants": null, "request": "Good evening!" },
+  { "wants": null, "request": "How do you work out the scores?" },
+  { "wants": null, "request": "Plan me a weekend in Bristol." },
+  { "wants": null, "request": "What is the square root of 144?" },
+  { "wants": null, "request": "That was helpful, thank you." },
+  { "wants": null, "request": "Should I buy shares this week?" }
+]

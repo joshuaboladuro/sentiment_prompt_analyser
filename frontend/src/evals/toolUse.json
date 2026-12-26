@@ -1,0 +1,84 @@
+{
+  "ranOn": "2026-12-26",
+  "model": "Ministral 3 3B",
+  "requests": 48,
+  "rightTool": 0.8542,
+  "onlyRightTool": 0.8125,
+  "answered": 1,
+  "copiedExactly": {
+    "texts": 25,
+    "share": 1
+  },
+  "figuresHold": {
+    "answers": 43,
+    "share": 0.9767
+  },
+  "kinds": [
+    {
+      "tool": "classify",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "compare",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "emotions",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "labels",
+      "requests": 4,
+      "right": 3,
+      "instead": "search"
+    },
+    {
+      "tool": "sentences",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "word_impact",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "search",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "themes",
+      "requests": 4,
+      "right": 3,
+      "instead": "search"
+    },
+    {
+      "tool": "library",
+      "requests": 4,
+      "right": 2,
+      "instead": "search"
+    },
+    {
+      "tool": "recall",
+      "requests": 4,
+      "right": 4,
+      "instead": null
+    },
+    {
+      "tool": "no tool",
+      "requests": 8,
+      "right": 5,
+      "instead": "search"
+    }
+  ]
+}

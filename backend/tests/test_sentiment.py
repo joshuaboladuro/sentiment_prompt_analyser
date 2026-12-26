@@ -27,3 +27,8 @@ def test_negative_sentence(analyser: SentimentAnalyser) -> None:
 def test_empty_text_raises(analyser: SentimentAnalyser) -> None:
     with pytest.raises(ValueError):
         analyser.analyse("   ")
+
+
+def test_text_with_more_tokens_than_the_model_has_room_for(analyser: SentimentAnalyser) -> None:
+    result = analyser.analyse("😡🤬 " * 600)
+    assert sum(result.scores.values()) == pytest.approx(1.0)

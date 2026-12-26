@@ -16,10 +16,10 @@ import sys
 from pathlib import Path
 
 from .breakdown import break_down, summarise_groups
-from .files import Loaded, read_file, write_csv
+from .files import Loaded, neutralise_formula, read_file, write_csv
 from .markdown import markdown_report
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
-from .report import CSV_HEADER, Scored, summarise, summarise_themes, to_row
+from .report import CSV_HEADER, Scored, kept_column_name, summarise, summarise_themes, to_row
 from .themes import find_themes, theme_of_each_message
 
 REPO_MODELS = Path(__file__).resolve().parents[2] / "frontend" / "public" / "models"
@@ -125,6 +125,12 @@ def main(argv: list[str] | None = None) -> int:
     if loaded.days and any(loaded.days):
         header = [*header, "date"]
         rows = [[*row, day or ""] for row, day in zip(rows, loaded.days, strict=True)]
+    if loaded.groups:
+        header = [*header, kept_column_name(args.by)]
+        rows = [
+            [*row, neutralise_formula(group)]
+            for row, group in zip(rows, loaded.groups, strict=True)
+        ]
     if themes is not None:
         names = theme_of_each_message(texts, themes)
         header = [*header, "theme"]

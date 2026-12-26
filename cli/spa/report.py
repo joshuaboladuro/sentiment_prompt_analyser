@@ -17,6 +17,8 @@ CSV_HEADER = [
     "emotion",
     "emotion_percent",
 ]
+# Written after the ones above when a file has dates or its messages were grouped.
+EXTRA_COLUMNS = ("date", "theme")
 HIGHLIGHTS = 3
 PREVIEW_LENGTH = 80
 
@@ -47,6 +49,12 @@ def to_row(result: Scored) -> list[str]:
         emotion.label if emotion else "",
         f"{emotion.score * 100:.1f}" if emotion else "",
     ]
+
+
+def kept_column_name(column: str) -> str:
+    """A column of the file being read can share a name with one written here, such as label."""
+    taken = column in CSV_HEADER or column in EXTRA_COLUMNS
+    return neutralise_formula(f"original_{column}" if taken else column)
 
 
 def _preview(text: str) -> str:

@@ -1,8 +1,8 @@
 // Puts every study question to every model and writes src/study/results.json.
-// Run it with AI_GATEWAY_API_KEY set: npm run study
+// Run it with MODEL_API_URL and MODEL_API_KEY set: npm run study
 import { readFile, writeFile } from "node:fs/promises";
 
-const API_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
+const BASE_URL = process.env.MODEL_API_URL?.replace(/\/+$/, "");
 const FOLDER = new URL("../src/study/", import.meta.url);
 const LETTERS = ["A", "B", "C"];
 const NO_ANSWER = "-";
@@ -25,13 +25,13 @@ function readLetter(reply) {
 
 async function askOnce(model, item, token) {
   const started = performance.now();
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify({
       model,
       max_tokens: 1400,
-      reasoning: { effort: "low" },
+      ...(process.env.REASONING_EFFORT && { reasoning: { effort: process.env.REASONING_EFFORT } }),
       messages: [
         { role: "system", content: INSTRUCTIONS },
         { role: "user", content: toPrompt(item) },
@@ -82,8 +82,8 @@ async function runModel(model, questions, token) {
   };
 }
 
-const token = process.env.AI_GATEWAY_API_KEY;
-if (!token) throw new Error("Set AI_GATEWAY_API_KEY first.");
+const token = process.env.MODEL_API_KEY ?? "none";
+if (!BASE_URL) throw new Error("Set MODEL_API_URL first.");
 
 const read = async (name) => JSON.parse(await readFile(new URL(name, FOLDER), "utf8"));
 const [questions, models] = await Promise.all([read("questions.json"), read("models.json")]);

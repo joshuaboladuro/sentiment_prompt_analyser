@@ -53,7 +53,7 @@ const answered = () =>
 beforeEach(() => {
   stored.usage = { total: 0, visitors: {} };
   stored.broken = false;
-  vi.stubEnv("AI_GATEWAY_API_KEY", "test-token");
+  vi.stubEnv("MODEL_API_KEY", "test-token");
   vi.stubEnv("VISITOR_HASH_SECRET", "test-secret");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -161,6 +161,7 @@ test("names a model that is busy so another can be picked", async () => {
 });
 
 test("rests when no secret is set", async () => {
+  vi.stubEnv("VERCEL", "1");
   vi.stubEnv("VISITOR_HASH_SECRET", "");
 
   const response = agentRoute.GET(new Request("https://example.com/api/agent"));

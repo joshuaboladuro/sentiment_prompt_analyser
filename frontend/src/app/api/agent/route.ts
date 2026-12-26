@@ -55,7 +55,7 @@ export async function POST(request: Request): Promise<Response> {
         maxTokens: MAX_OUTPUT_TOKENS,
         tools: TOOLS,
       },
-      access.token,
+      access.provider,
     );
     return answer({
       status: "ok",

@@ -48,7 +48,7 @@ function post(body: unknown): Promise<Response> {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
+  vi.stubEnv("MODEL_API_KEY", "test-key");
   vi.stubEnv("VISITOR_HASH_SECRET", "test-secret");
   vi.stubEnv("BLOB_STORE_ID", "store_test");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -73,7 +73,7 @@ test("answers and counts the call", async () => {
   });
   expect(mocks.askModel).toHaveBeenCalledWith(
     expect.objectContaining({ model: DEFAULT_MODEL, messages: QUESTION.messages, tools: TOOLS }),
-    "test-key",
+    expect.objectContaining({ key: "test-key" }),
   );
   expect(mocks.stored.total).toBe(1);
 });
@@ -86,7 +86,7 @@ test("stores a hash for the visitor, not their address", async () => {
 });
 
 test("rests when there is no way to sign in to the gateway", async () => {
-  vi.stubEnv("AI_GATEWAY_API_KEY", "");
+  vi.stubEnv("MODEL_API_KEY", "");
 
   const response = await post(QUESTION);
 
@@ -95,7 +95,8 @@ test("rests when there is no way to sign in to the gateway", async () => {
   expect(mocks.askModel).not.toHaveBeenCalled();
 });
 
-test("rests when there is no store to count calls in", async () => {
+test("rests when a host with many copies has no store to count calls in", async () => {
+  vi.stubEnv("VERCEL", "1");
   vi.stubEnv("BLOB_STORE_ID", "");
 
   expect((await post(QUESTION)).status).toBe(503);
@@ -165,7 +166,7 @@ test("says so when the model is over its rate limit", async () => {
 });
 
 test("signs in with the token Vercel adds to the request when no key is set", async () => {
-  vi.stubEnv("AI_GATEWAY_API_KEY", "");
+  vi.stubEnv("MODEL_API_KEY", "");
 
   const response = await POST(
     new Request("https://example.test/api/agent", {
@@ -176,7 +177,10 @@ test("signs in with the token Vercel adds to the request when no key is set", as
   );
 
   expect(response.status).toBe(200);
-  expect(mocks.askModel).toHaveBeenCalledWith(expect.anything(), "signed-token");
+  expect(mocks.askModel).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ key: "signed-token" }),
+  );
 });
 
 test("refuses a model that is not on the list without counting it", async () => {

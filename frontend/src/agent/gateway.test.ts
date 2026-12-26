@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 import { askModel, toChatMessages, type ModelRequest } from "./gateway";
+import type { Provider } from "./provider";
 import { TOOLS } from "./tools";
+
+const PROVIDER: Provider = {
+  url: "https://models.example/v1",
+  key: "test-token",
+  takesReasoning: true,
+};
 
 const REQUEST: ModelRequest = {
   model: "openai/gpt-oss-20b",
@@ -27,9 +34,10 @@ afterEach(() => vi.unstubAllGlobals());
 test("sends one capped request with the tool list", async () => {
   const fetchMock = stubReply({ content: "Done." });
 
-  await askModel(REQUEST, "test-token");
+  await askModel(REQUEST, PROVIDER);
 
-  const [, init] = fetchMock.mock.calls[0];
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe("https://models.example/v1/chat/completions");
   const body = JSON.parse(init.body);
   expect(init.headers.authorization).toBe("Bearer test-token");
   expect(body).toMatchObject({ model: REQUEST.model, max_tokens: 600 });
@@ -43,7 +51,7 @@ test("sends one capped request with the tool list", async () => {
 test("returns the text and what it used", async () => {
   stubReply({ content: "<think>Hmm, let me see.</think>\nIt reads negative." });
 
-  expect(await askModel(REQUEST, "test-token")).toEqual({
+  expect(await askModel(REQUEST, PROVIDER)).toEqual({
     content: [{ type: "text", text: "It reads negative." }],
     stopReason: "end_turn",
     tokens: { input: 120, output: 30 },
@@ -53,7 +61,7 @@ test("returns the text and what it used", async () => {
 test("drops working that was closed but never opened", async () => {
   stubReply({ content: "Okay, let me look.\n</think>\n\nIt reads negative." });
 
-  const { content } = await askModel(REQUEST, "test-token");
+  const { content } = await askModel(REQUEST, PROVIDER);
 
   expect(content).toEqual([{ type: "text", text: "It reads negative." }]);
 });
@@ -67,7 +75,7 @@ test("returns tool calls, even when their arguments are not JSON", async () => {
     ],
   });
 
-  const reply = await askModel(REQUEST, "test-token");
+  const reply = await askModel(REQUEST, PROVIDER);
 
   expect(reply.stopReason).toBe("tool_use");
   expect(reply.content).toEqual([
@@ -79,7 +87,7 @@ test("returns tool calls, even when their arguments are not JSON", async () => {
 test("throws when the gateway refuses the request", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("busy", { status: 429 })));
 
-  await expect(askModel(REQUEST, "test-token")).rejects.toThrow("HTTP 429: busy");
+  await expect(askModel(REQUEST, PROVIDER)).rejects.toThrow("HTTP 429: busy");
 });
 
 test("turns tool calls and their results into chat messages", () => {

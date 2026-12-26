@@ -1,9 +1,9 @@
 import { GatewayError } from "./gatewayError";
 import type { AgentMessage, Block } from "./messages";
 import type { TokenUse } from "./models";
+import type { Provider } from "./provider";
 import type { ToolDefinition } from "./tools";
 
-const API_URL = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
 
 export interface Reply {
@@ -36,7 +36,7 @@ function textOf(content: Block[]): string {
   return content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n\n");
 }
 
-/** The gateway speaks the chat completions format, where each tool result is its own message. */
+/** Providers share the chat completions format, where each tool result is its own message. */
 export function toChatMessages({ role, content }: AgentMessage): ChatMessage[] {
   const text = textOf(content);
   if (role === "assistant") {
@@ -81,17 +81,17 @@ function withoutThinking(text: string): string {
     .trim();
 }
 
-/** Sends one capped request through the gateway and returns the model's turn. */
-export async function askModel(request: ModelRequest, token: string): Promise<Reply> {
+/** Sends one capped request to the provider and returns the model's turn. */
+export async function askModel(request: ModelRequest, provider: Provider): Promise<Reply> {
   const { model, system, messages, maxTokens, tools } = request;
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${provider.url}/chat/completions`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    headers: { "content-type": "application/json", authorization: `Bearer ${provider.key}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      reasoning: { effort: "low" },
+      ...(provider.takesReasoning && { reasoning: { effort: "low" } }),
       messages: [{ role: "system", content: system }, ...messages.flatMap(toChatMessages)],
       ...(tools && {
         tools: tools.map(({ name, description, input_schema }) => ({

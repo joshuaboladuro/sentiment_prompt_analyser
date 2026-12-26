@@ -44,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
         messages: [{ role: "user", content: [{ type: "text", text: prompt }] }],
         maxTokens: MAX_OUTPUT_TOKENS,
       },
-      access.token,
+      access.provider,
     );
     return reply({
       status: "ok",

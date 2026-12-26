@@ -1,4 +1,4 @@
-/** A model the gateway serves, with its price in dollars per million tokens. */
+/** A model the provider serves, with its price in dollars per million tokens. */
 export interface Model {
   id: string;
   name: string;
@@ -14,7 +14,10 @@ export interface TokenUse {
   output: number;
 }
 
-/** Small models, with a few cheap closed ones beside them so there is something to measure against. */
+/**
+ * Small models, with a few cheap closed ones beside them so there is something to measure against.
+ * The id is what the provider calls the model, so change it here when you use another provider.
+ */
 export const MODELS: Model[] = [
   {
     id: "mistral/ministral-3b",

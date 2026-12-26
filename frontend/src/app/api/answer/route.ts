@@ -1,5 +1,6 @@
 import { claimAccess, isConfigured } from "@/agent/access";
 import { askModel } from "@/agent/gateway";
+import { refusalMessage } from "@/agent/gatewayError";
 import { MAX_OUTPUT_TOKENS } from "@/agent/limits";
 import { InvalidRequest } from "@/agent/messages";
 import { costInDollars } from "@/agent/models";
@@ -55,6 +56,8 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     console.error("The answer route could not answer:", error);
+    const message = refusalMessage(error, parsed.model);
+    if (message) return reply({ status: "invalid", message }, 503);
     return reply({ status: "resting", reason: "unavailable" }, 503);
   }
 }

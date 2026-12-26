@@ -9,12 +9,13 @@ const entry = (text: string): SentimentResult => ({
 
 function fakeStorage(initial: string | null = null) {
   let value = initial;
-  return {
+  const storage = {
     getItem: () => value,
     setItem: (_key: string, next: string) => {
       value = next;
     },
   };
+  return () => storage;
 }
 
 test("puts the newest result first", () => {
@@ -51,4 +52,13 @@ test("starts empty when nothing usable is stored", () => {
   expect(loadHistory(fakeStorage())).toEqual([]);
   expect(loadHistory(fakeStorage("not json"))).toEqual([]);
   expect(loadHistory(fakeStorage('{"a":1}'))).toEqual([]);
+});
+
+test("carries on without a history when the browser blocks storage", () => {
+  const blocked = () => {
+    throw new DOMException("Access is denied", "SecurityError");
+  };
+
+  expect(loadHistory(blocked)).toEqual([]);
+  expect(() => saveHistory(blocked, [entry("lost")])).not.toThrow();
 });

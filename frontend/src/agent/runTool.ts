@@ -68,7 +68,11 @@ const TOOLS: Record<string, Tool> = {
   async compare([before, after], { classify, embed }) {
     const [scoresBefore, scoresAfter] = await classify([before, after]);
     const [vectorBefore, vectorAfter] = await embed([before, after]);
-    return describeComparison(scoresBefore, scoresAfter, similarity(vectorBefore, vectorAfter));
+    return describeComparison(
+      { text: before, scores: scoresBefore },
+      { text: after, scores: scoresAfter },
+      similarity(vectorBefore, vectorAfter),
+    );
   },
   async emotions([text], { readEmotions }) {
     const [emotions] = await readEmotions([text]);

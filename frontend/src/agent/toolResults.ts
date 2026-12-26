@@ -3,6 +3,7 @@ import type { BatchSummary } from "@/analysis/batch";
 import { describeChange } from "@/analysis/compare";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
+import { describeNegation } from "@/analysis/negation";
 import { formatPoints, formatTenths, toTenths } from "@/analysis/percent";
 import type { SearchHit } from "@/analysis/search";
 import { MIN_THEME_SIZE } from "@/analysis/themes";
@@ -33,12 +34,18 @@ export function describeScores(scores: Scores): string {
 }
 
 /** Two versions of a text scored alike, so the change between them is measured in one step. */
-export function describeComparison(before: Scores, after: Scores, meaningKept: number): string {
+export function describeComparison(
+  before: SentimentResult,
+  after: SentimentResult,
+  meaningKept: number,
+): string {
+  const negation = describeNegation(before.text, after.text);
   return [
-    `Before: ${describeScores(before)}`,
-    `After: ${describeScores(after)}`,
-    describeChange(before, after),
+    `Before: ${describeScores(before.scores)}`,
+    `After: ${describeScores(after.scores)}`,
+    describeChange(before.scores, after.scores),
     `Meaning kept: ${meaningKept.toFixed(3)}, where 1.000 means both say the same thing.`,
+    ...(negation ? [negation] : []),
   ].join("\n");
 }
 

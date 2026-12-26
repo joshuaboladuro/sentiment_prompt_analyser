@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, CircleSlash2 } from "lucide-react";
 import { useState } from "react";
 import { compareScores, describeChange } from "@/analysis/compare";
+import { describeNegation } from "@/analysis/negation";
 import { formatPoints, formatTenths } from "@/analysis/percent";
 import type { Scores } from "@/analysis/types";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
@@ -13,6 +14,7 @@ import { EXAMPLE_PAIR } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
 import { Meter } from "./Meter";
+import { Notice } from "./Notice";
 import { ResultCard } from "./ResultCard";
 import { Section } from "./Section";
 import { VersionDiff } from "./VersionDiff";
@@ -75,7 +77,12 @@ export function ComparePanel({ classify, embed }: Props) {
             </p>
             <ChangeTable before={firstResult.scores} after={secondResult.scores} />
             <VersionDiff first={firstResult.text} second={secondResult.text} />
-            {closeness !== null && <Closeness value={closeness} />}
+            {closeness !== null && (
+              <Closeness
+                value={closeness}
+                warning={describeNegation(firstResult.text, secondResult.text)}
+              />
+            )}
           </>
         ) : (
           <p className="text-center text-sm text-muted">
@@ -109,7 +116,13 @@ function CompareInput({ name, value, onChange }: InputProps) {
   );
 }
 
-function Closeness({ value }: { value: number }) {
+interface ClosenessProps {
+  value: number;
+  /** Why the figure alone might mislead, or null. */
+  warning: string | null;
+}
+
+function Closeness({ value, warning }: ClosenessProps) {
   return (
     <Section
       title={
@@ -117,9 +130,12 @@ function Closeness({ value }: { value: number }) {
           Meaning kept: <span className="tabular-nums">{value.toFixed(3)}</span>
         </>
       }
-      info="Cosine similarity between the sentence embeddings of the two versions. 1.000 means they say the same thing, so a rewrite that changes the tone and keeps the point should stay high."
+      info="Cosine similarity between the sentence embeddings of the two versions. It follows what people think of as the same meaning quite well, but opposites can score high too, because they are about the same thing."
     >
-      <Meter value={value} />
+      <div className="space-y-4">
+        <Meter value={value} />
+        {warning && <Notice icon={CircleSlash2}>{warning}</Notice>}
+      </div>
     </Section>
   );
 }

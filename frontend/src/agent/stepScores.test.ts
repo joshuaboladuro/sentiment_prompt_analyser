@@ -15,7 +15,13 @@ test("reads back the scores of one text exactly as they were written", () => {
 });
 
 test("reads both versions of a comparison and nothing else in it", () => {
-  const read = stepScores(describeComparison(BEFORE, AFTER, 0.8));
+  const read = stepScores(
+    describeComparison(
+      { text: "It is late.", scores: BEFORE },
+      { text: "It is on its way.", scores: AFTER },
+      0.8,
+    ),
+  );
 
   expect(read.map(({ version }) => version)).toEqual(["Before", "After"]);
   expect(toTenths(read[0].scores)).toEqual(toTenths(BEFORE));

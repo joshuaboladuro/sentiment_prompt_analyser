@@ -29,3 +29,7 @@ test("accepts a decimal cut off rather than rounded, and a space before the sign
   expect(unmeasuredFigures("It is 66 % negative.", [step])).toEqual([]);
   expect(unmeasuredFigures("It is 64 % negative.", [step])).toEqual(["64 %"]);
 });
+
+test("accepts a similarity written as a percentage", () => {
+  expect(unmeasuredFigures("It keeps 81.7 % of the meaning.", ["Meaning kept: 0.817"])).toEqual([]);
+});

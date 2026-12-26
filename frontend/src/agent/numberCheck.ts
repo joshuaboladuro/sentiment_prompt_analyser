@@ -24,8 +24,9 @@ function looksMeasured({ written, decimals }: Figure): boolean {
 
 /**
  * Finds the scores and percentages in an answer that appear in none of the sources, allowing
- * for rounding, for decimals cut off and for a percentage written as a fraction of one. A language model is told not
- * to make figures up, but only a check like this shows when it has.
+ * for rounding, for decimals cut off and for a percentage written as a fraction of one or the
+ * other way round. A language model is told not to make figures up, but only a check like this
+ * shows when it has.
  */
 export function unmeasuredFigures(answer: string, sources: string[]): string[] {
   const measured = sources.flatMap(figuresIn).map(({ value }) => value);
@@ -34,7 +35,7 @@ export function unmeasuredFigures(answer: string, sources: string[]): string[] {
     .filter(({ value, decimals }) => {
       const step = 10 ** -decimals;
       return !measured.some((source) =>
-        [source, source / 100].some(
+        [source, source / 100, source * 100].some(
           (known) => known - value > -step / 2 - 1e-9 && known - value < step - 1e-9,
         ),
       );

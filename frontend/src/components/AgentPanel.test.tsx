@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { MAX_TEXT_LENGTH } from "@/agent/limits";
@@ -200,6 +200,32 @@ test("starts resting when the visitor's allowance runs out during a run", async 
   expect(await screen.findByText(/You have used your 30 AI calls for today/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Ask" })).toBeNull();
   expect(screen.getByRole("button", { name: "Measure without AI" })).toBeTruthy();
+});
+
+test("puts a request back in the box when it was not answered", async () => {
+  stubRoute({ status: "ready" }, { status: "resting", reason: "visitor-limit" });
+  renderPanel();
+  await screen.findByRole("button", { name: "Ask" });
+  const box = screen.getByLabelText("What to ask the AI") as HTMLTextAreaElement;
+
+  askFor("Score it");
+  expect(box.value).toBe("");
+
+  await waitFor(() => expect(box.value).toBe("Score it"));
+});
+
+test("leaves what was typed in the meantime alone", async () => {
+  stubRoute({ status: "ready" }, { status: "resting", reason: "visitor-limit" });
+  renderPanel();
+  await screen.findByRole("button", { name: "Ask" });
+  const box = screen.getByLabelText("What to ask the AI") as HTMLTextAreaElement;
+
+  askFor("Score it");
+  fireEvent.change(box, { target: { value: "Something else" } });
+
+  await screen.findByText(/You have used your 30 AI calls for today/);
+  await act(async () => {});
+  expect(box.value).toBe("Something else");
 });
 
 test("fills the box from an example request", async () => {

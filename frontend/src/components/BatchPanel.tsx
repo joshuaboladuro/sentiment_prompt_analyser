@@ -184,6 +184,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
             <BatchDownloads
               results={results}
               days={scoredBeside.days}
+              columns={scoredBeside.columns}
               themes={themes}
               timeline={timeline}
               breakdown={breakdown}

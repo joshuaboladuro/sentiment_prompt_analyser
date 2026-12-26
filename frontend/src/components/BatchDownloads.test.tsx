@@ -46,7 +46,9 @@ afterEach(() => vi.restoreAllMocks());
 
 test("downloads every row as a CSV with its theme", async () => {
   const saved = catchDownloads();
-  render(<BatchDownloads results={RESULTS} days={null} themes={THEMES} timeline={null} />);
+  render(
+    <BatchDownloads results={RESULTS} days={null} columns={[]} themes={THEMES} timeline={null} />,
+  );
 
   fireEvent.click(screen.getByRole("button", { name: "Download results as CSV" }));
 
@@ -64,7 +66,9 @@ test("downloads every row as a CSV with its theme", async () => {
 
 test("downloads the write up as a Markdown file", async () => {
   const saved = catchDownloads();
-  render(<BatchDownloads results={RESULTS} days={null} themes={THEMES} timeline={null} />);
+  render(
+    <BatchDownloads results={RESULTS} days={null} columns={[]} themes={THEMES} timeline={null} />,
+  );
 
   fireEvent.click(screen.getByRole("button", { name: "Download report" }));
 
@@ -78,7 +82,9 @@ test("downloads the write up as a Markdown file", async () => {
 test("copies the same write up to the clipboard", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.assign(navigator, { clipboard: { writeText } });
-  render(<BatchDownloads results={RESULTS} days={null} themes={null} timeline={null} />);
+  render(
+    <BatchDownloads results={RESULTS} days={null} columns={[]} themes={null} timeline={null} />,
+  );
 
   fireEvent.click(screen.getByRole("button", { name: "Copy report" }));
 

@@ -1,4 +1,5 @@
 import { checkableSentences } from "@/library/support";
+import { rounded } from "./rounded";
 
 /** A stretch of an answer that a person marked as not coming from the passages. */
 export interface Span {
@@ -20,9 +21,6 @@ export interface FlagScore {
   /** The share of flagged sentences that were made up. */
   rightWhenFlagged: number;
 }
-
-const FIGURES_KEPT = 10_000;
-const rounded = (value: number) => Math.round(value * FIGURES_KEPT) / FIGURES_KEPT;
 
 /** Splits an answer the way the lab does and carries each person's marks over to the sentences. */
 export function markSentences(answer: string, spans: Span[]): MarkedSentence[] {

@@ -135,7 +135,7 @@ function ResultRow({ result }: { result: BatchResult }) {
 
   return (
     <tr>
-      <td className="py-2 pr-4 text-zinc-800 dark:text-zinc-200">
+      <td className="py-2 pr-4 text-zinc-800 [overflow-wrap:anywhere] dark:text-zinc-200">
         {result.text}
         <div className="mt-1.5 max-w-[12rem]">
           <DistributionBar scores={result.scores} thin />

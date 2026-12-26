@@ -6,6 +6,8 @@ body {
   background: linear-gradient(180deg, #fafafa 0%, #f0f1f5 100%);
   min-height: 100vh;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  /* Messages often hold a long link, which would otherwise run off the side of a phone. */
+  overflow-wrap: break-word;
 }
 
 .dark body {

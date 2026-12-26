@@ -77,7 +77,7 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
               aria-pressed={word === picked}
               onClick={() => setPicked(word === picked ? null : word)}
               title={`${formatPoints(word.impact)} points ${direction(word.impact)}`}
-              className="rounded px-0.5 py-1 aria-pressed:ring-2 aria-pressed:ring-zinc-500"
+              className="max-w-full rounded px-0.5 py-1 aria-pressed:ring-2 aria-pressed:ring-zinc-500"
               style={{ background: tint(word.impact, strongest) }}
             >
               {word.text}
@@ -90,8 +90,10 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
         <ul className="mt-3 space-y-1 text-sm">
           {ranked.map((word, index) => (
             <li key={index} className="flex justify-between gap-3">
-              <span className="font-medium text-zinc-800 dark:text-zinc-200">{word.text}</span>
-              <span className="tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span className="min-w-0 font-medium text-zinc-800 dark:text-zinc-200">
+                {word.text}
+              </span>
+              <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
                 {formatPoints(word.impact)} points {direction(word.impact)}
               </span>
             </li>

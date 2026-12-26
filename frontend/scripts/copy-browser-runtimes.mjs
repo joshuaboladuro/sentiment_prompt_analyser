@@ -7,7 +7,7 @@ const RUNTIMES = [
   {
     from: "onnxruntime-web/dist",
     to: "ort",
-    keep: (file) => file.startsWith("ort-wasm-simd-threaded.asyncify."),
+    keep: (file) => /^ort-wasm-simd-threaded\.(mjs|wasm)$/.test(file),
   },
   {
     from: "@electric-sql/pglite/dist",

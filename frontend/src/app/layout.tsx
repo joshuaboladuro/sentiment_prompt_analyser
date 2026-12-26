@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
-import { SHOW_STALLED_NOTICE_SCRIPT } from "@/components/stalledNotice";
+import { RECOVER_FROM_LOST_SCRIPT } from "@/components/stalledNotice";
 import { APPLY_THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={bodyFont.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPLY_THEME_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: SHOW_STALLED_NOTICE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: RECOVER_FROM_LOST_SCRIPT }} />
       </head>
       <body className="font-sans antialiased">{children}</body>
     </html>

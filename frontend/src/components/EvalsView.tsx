@@ -6,6 +6,7 @@ import emotions from "@/evals/emotions.json";
 import intent from "@/evals/intent.json";
 import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
+import tone from "@/evals/tone.json";
 import calibration from "../../public/models/sentiment/calibration.json";
 import topics from "../../public/models/labels/metrics.json";
 import sentiment from "../../public/models/sentiment/metrics.json";
@@ -17,6 +18,7 @@ import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
 import { SentimentCheck } from "./SentimentCheck";
 import { percent } from "./ShareList";
+import { ToneCheck } from "./ToneCheck";
 import { TopicCheck } from "./TopicCheck";
 
 const DETAIL_ID = "eval-detail";
@@ -45,6 +47,12 @@ export const EVALS = [
     figure: percent(intent.right),
     meaning: "right intent",
     Detail: IntentCheck,
+  },
+  {
+    name: "Tone",
+    figure: percent(tone.right),
+    meaning: "right tone",
+    Detail: ToneCheck,
   },
   {
     name: "Topic",
@@ -78,7 +86,7 @@ export function EvalsView() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {EVALS.map((test) => (
           <button
             key={test.name}

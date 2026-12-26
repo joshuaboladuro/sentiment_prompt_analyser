@@ -20,7 +20,7 @@ best, how fast, and for how much.
 Built with React 19, Next.js 16, TypeScript, Tailwind CSS 4, Transformers.js,
 Postgres with pgvector in the browser, and FastAPI.
 
-[![Typing a two sentence message and watching the scores, the plain words summary, the mixed message note, the word impact and the sentence breakdown appear](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
+[![Typing a message and watching it being scored, then the face following the pointer, each share being picked out on the ring and the words lifting as they are pointed at](docs/screenshots/demo.gif)](https://sentiment.joshuaboladuro.com)
 
 ## What it does
 
@@ -60,9 +60,9 @@ The chat asked for a more positive rewrite, with both versions measured in one s
 
 ![A chat request, the step that scores the original at 57.3% negative and the rewrite at 19.7%, and the answer quoting both](docs/screenshots/chat.png)
 
-One question put to three open models in the Model lab, with the passages they were given:
+One question put to two open models and a closed one in the Model lab, with the passages they were given:
 
-![Three answers side by side with their time, cost and how many sentences are backed, above the five passages and which models cited each one](docs/screenshots/model-lab.png)
+![Three answers side by side with their time, cost and how many sentences are backed, above the passages and which models cited each one](docs/screenshots/model-lab.png)
 
 Batch mode on the made up example reviews, and the themes found in them:
 
@@ -146,6 +146,24 @@ It was trained on English tweets, so it is at its best on short, informal
 English and can miss sarcasm. Scores for other languages are not reliable: an
 angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
 out 91.5% neutral.
+
+## Evaluations
+
+Every number the app shows about itself comes from a test in this repo.
+
+| What is tested | How | Result |
+| --- | --- | --- |
+| Sentiment | 12,284 public test tweets the model never saw | 68.3% accuracy, 69.3% macro recall |
+| Honest percentages | Claimed confidence against how often it was right, on the same tweets | Average gap cut from 13.9 points to 4.1 |
+| Topic | 12,952 public customer support requests, seven topics | 72.5% right |
+| Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
+| Answers from your text | Each sentence of a Model lab answer against the passages it was given | Shown on every answer |
+| Made up citations | Citations to a passage that was never given | Pointed out on the answer |
+| Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
+| Made up scores | Any score in a chat answer that no step measured | Gets a note under it |
+
+The first four run offline and can be repeated from [`training/`](training) and
+`npm run study`. The rest run live on each answer.
 
 ## The language study
 

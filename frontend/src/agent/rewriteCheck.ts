@@ -1,4 +1,5 @@
 import { splitWords } from "@/analysis/words";
+import { LOST_POINT } from "./toolResults";
 
 interface Step {
   name: string;
@@ -52,4 +53,15 @@ export function comparisonToMake(prompt: string, steps: Step[], answer: string):
     .filter((text) => text && !givesText(prompt, text))
     .sort((a, b) => b.length - a.length);
   return after ? { before: swapped.before, after } : null;
+}
+
+/** Whether the rewrite an answer gives was found to say something else than the original. */
+export function losesPoint(
+  prompt: string,
+  steps: (Step & { output: string | null })[],
+  answer: string,
+): boolean {
+  const compared = steps.filter((step) => measuredRewrites(prompt, [step]).length > 0);
+  const given = compared.findLast(({ input }) => givesText(answer, String(input.after)));
+  return Boolean((given ?? compared.at(-1))?.output?.includes(LOST_POINT));
 }

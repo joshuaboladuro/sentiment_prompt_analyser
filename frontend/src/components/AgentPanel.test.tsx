@@ -20,9 +20,10 @@ function stubRoute(check: object, ...turns: AgentResponse[]) {
 interface PanelProps {
   open: boolean;
   readMessages?: () => Promise<void>;
+  samePoint?: number;
 }
 
-function Panel({ open, readMessages = async () => {} }: PanelProps) {
+function Panel({ open, readMessages = async () => {}, samePoint = 0.9 }: PanelProps) {
   const [prompt, setPrompt] = useState("");
   const [index, setIndex] = useState<SearchIndex | null>(null);
   return (
@@ -33,7 +34,7 @@ function Panel({ open, readMessages = async () => {} }: PanelProps) {
       onPrompt={setPrompt}
       classify={async (texts) => texts.map(() => NEGATIVE)}
       readEmotions={vi.fn()}
-      shareLabels={vi.fn()}
+      shareLabels={async () => [[[samePoint]]]}
       embed={async (texts) => texts.map(() => [1])}
       groupByMeaning={vi.fn()}
       searchIndex={index}
@@ -55,6 +56,16 @@ function answer(text: string, visitorCallsLeft: number): AgentResponse {
     content: [{ type: "text", text }],
     stopReason: "end_turn",
     visitorCallsLeft,
+  };
+}
+
+function compareCall(before: string, after: string): AgentResponse {
+  return {
+    status: "ok",
+    // The original comes second, because a model may write the inputs in any order.
+    content: [{ type: "tool_use", id: "call_1", name: "compare", input: { after, before } }],
+    stopReason: "tool_use",
+    visitorCallsLeft: 29,
   };
 }
 
@@ -278,15 +289,9 @@ test("says so when the messages could not be read", async () => {
 });
 
 test("shows a comparison with the original first, however the model wrote it", async () => {
-  const input = { after: "It is on its way.", before: "It is late." };
   stubRoute(
     { status: "ready" },
-    {
-      status: "ok",
-      content: [{ type: "tool_use", id: "call_1", name: "compare", input }],
-      stopReason: "tool_use",
-      visitorCallsLeft: 29,
-    },
+    compareCall("It is late.", "It is on its way."),
     answer("It is on its way.", 28),
   );
   renderPanel();
@@ -301,20 +306,11 @@ test("shows a comparison with the original first, however the model wrote it", a
 });
 
 test("measures the rewrite in the answer when the model changed it, and says so", async () => {
-  const compared: AgentResponse = {
-    status: "ok",
-    content: [
-      {
-        type: "tool_use",
-        id: "call_1",
-        name: "compare",
-        input: { before: "You are late.", after: "Are you running late?" },
-      },
-    ],
-    stopReason: "tool_use",
-    visitorCallsLeft: 29,
-  };
-  stubRoute({ status: "ready" }, compared, answer('Try "Is everything all right?"', 28));
+  stubRoute(
+    { status: "ready" },
+    compareCall("You are late.", "Are you running late?"),
+    answer('Try "Is everything all right?"', 28),
+  );
   renderPanel();
   await screen.findByRole("button", { name: "Ask" });
 
@@ -323,4 +319,20 @@ test("measures the rewrite in the answer when the model changed it, and says so"
   expect(await screen.findByText("Different wording:")).toBeTruthy();
   const step = screen.getByText("Measured the version in the answer").closest("details");
   expect(step?.textContent).toContain("Is everything all right?");
+  expect(screen.queryByText("Read both versions:")).toBeNull();
+});
+
+test("asks for a second look at a rewrite that may have changed the point", async () => {
+  stubRoute(
+    { status: "ready" },
+    compareCall("It is late.", "It is right on time."),
+    answer('"It is right on time."', 28),
+  );
+  render(<Panel open samePoint={0.04} />);
+  await screen.findByRole("button", { name: "Ask" });
+
+  askFor('Make this kinder: "It is late."');
+
+  expect(await screen.findByText("Read both versions:")).toBeTruthy();
+  expect(screen.queryByText("Different wording:")).toBeNull();
 });

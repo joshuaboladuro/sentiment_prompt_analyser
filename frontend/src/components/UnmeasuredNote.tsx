@@ -38,3 +38,13 @@ export function RewriteNote({ remeasured, swapped }: RewriteNoteProps) {
     </Note>
   );
 }
+
+/** Warns that a rewrite may sound better only because it says something else. */
+export function LostPointNote() {
+  return (
+    <Note>
+      <span className="font-semibold">Read both versions:</span> the rewrite may no longer say what
+      the original does. The same point check is strict, so this is a reason to look, not a verdict.
+    </Note>
+  );
+}

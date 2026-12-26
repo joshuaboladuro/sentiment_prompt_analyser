@@ -91,8 +91,10 @@ loads, one tweet at a time, which is how the app scores. Macro recall is the
 official measure for the task. The scripts in
 [`training/`](training) rebuild and score the model from scratch.
 
-It was trained on tweets, so it is at its best on short, informal English and
-can miss sarcasm.
+It was trained on English tweets, so it is at its best on short, informal
+English and can miss sarcasm. Scores for other languages are not reliable: an
+angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
+out 98.9% neutral.
 
 ## Run it locally
 

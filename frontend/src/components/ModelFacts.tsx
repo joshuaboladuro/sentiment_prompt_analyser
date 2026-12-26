@@ -35,7 +35,7 @@ export function ModelFacts() {
         >
           See how it was trained and scored
         </a>
-        .
+        . It was trained on English tweets, so scores for other languages are not reliable.
       </p>
     </div>
   );

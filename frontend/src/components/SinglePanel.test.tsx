@@ -1,11 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { ModelStatus } from "@/analysis/client";
 import { MIXED_EXAMPLE } from "./examples";
 import { SinglePanel } from "./SinglePanel";
 
 const LOADING: ModelStatus = { phase: "loading", loadedBytes: 1, totalBytes: 2 };
+
+const onSharedLink = vi.fn();
 
 const panel = (
   <SinglePanel
@@ -16,6 +18,7 @@ const panel = (
     labelStatus={LOADING}
     shareLabels={async () => []}
     onAskAi={() => {}}
+    onSharedLink={onSharedLink}
   />
 );
 
@@ -50,4 +53,14 @@ test("brings an example back from the empty state", () => {
   fireEvent.click(screen.getByRole("button", { name: "Try an example" }));
 
   expect(box().value).toBe(MIXED_EXAMPLE);
+});
+
+test("shows the text of a shared link opened while the page is already open", () => {
+  render(panel);
+
+  window.location.hash = "text=Never+again";
+  fireEvent(window, new HashChangeEvent("hashchange"));
+
+  expect(box().value).toBe("Never again");
+  expect(onSharedLink).toHaveBeenCalledOnce();
 });

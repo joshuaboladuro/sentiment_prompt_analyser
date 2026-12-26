@@ -13,6 +13,8 @@ const FILTERS: LabelFilter[] = ["all", ...LABELS];
 /** Short at first, so the charts under the table are close by. */
 const FIRST_ROWS = 10;
 const MORE_ROWS = 50;
+/** On a phone each row puts the message on its own line, with the emotion and scores under it. */
+const PHONE_ROW = "max-sm:grid max-sm:grid-cols-[1.4fr_1fr_1fr_1fr] max-sm:items-baseline";
 
 interface Props {
   results: BatchResult[];
@@ -56,24 +58,24 @@ export function BatchTable({ results, counts }: Props) {
         ))}
       </div>
 
-      {/* Focusable so the table can be scrolled sideways from the keyboard on a narrow screen. */}
+      {/* Focusable so the table can be scrolled sideways from the keyboard on a tablet. */}
       <div
         role="region"
         aria-label="Scores for each message"
         tabIndex={0}
         className="mt-4 overflow-x-auto"
       >
-        <table className="w-full min-w-[42rem] text-left text-sm">
+        <table className="w-full text-left sm:min-w-[42rem] text-sm">
           <thead className="text-xs text-muted">
-            <tr>
-              <th className="pb-2 pr-4 font-medium">Message</th>
-              <th className="pb-2 pr-4 font-medium">Label</th>
+            <tr className={PHONE_ROW}>
+              <th className="pb-2 pr-4 font-medium max-sm:sr-only">Message</th>
+              <th className="pb-2 pr-4 font-medium max-sm:hidden">Label</th>
               <th className="pb-2 pr-4 font-medium">Emotion</th>
               {LABELS.map((label) => (
                 <th
                   key={label}
                   aria-sort={sortBy === label ? "descending" : "none"}
-                  className="pb-2 pl-4 text-right font-medium"
+                  className="pb-2 text-right font-medium sm:pl-4"
                 >
                   <button
                     type="button"
@@ -131,17 +133,17 @@ function ResultRow({ result }: { result: BatchResult }) {
   const tenths = toTenths(result.scores);
 
   return (
-    <tr>
-      <td className="py-2 pr-4 text-ink [overflow-wrap:anywhere]">
+    <tr className={PHONE_ROW}>
+      <td className="text-ink [overflow-wrap:anywhere] max-sm:col-span-full max-sm:pt-3 sm:py-2 sm:pr-4">
         {result.text}
-        <div className="mt-1.5 max-w-[12rem]">
+        <div className="mt-1.5 sm:max-w-[12rem]">
           <DistributionBar scores={result.scores} thin />
         </div>
       </td>
-      <td className={`py-2 pr-4 font-medium ${LABEL_STYLE[label].text}`}>
+      <td className={`py-2 pr-4 font-medium max-sm:hidden ${LABEL_STYLE[label].text}`}>
         {LABEL_STYLE[label].name}
       </td>
-      <td className="py-2 pr-4 text-soft">
+      <td className="py-2 text-soft max-sm:pb-3 max-sm:text-xs sm:pr-4">
         {result.emotion ? (
           <span className="capitalize">{result.emotion.label}</span>
         ) : (
@@ -149,7 +151,12 @@ function ResultRow({ result }: { result: BatchResult }) {
         )}
       </td>
       {LABELS.map((score) => (
-        <td key={score} className="py-2 pl-4 text-right tabular-nums text-soft">
+        <td
+          key={score}
+          className={`py-2 text-right tabular-nums text-soft max-sm:pb-3 max-sm:text-xs sm:pl-4 ${
+            score === label ? "max-sm:font-semibold max-sm:text-ink" : ""
+          }`}
+        >
           {formatTenths(tenths[score])}
         </td>
       ))}

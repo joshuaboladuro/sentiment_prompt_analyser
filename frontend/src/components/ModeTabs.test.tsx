@@ -20,10 +20,10 @@ function Tabs() {
 
 test("arrow keys wrap round at both ends", () => {
   expect(modeForKey("ArrowRight", "single")).toBe("compare");
-  expect(modeForKey("ArrowRight", "lab")).toBe("single");
-  expect(modeForKey("ArrowLeft", "single")).toBe("lab");
+  expect(modeForKey("ArrowRight", "study")).toBe("single");
+  expect(modeForKey("ArrowLeft", "single")).toBe("study");
   expect(modeForKey("Home", "search")).toBe("single");
-  expect(modeForKey("End", "search")).toBe("lab");
+  expect(modeForKey("End", "search")).toBe("study");
 });
 
 test("other keys are left alone", () => {

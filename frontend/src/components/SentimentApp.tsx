@@ -15,6 +15,7 @@ import { ModelProgress } from "./ModelProgress";
 import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
 import { SearchPanel } from "./SearchPanel";
 import { SinglePanel } from "./SinglePanel";
+import { StudyPanel } from "./StudyPanel";
 
 export function SentimentApp() {
   const {
@@ -106,6 +107,9 @@ export function SentimentApp() {
         </ModePanel>
         <ModePanel mode="lab" active={mode}>
           <LabPanel open={mode === "lab"} embed={embed} />
+        </ModePanel>
+        <ModePanel mode="study" active={mode}>
+          <StudyPanel />
         </ModePanel>
       </div>
     </MotionConfig>

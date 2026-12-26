@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
-/** The short names keep all six tabs on one row of a phone. */
+/** The short names keep all seven tabs on one row of a phone. */
 export const MODES = [
   { id: "single", name: "One message", short: "Message" },
   { id: "compare", name: "Compare", short: "Compare" },
@@ -8,6 +8,7 @@ export const MODES = [
   { id: "search", name: "Search", short: "Search" },
   { id: "agent", name: "Chat", short: "Chat" },
   { id: "lab", name: "Model lab", short: "Lab" },
+  { id: "study", name: "Study", short: "Study" },
 ] as const;
 
 export type Mode = (typeof MODES)[number]["id"];
@@ -55,7 +56,7 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
           aria-controls={panelId(id)}
           tabIndex={mode === id ? 0 : -1}
           onClick={() => onChange(id)}
-          className={`flex-1 whitespace-nowrap rounded-lg px-1.5 py-1.5 text-[13px] font-medium transition sm:flex-none sm:px-4 sm:text-sm ${
+          className={`flex-1 whitespace-nowrap rounded-lg px-1 py-1.5 text-xs font-medium transition sm:flex-none sm:px-4 sm:text-sm ${
             mode === id
               ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
               : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"

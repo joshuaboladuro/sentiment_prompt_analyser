@@ -1,9 +1,11 @@
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { unmeasuredFigures } from "@/agent/numberCheck";
 import { inputNames } from "@/agent/runTool";
+import { stepScores } from "@/agent/stepScores";
 import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
+import { LabelSplit } from "./LabelSplit";
 import { UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
@@ -85,10 +87,11 @@ function StepRow({ step, labelStatus }: StepRowProps) {
     .filter((value) => typeof value === "string");
   const waiting =
     step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
+  const scored = stepScores(step.output ?? "");
 
   return (
-    <li>
-      <details className="group rounded-lg border border-line text-sm">
+    <li className="rounded-lg border border-line text-sm">
+      <details className="group">
         <summary className="flex list-none items-center gap-2.5 px-3 py-2 [&::-webkit-details-marker]:hidden">
           {step.output === null ? (
             <LoaderCircle size={16} aria-hidden className="shrink-0 animate-spin text-muted" />
@@ -117,6 +120,16 @@ function StepRow({ step, labelStatus }: StepRowProps) {
           </p>
         </div>
       </details>
+      {scored.length > 0 && (
+        <div className="grid gap-4 px-3 pb-3 pl-[2.4rem] sm:grid-cols-2">
+          {scored.map(({ version, scores }) => (
+            <div key={version}>
+              {version && <p className="mb-1.5 text-xs text-muted">{version}</p>}
+              <LabelSplit shares={scores} />
+            </div>
+          ))}
+        </div>
+      )}
     </li>
   );
 }

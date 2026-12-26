@@ -34,7 +34,7 @@ function Panel({ open, readMessages = async () => {} }: PanelProps) {
       classify={async (texts) => texts.map(() => NEGATIVE)}
       readEmotions={vi.fn()}
       shareLabels={vi.fn()}
-      embed={vi.fn()}
+      embed={async (texts) => texts.map(() => [1])}
       groupByMeaning={vi.fn()}
       searchIndex={index}
       onReadMessages={async () => {
@@ -296,4 +296,6 @@ test("shows a comparison with the original first, however the model wrote it", a
 
   const step = (await screen.findByText("Compared the two versions")).closest("li")!;
   expect(step.textContent).toMatch(/It is late\..*It is on its way\./);
+  const drawn = await within(step).findByText("After");
+  expect(drawn.parentElement?.textContent).toBe("AfterPositive 5.0%Neutral 15.0%Negative 80.0%");
 });

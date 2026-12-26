@@ -191,7 +191,8 @@ def neutralise_formula(text: str) -> str:
 
 
 def write_csv(path: Path, header: list[str], rows: list[list[str]]) -> None:
-    with path.open("w", newline="", encoding="utf-8") as handle:
+    # The mark this encoding starts with stops Excel reading accents and emoji as gibberish.
+    with path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
         writer.writerow(header)
         writer.writerows(rows)

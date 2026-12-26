@@ -3,19 +3,16 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import { DEFAULT_MODEL, MODELS } from "@/agent/models";
-import { unmeasuredFigures } from "@/agent/numberCheck";
 import type { RestingReason } from "@/agent/protocol";
 import { runTool, type Analysers } from "@/agent/runTool";
-import { useAgent, type Availability, type Run, type ToolStep } from "@/agent/useAgent";
+import { useAgent, type Availability, type Run } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { openStore } from "@/library/openStore";
+import { AgentRun } from "./AgentRun";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { RESTING_DETAIL } from "./restingDetail";
-import { UnmeasuredNote } from "./UnmeasuredNote";
-import { waitingMessage } from "./waitingMessage";
-
-const HEADING = "mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+import { HEADING } from "./textStyle";
 
 const EXAMPLE_REQUESTS = [
   {
@@ -37,18 +34,6 @@ const EXAMPLE_REQUESTS = [
     prompt: "What are people unhappy about in the messages I loaded in the Search tab?",
   },
 ];
-
-const STEP_NAMES: Record<string, string> = {
-  classify: "Scored the sentiment",
-  emotions: "Read the emotions",
-  labels: "Read the intent, topic and tone",
-  sentences: "Scored each sentence",
-  word_impact: "Measured each word",
-  search: "Searched the loaded messages",
-  themes: "Grouped the loaded messages into themes",
-  library: "Searched your library",
-  recall: "Looked through the answers you kept",
-};
 
 const MEASURE = "Measure without AI";
 
@@ -203,7 +188,7 @@ export function AgentPanel({ open, labelStatus, prompt, onPrompt, ...analysers }
           <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {runs.map((run, position) => (
               <div key={position} className="py-6 first:pt-0 last:pb-0">
-                <RunView
+                <AgentRun
                   run={run}
                   sources={shownBefore(runs.slice(0, position + 1))}
                   labelStatus={labelStatus}
@@ -237,91 +222,4 @@ function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: bo
 /** Everything an answer may fairly quote a figure from: the requests and the steps so far. */
 function shownBefore(runs: Run[]): string[] {
   return runs.flatMap(({ prompt, steps }) => [prompt, ...steps.map((step) => step.output ?? "")]);
-}
-
-interface RunViewProps {
-  run: Run;
-  sources: string[];
-  labelStatus: ModelStatus;
-}
-
-function RunView({ run, sources, labelStatus }: RunViewProps) {
-  const { prompt, steps, outcome } = run;
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className={HEADING}>You asked</h2>
-        <p className="break-words text-sm text-zinc-800 dark:text-zinc-200">{prompt}</p>
-      </div>
-
-      {steps.length > 0 && (
-        <div>
-          <h2 className={HEADING}>Steps</h2>
-          <ol className="space-y-4">
-            {steps.map((step, position) => (
-              <StepRow key={step.id} step={step} number={position + 1} labelStatus={labelStatus} />
-            ))}
-          </ol>
-        </div>
-      )}
-
-      {outcome === null && steps.every((step) => step.output !== null) && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">Thinking...</p>
-      )}
-      {outcome?.status === "answered" && (
-        <div>
-          <h2 className={HEADING}>Answer</h2>
-          <p className="whitespace-pre-wrap break-words leading-relaxed text-zinc-900 dark:text-zinc-100">
-            {outcome.text}
-          </p>
-          <UnmeasuredNote figures={unmeasuredFigures(outcome.text, sources)} />
-        </div>
-      )}
-      {outcome?.status === "measured" && (
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          No AI wrote an answer and nothing left your browser. These are the numbers the tools
-          measured.
-        </p>
-      )}
-      {outcome?.status === "failed" && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {outcome.message}
-        </p>
-      )}
-    </div>
-  );
-}
-
-interface StepRowProps {
-  step: ToolStep;
-  number: number;
-  labelStatus: ModelStatus;
-}
-
-function StepRow({ step, number, labelStatus }: StepRowProps) {
-  const input = Object.values(step.input).find((value) => typeof value === "string");
-  const waiting =
-    step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
-
-  return (
-    <li className="flex gap-3">
-      <span
-        aria-hidden
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold tabular-nums text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300"
-      >
-        {number}
-      </span>
-      <div className="min-w-0 text-sm">
-        <p className="font-medium text-zinc-800 dark:text-zinc-100">
-          {STEP_NAMES[step.name] ?? step.name}
-        </p>
-        {input && (
-          <p className="break-words text-zinc-500 dark:text-zinc-400">&ldquo;{input}&rdquo;</p>
-        )}
-        <p className="mt-1 whitespace-pre-wrap break-words tabular-nums text-zinc-700 dark:text-zinc-300">
-          {step.output ?? waiting}
-        </p>
-      </div>
-    </li>
-  );
 }

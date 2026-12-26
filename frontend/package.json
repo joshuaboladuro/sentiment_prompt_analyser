@@ -22,7 +22,8 @@
     "eval:themes": "tsx scripts/run-theme-eval.ts",
     "eval:tone": "tsx scripts/run-tone-eval.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browsers": "playwright test"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -38,6 +39,7 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.8",

@@ -339,7 +339,7 @@ No text is written anywhere on the server.
 
 ```bash
 cd frontend && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
-cd backend && pip install -r requirements-dev.txt && ruff check . && pytest
+cd backend && pip install -r requirements.txt -r requirements-dev.txt && ruff check . && pytest
 pip install -e "cli[dev]" && cd cli && ruff check . && pytest
 ```
 

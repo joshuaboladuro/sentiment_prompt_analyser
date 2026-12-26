@@ -96,3 +96,12 @@ test("flags a message whose sentences pull in opposite directions", () => {
 
   expect(screen.getByText("Mixed message.")).toBeTruthy();
 });
+
+test("warns that a message in another language is not scored reliably", () => {
+  const scores = { positive: 0.03, neutral: 0.92, negative: 0.05 };
+  const overall = { text: "C'est vraiment nul, je ne reviendrai jamais.", scores };
+
+  renderPanel({ result: { overall, sentences: [] }, hasText: true });
+
+  expect(screen.getByText("This may not be in English.")).toBeTruthy();
+});

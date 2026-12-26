@@ -342,3 +342,20 @@ test("reports a failed batch", async () => {
 
   expect((await screen.findByRole("alert")).textContent).toBe("model missing");
 });
+
+test("counts the messages that are not in English", async () => {
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+
+  type("Loved it\nLlegó tarde y nadie contestó mis correos");
+  fireEvent.click(screen.getByRole("button", { name: "Analyse 2 messages" }));
+
+  expect(await screen.findByText("1 of 2 messages may not be in English.")).toBeTruthy();
+});

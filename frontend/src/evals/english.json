@@ -1,0 +1,92 @@
+{
+  "englishComments": {
+    "messages": 5025,
+    "flagged": 0.0014
+  },
+  "englishReviews": {
+    "messages": 496,
+    "flagged": 0.0
+  },
+  "others": {
+    "messages": 9394,
+    "flagged": 0.9878
+  },
+  "byLanguage": {
+    "ar": {
+      "messages": 500,
+      "flagged": 0.996
+    },
+    "bg": {
+      "messages": 500,
+      "flagged": 0.998
+    },
+    "de": {
+      "messages": 493,
+      "flagged": 0.9899
+    },
+    "el": {
+      "messages": 500,
+      "flagged": 0.998
+    },
+    "es": {
+      "messages": 496,
+      "flagged": 0.9899
+    },
+    "fr": {
+      "messages": 493,
+      "flagged": 0.9777
+    },
+    "hi": {
+      "messages": 500,
+      "flagged": 0.996
+    },
+    "it": {
+      "messages": 489,
+      "flagged": 0.9693
+    },
+    "ja": {
+      "messages": 500,
+      "flagged": 1.0
+    },
+    "nl": {
+      "messages": 495,
+      "flagged": 0.9414
+    },
+    "pl": {
+      "messages": 459,
+      "flagged": 0.9608
+    },
+    "pt": {
+      "messages": 490,
+      "flagged": 0.9776
+    },
+    "ru": {
+      "messages": 500,
+      "flagged": 0.998
+    },
+    "sw": {
+      "messages": 490,
+      "flagged": 0.998
+    },
+    "th": {
+      "messages": 500,
+      "flagged": 0.998
+    },
+    "tr": {
+      "messages": 489,
+      "flagged": 0.9918
+    },
+    "ur": {
+      "messages": 500,
+      "flagged": 0.988
+    },
+    "vi": {
+      "messages": 500,
+      "flagged": 0.996
+    },
+    "zh": {
+      "messages": 500,
+      "flagged": 1.0
+    }
+  }
+}

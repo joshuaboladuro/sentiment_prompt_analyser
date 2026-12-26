@@ -65,6 +65,18 @@ before calibration, when 5,515 tweets were scored at 90% or more and 82.0% of
 those were right. The temperature is 1.68, and because it divides every label's
 logit by the same number, accuracy and macro recall stay exactly as above.
 
+## The language check
+
+`train_language_check.py` fits the check that says when a message is probably not in
+English, and tests it. It takes a minute or two on one core. The weights go to
+`frontend/src/analysis/english.json` and the results to `frontend/src/evals/english.json`.
+[How it did](../docs/evaluations.md#does-it-notice-a-message-that-is-not-in-english) is in
+the evaluations.
+
+```bash
+python train_language_check.py --save
+```
+
 ## The emotion head
 
 Emotions come from a separate, much smaller model: 28 logistic regressions over

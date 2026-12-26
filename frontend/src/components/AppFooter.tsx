@@ -27,7 +27,7 @@ export function AppFooter() {
       </details>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <span>
-          Built by{" "}
+          © 2025-2026{" "}
           <a href={AUTHOR_URL} target="_blank" rel="noreferrer" className={LINK}>
             Joshua Boladuro
           </a>

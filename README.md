@@ -467,4 +467,8 @@ up, the checks to run and a few things to pick up.
 
 ## Licence
 
-MIT.
+Copyright © 2025-2026 Joshua Boladuro.
+
+The code is under the [MIT licence](LICENSE), so you can use and change it as
+long as my copyright notice and the licence stay with every copy. The models
+and libraries it uses belong to their own authors and keep their own licences.

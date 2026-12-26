@@ -17,6 +17,7 @@ export function SentimentApp() {
     status,
     embeddingStatus,
     labelStatus,
+    restart,
     classify,
     readEmotions,
     embed,
@@ -38,7 +39,7 @@ export function SentimentApp() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <ModeTabs mode={mode} onChange={setMode} />
           <div className="sm:w-80">
-            <ModelProgress status={status} />
+            <ModelProgress status={status} onRetry={restart} />
           </div>
         </div>
 

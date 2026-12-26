@@ -6,7 +6,12 @@ export function megabytes(bytes: number): string {
   return (bytes / BYTES_IN_MB).toFixed(1);
 }
 
-export function ModelProgress({ status }: { status: ModelStatus }) {
+interface Props {
+  status: ModelStatus;
+  onRetry: () => void;
+}
+
+export function ModelProgress({ status, onRetry }: Props) {
   if (status.phase === "ready") {
     return (
       <p className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -19,7 +24,11 @@ export function ModelProgress({ status }: { status: ModelStatus }) {
   if (status.phase === "error") {
     return (
       <p role="alert" className="text-xs text-red-700 dark:text-red-400">
-        The model could not load. Refresh the page to try again.
+        The model could not load. Check your connection, then{" "}
+        <button type="button" onClick={onRetry} className="font-medium underline">
+          try again
+        </button>
+        .
       </p>
     );
   }

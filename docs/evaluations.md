@@ -502,16 +502,16 @@ measured with the app's own models.
 
 | 40 rewrites                        | Result               |
 | ---------------------------------- | -------------------- |
-| Read as less negative              | 87.5%                |
-| Average negative share             | 80.3%, down to 37.9% |
+| Read as less negative              | 92.5%                |
+| Average negative share             | 80.3%, down to 35.7% |
 | Passed the same point check        | 25.0%                |
-| Less negative and passed the check | 20.0%                |
-| Average closeness in meaning       | 0.619                |
-| Worded again after being measured  | 100.0%               |
+| Less negative and passed the check | 22.5%                |
+| Average closeness in meaning       | 0.625                |
+| Worded again after being measured  | 95.0%                |
 
 It softens almost everything and often loses the message on the way. A comment that wanted
-to "make sure 5th is our worst case scenario" came back hoping "that a fifth-place finish is
-our best possible outcome".
+to "make sure 5th is our worst case scenario" came back asking to "ensure that our 5th-place
+outcome is always our best possible result".
 So the numbers beside a rewrite can look good when the rewrite says something else,
 and it should be read before it is sent. The chat now runs the same point check on every
 rewrite as well, and puts a note under the answer when the point may be lost.
@@ -526,6 +526,10 @@ repeat the wording exactly made no difference in two shorter runs, once in the
 prompt and once in the tool result. So the app no longer relies on that. When an answer
 quotes a rewrite that was not measured, the browser measures it as one more step and says
 so, which costs no extra call.
+
+These figures are from a run with the counting tool above in the prompt. The run before it
+had 87.5% less negative and the same 25.0% keeping the point, which is as much as 40
+comments can tell apart.
 
 The model is the same small one as in the tool test above, run the same way, and the chat's
 usual one has not been tested.

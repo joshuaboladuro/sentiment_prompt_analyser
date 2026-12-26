@@ -56,6 +56,10 @@ const INPUT_NAMES: Record<string, string[]> = {
   themes: [],
 };
 
+export function inputNames(tool: string): string[] {
+  return Object.hasOwn(INPUT_NAMES, tool) ? INPUT_NAMES[tool] : ["text"];
+}
+
 const TOOLS: Record<string, Tool> = {
   async classify([text], { classify }) {
     const [scores] = await classify([text]);
@@ -138,7 +142,7 @@ export async function runTool(
   const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
   if (!tool) return `There is no tool called ${name}.`;
 
-  const names = Object.hasOwn(INPUT_NAMES, name) ? INPUT_NAMES[name] : ["text"];
+  const names = inputNames(name);
   const inputs = names.map((inputName) => input[inputName]);
   if (!inputs.every((value): value is string => typeof value === "string" && value.trim() !== "")) {
     return `This tool needs: ${names.join(", ")}.`;

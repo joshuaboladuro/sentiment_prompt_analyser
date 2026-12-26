@@ -63,6 +63,8 @@ def _encoding(path: Path) -> str:
     contents = path.read_bytes()
     if contents.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return "utf-16"
+    if b"\0" in contents:
+        raise ValueError(f"{path} is not plain text, save a spreadsheet as a CSV first")
     try:
         contents.decode("utf-8")
     except UnicodeDecodeError:

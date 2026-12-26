@@ -149,6 +149,13 @@ def test_files_saved_by_excel_and_notepad_are_read(
     assert read_file(path).messages == ["It’s broken", "Café was lovely"]
 
 
+def test_a_file_that_is_not_text_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "reviews.csv"
+    path.write_bytes(b"PK\x03\x04\x14\x00")
+    with pytest.raises(ValueError, match="not plain text"):
+        read_file(path)
+
+
 @pytest.mark.parametrize("text", ["=SUM(A1)", "+44 7700", "-1", "@name"])
 def test_formula_like_text_is_made_safe(text: str) -> None:
     assert neutralise_formula(text) == f"'{text}"

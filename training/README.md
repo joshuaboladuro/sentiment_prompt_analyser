@@ -81,8 +81,8 @@ python evaluate_languages.py --save
 | `train_language_model.py` | Trains on English tweets from TweetEval and on phrases in 51 languages from [MASSIVE](https://huggingface.co/datasets/mteb/amazon_massive_intent), sets the threshold on the validation tweets, tests it, and writes `model.json` and `metrics.json` to `frontend/public/models/language`. Takes about two minutes. |
 | `evaluate_languages.py` | Scores tweets in eight languages with the sentiment model, to show how much worse it does outside English, and writes `sentiment.json` beside them. |
 
-`frontend/src/analysis/language.ts` splits text up the same way, so a change to
-one has to be made in both. The results are in
+`frontend/src/analysis/language.ts` and `cli/spa/language.py` split text up the
+same way, so a change to one has to be made in all three. The results are in
 [`docs/evaluations.md`](../docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english).
 
 ## The emotion head

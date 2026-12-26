@@ -16,7 +16,8 @@ same MIT licence as the code.
 ## Try them
 
 In the web app, open the Batch tab and upload either file. `reviews.csv` has
-dates, so its results come with a chart over time.
+products and dates, so its results come with a split by product and a chart
+over time.
 
 From the command line:
 
@@ -32,7 +33,7 @@ options.
 [`reviews.report.md`](reviews.report.md) came from:
 
 ```bash
-spa examples/reviews.csv --themes --report examples/reviews.report.md
+spa examples/reviews.csv --by product --themes --report examples/reviews.report.md
 ```
 
 Run it yourself and a count can come out one different, because 8 bit

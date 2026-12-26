@@ -15,9 +15,9 @@ export default function Page() {
             Sentiment Prompt Analyser
           </h1>
           <p className="mt-2 text-base text-zinc-500 dark:text-zinc-400 sm:mt-3 sm:text-lg">
-            Type anything and see how positive, neutral and negative it reads, to one decimal place,
-            with the emotions, intent, topic and tone behind it. Small open models do the scoring
-            inside your browser, and a lab finds which language model answers best on your own text.
+            Type a message and see exactly how positive, neutral and negative it reads, with the
+            emotions, intent and tone behind it. Small open models do the scoring inside your
+            browser.
           </p>
         </div>
         <ThemeToggle />

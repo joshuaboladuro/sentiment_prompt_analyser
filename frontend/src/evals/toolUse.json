@@ -2,11 +2,11 @@
   "ranOn": "2026-12-26",
   "model": "Ministral 3 3B",
   "requests": 48,
-  "rightTool": 0.8542,
-  "onlyRightTool": 0.8125,
+  "rightTool": 0.8958,
+  "onlyRightTool": 0.7917,
   "answered": 1,
   "copiedExactly": {
-    "texts": 25,
+    "texts": 28,
     "share": 1
   },
   "figuresHold": {
@@ -65,8 +65,8 @@
     {
       "tool": "library",
       "requests": 4,
-      "right": 2,
-      "instead": "search"
+      "right": 4,
+      "instead": null
     },
     {
       "tool": "recall",

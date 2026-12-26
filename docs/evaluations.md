@@ -419,14 +419,14 @@ puts 48 [requests](../frontend/src/evals/toolRequests.json) through the chat's o
 loop, prompt and tools, with the app's own models doing the measuring: four for each of the
 ten tools, and eight that need none, such as "Who won the 1966 World Cup?".
 
-|                                               | First prompt | New prompt |
-| --------------------------------------------- | ------------ | ---------- |
-| Used the tool that was needed                 | 72.9%        | 85.4%      |
-| Used that tool and no other                   | 62.5%        | 81.3%      |
-| Needed no tool and used none                  | 2 of 8       | 5 of 8     |
-| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     |
-| Every figure in the answer came from a tool   | 95.7%        | 97.7%      |
-| Passed on the text it was given word for word | 100.0%       | 100.0%     |
+|                                               | First prompt | New prompt | Now    |
+| --------------------------------------------- | ------------ | ---------- | ------ |
+| Used the tool that was needed                 | 72.9%        | 85.4%      | 89.6%  |
+| Used that tool and no other                   | 62.5%        | 81.3%      | 79.2%  |
+| Needed no tool and used none                  | 2 of 8       | 5 of 8     | 5 of 8 |
+| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     | 4 of 4 |
+| Every figure in the answer came from a tool   | 95.7%        | 97.7%      | 97.7%  |
+| Passed on the text it was given word for word | 100.0%       | 100.0%     | 100.0% |
 
 I tried an earlier list of 60 requests first and read what went wrong. It got 88.3%
 of those right. Mostly it searched the loaded messages for things that were never in them:
@@ -435,10 +435,11 @@ prompt says what each of those needs, and that small talk needs nothing. The 48
 requests here were written after that and before the prompt was changed, and both
 prompts were run on them once.
 
-It still mixes up the library and the loaded messages. Asked what "my returns
-policy" says about faulty items, it searched the messages, found nothing about it
-and guessed. That is the mistake to look out for, and the steps above each answer
-show which tool was used.
+The last column is a fresh run after the [rewriting rules](#is-a-kinder-rewrite-really-kinder-and-still-the-same-message)
+in the prompt changed. Two more right out of 48 could be chance. What is left is mostly a
+search nobody asked for: it looked through the loaded messages for the 1966 World Cup, found
+nothing and answered anyway. The run before also searched the messages when it was asked about
+a document in the library. The steps above each answer show which tool was used.
 
 The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF)
 (Apache 2.0) as a 4 bit file (Q4_K_M), run with llama.cpp on two processor cores at a

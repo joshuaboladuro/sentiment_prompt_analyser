@@ -9,3 +9,5 @@ next-env.d.ts
 public/ort
 public/pglite
 public/pgvector
+test-results
+playwright-report

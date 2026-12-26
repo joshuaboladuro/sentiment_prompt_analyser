@@ -20,7 +20,12 @@ env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = "/models/";
 if (env.backends.onnx.wasm) {
-  env.backends.onnx.wasm.wasmPaths = "/ort/";
+  // The library's default runtime also covers WebGPU, which the app does not use. It is twice
+  // the size and never finishes starting in WebKit, the engine behind Safari.
+  env.backends.onnx.wasm.wasmPaths = {
+    mjs: "/ort/ort-wasm-simd-threaded.mjs",
+    wasm: "/ort/ort-wasm-simd-threaded.wasm",
+  };
 }
 
 // Transformers.js keeps each model in Cache Storage itself. A private window's HTTP cache

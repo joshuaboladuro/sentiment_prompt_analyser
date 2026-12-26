@@ -4,6 +4,7 @@ import {
   type FeatureExtractionPipeline,
   type ProgressInfo,
 } from "@huggingface/transformers";
+import { DOWNLOAD_BYTES, trackDownload } from "./downloadProgress";
 import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
 import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
@@ -37,21 +38,12 @@ function post(message: WorkerMessage): void {
   self.postMessage(message);
 }
 
-/** Adds up the bytes of every file a model downloads and reports the running total. */
 function progressReporter(model: ModelName) {
-  const files = new Map<string, { loaded: number; total: number }>();
+  const track = trackDownload(DOWNLOAD_BYTES[model]);
 
   return (info: ProgressInfo): void => {
     if (info.status !== "progress") return;
-    files.set(info.file, { loaded: info.loaded, total: info.total });
-
-    let loadedBytes = 0;
-    let totalBytes = 0;
-    for (const file of files.values()) {
-      loadedBytes += file.loaded;
-      totalBytes += file.total;
-    }
-    post({ type: "progress", model, loadedBytes, totalBytes });
+    post({ type: "progress", model, ...track(info.file, info.loaded) });
   };
 }
 

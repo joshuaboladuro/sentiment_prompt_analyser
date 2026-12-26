@@ -18,9 +18,13 @@ def test_text_file_gives_one_message_per_line(tmp_path: Path) -> None:
     assert read_file(path).messages == ["first", "second"]
 
 
-def test_csv_uses_the_first_column(tmp_path: Path) -> None:
-    path = _write(tmp_path, "data.csv", '"Good, really",5\nBad,1\n')
+def test_csv_with_no_header_uses_the_column_with_the_most_words(tmp_path: Path) -> None:
+    path = _write(tmp_path, "data.csv", '1,"Good, really",5\n2,Bad,1\n')
     assert read_file(path).messages == ["Good, really", "Bad"]
+
+
+def test_empty_csv_has_no_messages(tmp_path: Path) -> None:
+    assert read_file(_write(tmp_path, "data.csv", "")).messages == []
 
 
 def test_csv_skips_a_recognised_header(tmp_path: Path) -> None:
@@ -33,6 +37,21 @@ def test_csv_finds_the_message_column_by_its_header(tmp_path: Path) -> None:
     assert read_file(path).messages == ["Good"]
 
 
+@pytest.mark.parametrize(
+    "contents",
+    [
+        "Review ID,Review Title,Review Text\n71,Never again,It broke on the first day\n",
+        "reviewerID,summary,reviewText\nA2,Broken,It broke on the first day\n",
+        "Timestamp,How was your visit?\n2026-10-05,It broke on the first day\n",
+        "Date,Verdict\n2026-10-05 09:12 UTC,It broke on the first day\n",
+        "review_id,Product Description\n71,It broke on the first day\n",
+    ],
+)
+def test_csv_finds_the_messages_under_other_headers(tmp_path: Path, contents: str) -> None:
+    path = _write(tmp_path, "data.csv", contents)
+    assert read_file(path).messages == ["It broke on the first day"]
+
+
 def test_csv_reads_the_day_of_each_message_kept(tmp_path: Path) -> None:
     path = _write(
         tmp_path,
@@ -42,6 +61,12 @@ def test_csv_reads_the_day_of_each_message_kept(tmp_path: Path) -> None:
     loaded = read_file(path)
     assert loaded.messages == ["Good", "Bad", "Fine"]
     assert loaded.days == ["2026-01-04", None, None]
+
+
+@pytest.mark.parametrize("header", ["Review Date", "date_posted", "reviewTime"])
+def test_csv_reads_the_days_under_other_headers(tmp_path: Path, header: str) -> None:
+    contents = f"Birth Date,{header},review\n1990-01-01,2026-10-05,Awful\n"
+    assert read_file(_write(tmp_path, "data.csv", contents)).days == ["2026-10-05"]
 
 
 def test_csv_without_a_date_column_has_no_days(tmp_path: Path) -> None:

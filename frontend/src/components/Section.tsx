@@ -19,20 +19,22 @@ export function Section({ title, info, actions, children }: Props) {
 
   return (
     <div>
-      <div className="mb-3 flex min-h-7 items-center gap-1">
-        <h2 className="text-sm font-medium text-ink">{title}</h2>
-        {info && (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={infoId}
-            onClick={() => setOpen(!open)}
-            className="inline-flex size-7 items-center justify-center rounded-md text-muted transition hover:text-ink aria-expanded:text-accent"
-          >
-            <Info size={15} aria-hidden />
-            <span className="sr-only">What this means</span>
-          </button>
-        )}
+      <div className="mb-3 flex min-h-7 flex-wrap items-center gap-x-1 gap-y-2">
+        <div className="flex items-center gap-1">
+          <h2 className="text-sm font-medium text-ink">{title}</h2>
+          {info && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={infoId}
+              onClick={() => setOpen(!open)}
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition hover:text-ink aria-expanded:text-accent"
+            >
+              <Info size={15} aria-hidden />
+              <span className="sr-only">What this means</span>
+            </button>
+          )}
+        </div>
         {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
       </div>
       {info && (

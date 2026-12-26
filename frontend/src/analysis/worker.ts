@@ -3,7 +3,6 @@ import {
   pipeline,
   type FeatureExtractionPipeline,
   type ProgressInfo,
-  type ZeroShotClassificationPipeline,
 } from "@huggingface/transformers";
 import { scoreEmotions, type EmotionHead } from "./emotions";
 import { groupByMeaning } from "./grouping";
@@ -11,6 +10,7 @@ import { inAskedOrder, type LabelGroup, type RankedLabels } from "./labels";
 import { normalise } from "./normalise";
 import { eachAlone } from "./oneAtATime";
 import type { ModelName, Task, TaskOutput, WorkerMessage, WorkerRequest } from "./protocol";
+import { loadOnce, withRetries } from "./retry";
 import { toScores, type LabelScore } from "./scores";
 
 // The models and the ONNX runtime are served by this app, so nothing is fetched from a third party.
@@ -25,6 +25,7 @@ if (env.backends.onnx.wasm) {
 // lives in memory and is too small for a second copy, which made the download fail there.
 env.fetch = (input, init) => fetch(input, { ...init, cache: "no-store" });
 
+const LOAD_FAILED = "The model could not load. Check your connection and try again.";
 const EMOTION_HEAD_URL = "/models/emotions/head.json";
 
 interface EmbeddingModel {
@@ -54,12 +55,34 @@ function progressReporter(model: ModelName) {
   };
 }
 
-function announce<T>(model: ModelName, loading: Promise<T>): Promise<T> {
-  loading.then(
-    () => post({ type: "ready", model }),
-    (error: unknown) => post({ type: "load-error", model, message: String(error) }),
-  );
-  return loading;
+type OnProgress = (info: ProgressInfo) => void;
+
+/** Loads a model, with retries, and tells the page how it is going and how it ended. */
+async function load<T>(model: ModelName, start: (onProgress: OnProgress) => Promise<T>) {
+  const report = progressReporter(model);
+  let ended = false;
+  // When one file fails the others carry on downloading, and their progress would hide the error.
+  const onProgress: OnProgress = (info) => {
+    if (!ended) report(info);
+  };
+
+  try {
+    const loaded = await withRetries(() => start(onProgress));
+    ended = true;
+    post({ type: "ready", model });
+    return loaded;
+  } catch (error) {
+    ended = true;
+    console.error(`The ${model} model could not load:`, error);
+    post({ type: "load-error", model, message: LOAD_FAILED });
+    throw new Error(LOAD_FAILED);
+  }
+}
+
+/** Transformers.js carries on without a tokenizer when its file is missing, then fails on every text. */
+function withTokenizer<T extends { tokenizer?: unknown }>(model: T): T {
+  if (!model.tokenizer) throw new Error("The tokenizer did not download.");
+  return model;
 }
 
 async function loadEmotionHead(): Promise<EmotionHead> {
@@ -68,55 +91,49 @@ async function loadEmotionHead(): Promise<EmotionHead> {
   return response.json();
 }
 
-async function loadEmbeddingModel(): Promise<EmbeddingModel> {
+async function startEmbeddingModel(onProgress: OnProgress): Promise<EmbeddingModel> {
   const [extract, emotionHead] = await Promise.all([
     pipeline("feature-extraction", "embeddings", {
       dtype: "q8",
-      progress_callback: progressReporter("embeddings"),
+      progress_callback: onProgress,
     }),
     loadEmotionHead(),
   ]);
-  return { extract, emotionHead };
+  return { extract: withTokenizer(extract), emotionHead };
 }
 
-const classifier = announce(
-  "sentiment",
-  pipeline("text-classification", "sentiment", {
-    dtype: "q8",
-    progress_callback: progressReporter("sentiment"),
-  }),
+const classifier = load("sentiment", async (onProgress) =>
+  withTokenizer(
+    await pipeline("text-classification", "sentiment", {
+      dtype: "q8",
+      progress_callback: onProgress,
+    }),
+  ),
 );
 
 // Waits for the sentiment model so a second download never slows down the first score.
-const embeddingModel = classifier
-  .catch(() => undefined)
-  .then(() => announce("embeddings", loadEmbeddingModel()));
-
-let labeller: Promise<ZeroShotClassificationPipeline> | undefined;
+const embeddingModel = loadOnce(() =>
+  classifier.catch(() => undefined).then(() => load("embeddings", startEmbeddingModel)),
+);
+embeddingModel().catch(() => undefined);
 
 /** The label model is the largest download, so it is only fetched when first asked for. */
-function loadLabeller(): Promise<ZeroShotClassificationPipeline> {
-  if (!labeller) {
-    labeller = announce(
-      "labels",
-      pipeline("zero-shot-classification", "labels", {
+const labeller = loadOnce(() =>
+  load("labels", async (onProgress) =>
+    withTokenizer(
+      await pipeline("zero-shot-classification", "labels", {
         // The file holds 16 bit weights that are cast to 32 bit as it loads.
         dtype: "fp32",
-        progress_callback: progressReporter("labels"),
+        progress_callback: onProgress,
       }),
-    );
-    // A failed download is forgotten, so the next request tries again.
-    labeller.catch(() => {
-      labeller = undefined;
-    });
-  }
-  return labeller;
-}
+    ),
+  ),
+);
 
 type StillWanted = () => boolean;
 
 async function embed(texts: string[], stillWanted: StillWanted): Promise<number[][]> {
-  const { extract } = await embeddingModel;
+  const { extract } = await embeddingModel();
   return eachAlone(
     texts,
     async (text) => {
@@ -128,7 +145,7 @@ async function embed(texts: string[], stillWanted: StillWanted): Promise<number[
 }
 
 async function shareLabels(texts: string[], groups: LabelGroup[]): Promise<number[][][]> {
-  const label = await loadLabeller();
+  const label = await labeller();
   const shares: number[][][] = [];
   for (const text of texts) {
     const perGroup: number[][] = [];
@@ -164,7 +181,7 @@ const TASKS: { [T in Task]: TaskRunner<T> } = {
   },
   async emotions({ texts, stillWanted }) {
     const [{ emotionHead }, embeddings] = await Promise.all([
-      embeddingModel,
+      embeddingModel(),
       embed(texts, stillWanted),
     ]);
     return embeddings.map((embedding) => scoreEmotions(embedding, emotionHead));
@@ -191,7 +208,8 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
     post({ type: "result", id, output });
   } catch (error) {
     // Nobody is waiting for the answer to a cancelled request, an error included.
-    if (stillWanted()) post({ type: "error", id, message: String(error) });
+    if (!stillWanted()) return;
+    post({ type: "error", id, message: error instanceof Error ? error.message : String(error) });
   } finally {
     wanted.delete(id);
   }

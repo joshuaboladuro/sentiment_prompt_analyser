@@ -39,13 +39,14 @@ Postgres with pgvector in the browser, and FastAPI.
 - **Split by any column.** When an uploaded CSV has a column that sorts the messages into groups, such as product, region or star rating, the batch is split by it, with the largest negative share first. A menu switches between columns when there are several. Columns with an id, free text or more than twenty values are left out. The downloaded CSV keeps the grouping columns beside the scores, ready for a pivot table.
 - **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split. A map under the themes places every message by meaning, coloured by sentiment, using the two principal components of the embeddings and stating how much of the spread they keep. Once grouped, the downloaded CSV gains a theme column. The grouping runs in the web worker with the models, so a thousand messages do not freeze the page.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser. Each result shows its cosine similarity and its own sentiment, and a summary counts the messages close to the search and splits them by label, with the line for what counts as close yours to move.
-- **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages, with the ones that are not listed for you to check. Under the answers, each passage says which models cited it. Pick the best one and a table builds up of how each model does on your own text. Seven of the models have open weights, from 3B to 26B, and three are closed, for comparison.
+- **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages, with the ones that are not listed for you to check. Under the answers, each passage says which models cited it. Pick the best one and a table builds up of how each model does on your own text. Eight of the models have open weights and three are closed, for comparison.
 - **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning and found through an HNSW index. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
 - **Memory.** An answer you keep is remembered with the meaning of its question, so a similar question later starts from it. You can see and forget each one.
-- **A language study.** Fifteen models, nine of them with open weights, answered the same 64 questions about sarcasm, idioms, what a word refers to and what is left unsaid. See every score by skill, with time and cost, then try the questions yourself.
+- **A language study.** Twenty models, thirteen of them with open weights, answered the same 64 questions about sarcasm, idioms, what a word refers to and what is left unsaid. See every score by skill, with time and cost, then try the questions yourself.
 - **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. A rewrite is scored beside the original in one step, with how much of the meaning it kept, and one that reads worse gets another try. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. With nothing loaded yet, the two examples about messages load made up reviews first. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
+- **It moves with you.** The face watches the pointer and reacts when you click it. Point at a share to pick it out on the ring and see how that reading would look, or at a word to find its row below. It all stays still when the device asks for less motion.
 - **Keyboard and screen reader friendly.** Tabs move with the arrow keys, every control shows its focus, text contrast is checked against WCAG AA in both themes, and motion is cut back when the device asks for that.
 - **Private by design.** No account, no API key, no tracking of what you type. Only the Chat and Model lab tabs send text to a server, and this app stores none of it there.
 - **From the command line.** `spa reviews.csv` scores a file of messages with the same model files and writes a CSV, with no PyTorch to install. Add `--by product` to split the results by a column and `--themes` to group them by meaning. `--report report.md` writes the same kind of report the Batch tab downloads. [`examples/reviews.report.md`](examples/reviews.report.md) is one it wrote for the example reviews.
@@ -150,20 +151,20 @@ out 91.5% neutral.
 
 The rest of the app reads tone from words. The Study tab asks how well language
 models do with the parts of meaning that are not in the words. It puts 64
-short multiple choice questions, eight for each of eight skills, to fifteen
+short multiple choice questions, eight for each of eight skills, to twenty
 models. They were asked on 26 December 2026.
 
-![A table of fifteen models by score, with the misses shaded under each of the eight skills, and the time and cost of each model](docs/screenshots/study.png)
+![A table of twenty models by score, with the misses shaded under each of the eight skills, and the time and cost of each model](docs/screenshots/study.png)
 
 What stood out:
 
-- **Sarcasm was hardest.** Ten of the fifteen models read "Great service as always from the 8:15, only cancelled twice this week" as something other than a complaint about an unreliable train.
-- **Open weights can keep up.** Llama 3.3 70B got all 64 right, as did four closed models. Gemma 4 26B missed one, for about one and a half cents per thousand answers.
-- **Closed does not mean better.** GPT 5.4 Nano got 55, below seven of the nine open ones.
-- **Size matters most at the small end.** The 3B model got 49. What a word refers to, as in "the trophy did not fit in the suitcase because it was too small", was the other skill that split the models.
+- **Sarcasm was hardest.** Ten of the twenty models read "Great service as always from the 8:15, only cancelled twice this week" as something other than a complaint about an unreliable train.
+- **Open weights can keep up.** Ten models got all 64 right and four of them have open weights: Llama 3.3 70B, Qwen4 35B, Muse Glimmer 1.5 and DeepSeek V4.1 Flash.
+- **New small models are close behind.** Mistral 5 Nano and Gemma 4 26B each missed one question, the same one that caught Claude Haiku 5.5.
+- **The smallest models find the traps.** Ministral 3B got 49 and Llama 3.1 8B got 53. They lost marks across sarcasm, what a word refers to and what is left unsaid.
 
 How far to trust it: this is one run of a small set written for this project,
-so a gap of one or two questions means nothing. Five models scored full
+so a gap of one or two questions means nothing. Ten models scored full
 marks, so the questions are too easy to rank the best ones. The times include
 the gateway and change with how busy each provider is.
 

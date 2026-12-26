@@ -31,10 +31,10 @@ best, how fast, and for how much.
 - **Over time.** When an uploaded CSV has a date column beside the messages, the batch gets a chart with a bar per day, week or month: its height is how many messages arrived and its colours how they read, with the period that had the largest negative share named underneath. Dates need the year first, like 2026-10-05, because 04/05/2026 is a different day depending on the country. The downloaded CSV keeps each message's date in a date column.
 - **Themes.** Group the messages in a batch by meaning, with average linkage clustering over their embeddings. Each theme shows its size, the words that set it apart, its most typical message and its own sentiment split. A map under the themes places every message by meaning, coloured by sentiment, using the two principal components of the embeddings and stating how much of the spread they keep. Once grouped, the downloaded CSV gains a theme column. The grouping runs in the web worker with the models, so a thousand messages do not freeze the page.
 - **Search by meaning.** Paste a set of messages and find the ones closest to a description, using embeddings made in your browser. Each result shows its cosine similarity and its own sentiment, and a summary counts the messages close to the search and splits them by label, with the line for what counts as close yours to move.
-- **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages. Pick the best one and a table builds up of how each model does on your own text. Seven of the models have open weights, from 3B to 26B, and three are closed, for comparison.
+- **Model lab.** Add text to a library, ask a question, and up to three models answer it side by side from the same passages. Each answer shows its time, what a thousand like it would cost, and how many of its sentences are backed by the passages, with the ones that are not listed for you to check. Under the answers, each passage says which models cited it. Pick the best one and a table builds up of how each model does on your own text. Seven of the models have open weights, from 3B to 26B, and three are closed, for comparison.
 - **RAG with a real vector database.** The library lives in Postgres with pgvector, compiled to WebAssembly and running inside your browser. Each passage is stored with a 384 number vector of its meaning and found through an HNSW index. It is still there when you come back, and it never leaves your device as a whole: only the few passages a question needs are sent to a model.
 - **Memory.** An answer you keep is remembered with the meaning of its question, so a similar question later starts from it. You can see and forget each one.
-- **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
+- **Chat with tools.** Ask in plain English for an explanation, a rewrite or a summary, and pick the model that answers. It chooses which tools to run, the tools run on the small models in your browser, and every step is shown with its numbers. A rewrite is scored beside the original in one step, with how much of the meaning it kept, and one that reads worse gets another try. If an answer holds a score or percentage that no step measured, a note under it says so. It can also search the messages loaded in Search, your library and the answers you kept. With nothing loaded yet, the two examples about messages load made up reviews first. When the daily allowance is used, a Measure without AI button runs the same tools on the text you put in quotes, with nothing sent anywhere.
 - **Share links.** A link to a result carries the text after the `#`, which browsers never send to a server.
 - **History and dark mode.** Recent results are kept in your browser only, and the theme is remembered.
 - **Keyboard and screen reader friendly.** Tabs move with the arrow keys, every control shows its focus, text contrast is checked against WCAG AA in both themes, and motion is cut back when the device asks for that.
@@ -45,6 +45,14 @@ best, how fast, and for how much.
 One message with its scores and emotions:
 
 ![One message scored as positive, neutral and negative and summed up in plain words, with the words that drove the score and each sentence beside it](docs/screenshots/one-message.png)
+
+The chat asked for a more positive rewrite. Its first try measured as more negative, so it wrote another:
+
+![A chat request with two comparison steps, the first rewrite scoring 71.8% negative and the second 6.6%, and the answer that quotes the second](docs/screenshots/chat.png)
+
+One question put to three open models in the Model lab, with the passages they were given:
+
+![Three answers side by side with their time, cost and how many sentences are backed, above the five passages and which models cited each one](docs/screenshots/model-lab.png)
 
 Batch mode on the made up example reviews, and the themes found in them:
 

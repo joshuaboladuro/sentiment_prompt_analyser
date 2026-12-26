@@ -13,6 +13,9 @@ interface Props extends ReportParts {
   columns: GroupColumn[];
 }
 
+/** Without this mark at the start, Excel reads accents, curly quotes and emoji in a CSV as gibberish. */
+const UTF8_MARK = "\uFEFF";
+
 function download(filename: string, contents: string, type: string): void {
   const url = URL.createObjectURL(new Blob([contents], { type: `${type};charset=utf-8` }));
   const link = document.createElement("a");
@@ -39,7 +42,7 @@ export function BatchDownloads({ days, columns, ...parts }: Props) {
     <>
       <button
         type="button"
-        onClick={() => download("sentiment-results.csv", csv(), "text/csv")}
+        onClick={() => download("sentiment-results.csv", UTF8_MARK + csv(), "text/csv")}
         aria-label="Download results as CSV"
         title="Download results as CSV"
         className={QUIET_BUTTON}

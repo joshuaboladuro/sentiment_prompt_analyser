@@ -64,6 +64,18 @@ test("downloads every row as a CSV with its theme", async () => {
   ]);
 });
 
+test("marks the CSV as UTF-8, so Excel shows accents and emoji", async () => {
+  const saved = catchDownloads();
+  render(
+    <BatchDownloads results={RESULTS} days={null} columns={[]} themes={null} timeline={null} />,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Download results as CSV" }));
+
+  const start = new Uint8Array(await saved[0].blob.slice(0, 3).arrayBuffer());
+  expect([...start]).toEqual([0xef, 0xbb, 0xbf]);
+});
+
 test("downloads the write up as a Markdown file", async () => {
   const saved = catchDownloads();
   render(

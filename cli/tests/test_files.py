@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import codecs
 from pathlib import Path
 
 import pytest
@@ -167,10 +168,17 @@ def test_ordinary_text_is_left_alone() -> None:
     assert neutralise_formula("All good") == "All good"
 
 
+def test_written_csv_opens_in_excel_with_its_accents(tmp_path: Path) -> None:
+    path = tmp_path / "out.csv"
+    write_csv(path, ["text"], [["Très bien 😀"]])
+    assert path.read_bytes().startswith(codecs.BOM_UTF8)
+    assert read_file(path).messages == ["Très bien 😀"]
+
+
 def test_written_csv_quotes_commas(tmp_path: Path) -> None:
     path = tmp_path / "out.csv"
     write_csv(path, ["text", "label"], [["Good, really", "positive"]])
-    assert path.read_text(encoding="utf-8").splitlines() == [
+    assert path.read_text(encoding="utf-8-sig").splitlines() == [
         "text,label",
         '"Good, really",positive',
     ]

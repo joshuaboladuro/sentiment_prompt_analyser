@@ -130,3 +130,25 @@ def test_written_csv_quotes_commas(tmp_path: Path) -> None:
         "text,label",
         '"Good, really",positive',
     ]
+
+
+def test_semicolon_csv_preserves_dates_and_commas_in_reviews(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        "semi.csv",
+        "date;product;review\r\n"
+        "2026-10-05;kettle;Stopped working after two days\r\n"
+        "2026-10-06;kettle;Boils fast, lovely to use\r\n",
+    )
+    loaded = read_file(path, by="product")
+    assert loaded.messages == ["Stopped working after two days", "Boils fast, lovely to use"]
+    assert loaded.days == ["2026-10-05", "2026-10-06"]
+    assert loaded.groups == ["kettle", "kettle"]
+
+
+@pytest.mark.parametrize(
+    "contents",
+    ['\n"name, ""id""";review\n1;"Good; really"', '"name; id",review\n1,"Good; really"'],
+)
+def test_csv_ignores_quoted_separators_in_header(tmp_path: Path, contents: str) -> None:
+    assert read_file(_write(tmp_path, "reviews.csv", contents)).messages == ["Good; really"]

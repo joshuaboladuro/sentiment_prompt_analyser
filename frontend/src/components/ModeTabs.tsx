@@ -1,12 +1,13 @@
 import type { KeyboardEvent, ReactNode } from "react";
 
+/** The short names keep all six tabs on one row of a phone. */
 export const MODES = [
-  { id: "single", name: "One message" },
-  { id: "compare", name: "Compare" },
-  { id: "batch", name: "Batch" },
-  { id: "search", name: "Search" },
-  { id: "agent", name: "Chat" },
-  { id: "lab", name: "Model lab" },
+  { id: "single", name: "One message", short: "Message" },
+  { id: "compare", name: "Compare", short: "Compare" },
+  { id: "batch", name: "Batch", short: "Batch" },
+  { id: "search", name: "Search", short: "Search" },
+  { id: "agent", name: "Chat", short: "Chat" },
+  { id: "lab", name: "Model lab", short: "Lab" },
 ] as const;
 
 export type Mode = (typeof MODES)[number]["id"];
@@ -43,12 +44,13 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
       onKeyDown={moveWithKeys}
       className="flex flex-wrap self-stretch rounded-xl border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900 sm:inline-flex sm:self-start"
     >
-      {MODES.map(({ id, name }) => (
+      {MODES.map(({ id, name, short }) => (
         <button
           key={id}
           type="button"
           role="tab"
           id={tabId(id)}
+          aria-label={name}
           aria-selected={mode === id}
           aria-controls={panelId(id)}
           tabIndex={mode === id ? 0 : -1}
@@ -59,7 +61,8 @@ export function ModeTabs({ mode, onChange }: { mode: Mode; onChange: (mode: Mode
               : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"
           }`}
         >
-          {name}
+          <span className="sm:hidden">{short}</span>
+          <span className="max-sm:hidden">{name}</span>
         </button>
       ))}
     </div>

@@ -1,0 +1,17 @@
+{
+  "ranOn": "2026-12-26",
+  "answers": 875,
+  "models": 6,
+  "sentences": 5713,
+  "madeUp": 366,
+  "byWords": {
+    "caught": 0.7322,
+    "falseAlarms": 0.2841,
+    "rightWhenFlagged": 0.15
+  },
+  "byMeaning": {
+    "caught": 0.3251,
+    "falseAlarms": 0.2192,
+    "rightWhenFlagged": 0.0922
+  }
+}

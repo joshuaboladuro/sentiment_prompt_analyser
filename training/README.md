@@ -65,6 +65,26 @@ before calibration, when 5,515 tweets were scored at 90% or more and 82.0% of
 those were right. The temperature is 1.68, and because it divides every label's
 logit by the same number, accuracy and macro recall stay exactly as above.
 
+### The model behind the API
+
+`evaluate_api.py` puts the larger model that the [HTTP API](../backend) runs
+through the same tweets and the same calibration check, and writes
+`api_metrics.json`.
+
+```bash
+pip install -r ../backend/requirements.txt
+python evaluate_api.py --save
+```
+
+| Model | Download | Accuracy | Macro recall | Average gap | Temperature |
+| --- | --- | --- | --- | --- | --- |
+| MiniLM-L6 fine tuned, in the browser | 23.1 MB | 68.3% | 69.3% | 13.9 points, 4.1 after calibration | 1.68 |
+| twitter-roberta-base-sentiment-latest, in the API | About 500 MB | 72.2% | 73.5% | 4.1 points, 4.0 after calibration | 1.01 |
+
+The larger model is not too sure of itself the way the small one was. A
+temperature of 1.01 changes next to nothing, so the API returns its scores as
+they come. The script takes about a quarter of an hour on two CPU cores.
+
 ## The language check
 
 The sentiment scores only mean something for English, so the app has a small model

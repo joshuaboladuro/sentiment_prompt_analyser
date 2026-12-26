@@ -337,13 +337,13 @@ random string and connect a private
 [Blob](https://vercel.com/docs/vercel-blob) store for the counts. Without both,
 the routes make no calls there, because nothing would be capping your bill.
 
-| Limit        | Value                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------ |
-| Models       | Only the ones in [`models.ts`](frontend/src/agent/models.ts), answers capped at 900 tokens |
-| Chat request | 12 messages, 8 blocks a message, 2,000 characters a block, 40,000 characters in all        |
-| Lab question | 500 characters, 5 passages of 600, 2 notes of 1,500                                        |
-| Per visitor  | 30 calls a day, so a race of three models uses three                                       |
-| Everyone     | 300 calls a day                                                                            |
+| Limit        | Value                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| Models       | Only the ones in [`models.ts`](frontend/src/agent/models.ts), answers capped at 900 tokens              |
+| Chat request | 12 messages, 8 blocks a message, 2,000 characters a block, 5,000 for the input to a tool, 40,000 in all |
+| Lab question | 500 characters, 5 passages of 600, 2 notes of 1,500                                                     |
+| Per visitor  | 30 calls a day, so a race of three models uses three                                                    |
+| Everyone     | 300 calls a day                                                                                         |
 
 A call is counted before it is made, and if it cannot be counted it is not
 made. Only counts are stored, against a daily hash of the caller's address.

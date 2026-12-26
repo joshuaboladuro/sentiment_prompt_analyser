@@ -4,6 +4,8 @@ export const MAX_OUTPUT_TOKENS = 900;
 export const MAX_MESSAGES = 12;
 export const MAX_BLOCKS_PER_MESSAGE = 8;
 export const MAX_TEXT_LENGTH = 2000;
+/** A comparison sends two whole texts in one block. The output cap keeps a model from writing more. */
+export const MAX_TOOL_INPUT_LENGTH = 5000;
 /** Model turns in one run. Each turn but the last adds two messages, so six fit in a conversation. */
 export const MAX_STEPS = 6;
 

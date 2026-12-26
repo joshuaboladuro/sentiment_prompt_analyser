@@ -19,6 +19,14 @@ test("parses quoted fields holding commas, quotes and line breaks", () => {
   ]);
 });
 
+test("keeps a quote that is part of the text, such as inches", () => {
+  expect(parseCsv('review,stars\nThe 27" screen broke,1\nLoved it,5\n')).toEqual([
+    ["review", "stars"],
+    ['The 27" screen broke', "1"],
+    ["Loved it", "5"],
+  ]);
+});
+
 test("keeps empty fields", () => {
   expect(parseCsv("a,,c\n,,")).toEqual([
     ["a", "", "c"],

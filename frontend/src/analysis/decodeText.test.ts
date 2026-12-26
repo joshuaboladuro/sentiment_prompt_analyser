@@ -25,3 +25,9 @@ test("refuses a file that is not text, such as a spreadsheet", () => {
 test("reads an empty file as empty text", () => {
   expect(decode()).toBe("");
 });
+
+test("gives every kind of line ending as the same one", () => {
+  const bytes = new TextEncoder().encode("Windows\r\nold Mac\rUnix\n");
+
+  expect(decode(...bytes)).toBe("Windows\nold Mac\nUnix\n");
+});

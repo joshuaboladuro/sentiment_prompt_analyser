@@ -5,8 +5,10 @@ forks are all welcome.
 
 ## Getting set up
 
+Press **Fork** at the top of the repo page to make your own copy, then clone it:
+
 ```bash
-git clone https://github.com/joshuaboladuro/sentiment_prompt_analyser
+git clone https://github.com/YOUR-USERNAME/sentiment_prompt_analyser
 cd sentiment_prompt_analyser/frontend
 npm install
 npm run dev
@@ -47,11 +49,16 @@ A few things that keep the project easy to read:
 - No new accounts, keys or paid services. Everything except the Chat and Model lab tabs has to work with none.
 - Any accuracy figure shown in the app or the README comes from a script in `training/` or from the model's own card, with the source named.
 
-## Ideas to pick up
+## Something to pick up
 
-- A `--format json` option for the command line tool.
-- Testing on Safari and Firefox, with notes on anything that behaves differently.
-- More example files, as long as the messages are made up or free to share.
+The [open issues](https://github.com/joshuaboladuro/sentiment_prompt_analyser/issues)
+say what is needed and where to look in the code. The ones marked
+[good first issue](https://github.com/joshuaboladuro/sentiment_prompt_analyser/labels/good%20first%20issue)
+are small, and some need no code at all. Leave a comment on the one you would
+like, so two people do not do the same work.
+
+When it is ready, push a branch to your fork and open a pull request here.
+Your own ideas are welcome too. For anything big, open an issue first.
 
 ## Reporting a problem
 

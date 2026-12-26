@@ -488,8 +488,10 @@ training/   Scripts that fine tune, export and score the browser models.
 
 ## Contributing
 
-Fixes and ideas are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers set
-up, the checks to run and a few things to pick up.
+Fixes and ideas are welcome. Fork the repo, pick one of the
+[good first issues](https://github.com/joshuaboladuro/sentiment_prompt_analyser/labels/good%20first%20issue)
+or bring your own idea, and open a pull request.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) covers set up and the checks to run.
 
 ## Licence
 

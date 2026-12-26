@@ -22,3 +22,10 @@ test("lets the model count and number a list", () => {
 test("accepts a figure the visitor wrote themselves", () => {
   expect(unmeasuredFigures("You asked about 15% off.", ['Explain: "15% off today"'])).toEqual([]);
 });
+
+test("accepts a decimal cut off rather than rounded, and a space before the sign", () => {
+  const step = "positive 33.3%, neutral 0.0%, negative 66.7%";
+
+  expect(unmeasuredFigures("It is 66 % negative.", [step])).toEqual([]);
+  expect(unmeasuredFigures("It is 64 % negative.", [step])).toEqual(["64 %"]);
+});

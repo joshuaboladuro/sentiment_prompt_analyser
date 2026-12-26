@@ -1,4 +1,4 @@
-const FIGURE = /\d+(?:,\d{3})*(?:\.\d+)?%?/g;
+const FIGURE = /\d+(?:,\d{3})*(?:\.\d+)?(?:\s?%)?/g;
 
 interface Figure {
   written: string;
@@ -8,7 +8,7 @@ interface Figure {
 
 function figuresIn(text: string): Figure[] {
   return (text.match(FIGURE) ?? []).map((written) => {
-    const digits = written.replace(/[,%]/g, "");
+    const digits = written.replace(/[,%\s]/g, "");
     return {
       written,
       value: Number(digits),
@@ -24,7 +24,7 @@ function looksMeasured({ written, decimals }: Figure): boolean {
 
 /**
  * Finds the scores and percentages in an answer that appear in none of the sources, allowing
- * for rounding and for a percentage written as a fraction of one. A language model is told not
+ * for rounding, for decimals cut off and for a percentage written as a fraction of one. A language model is told not
  * to make figures up, but only a check like this shows when it has.
  */
 export function unmeasuredFigures(answer: string, sources: string[]): string[] {
@@ -32,9 +32,11 @@ export function unmeasuredFigures(answer: string, sources: string[]): string[] {
   const unmeasured = figuresIn(answer)
     .filter(looksMeasured)
     .filter(({ value, decimals }) => {
-      const halfStep = 0.5 * 10 ** -decimals + 1e-9;
+      const step = 10 ** -decimals;
       return !measured.some((source) =>
-        [source, source / 100].some((known) => Math.abs(known - value) <= halfStep),
+        [source, source / 100].some(
+          (known) => known - value > -step / 2 - 1e-9 && known - value < step - 1e-9,
+        ),
       );
     });
   return [...new Set(unmeasured.map(({ written }) => written))];

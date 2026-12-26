@@ -103,7 +103,7 @@ export function WordImpactView({ words }: { words: WordImpact[] | null }) {
               title={`${formatPoints(word.impact)} points ${direction(word.impact)}`}
               onPointerEnter={() => setPointed(word)}
               onPointerLeave={() => setPointed(null)}
-              className="max-w-full rounded-md px-1 py-1 transition-transform hover:-translate-y-1 hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-muted motion-reduce:transform-none"
+              className="max-w-full rounded-md px-1 py-1 transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-muted motion-reduce:transform-none"
               style={{ background: tint(word.impact, strongest) }}
             >
               {word.text}

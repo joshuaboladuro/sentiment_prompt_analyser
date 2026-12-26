@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { countEmotions, summarise, type BatchResult } from "@/analysis/batch";
 import type { Label } from "@/analysis/types";
 import { BatchTable } from "./BatchTable";
@@ -7,6 +7,7 @@ import { Meter } from "./Meter";
 import { ScoreLegend } from "./ScoreLegend";
 import { ScoreRing } from "./ScoreRing";
 import { Section } from "./Section";
+import { usePointed } from "./usePointed";
 
 const EMOTIONS_SHOWN = 5;
 
@@ -18,7 +19,7 @@ interface Props {
 
 export function BatchResults({ results, actions }: Props) {
   const { total, counts, shares } = summarise(results);
-  const [active, setActive] = useState<Label | null>(null);
+  const [active, setActive] = usePointed<Label>();
   const emotions = countEmotions(results).slice(0, EMOTIONS_SHOWN);
 
   return (

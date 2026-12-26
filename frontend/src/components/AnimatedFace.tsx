@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useAnimationControls, useReducedMotion, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Label } from "@/analysis/types";
 import { useGaze } from "./useGaze";
 
@@ -16,10 +16,24 @@ const REACTION = {
   negative: { x: [0, -7, 7, -5, 5, 0] },
 };
 
-/** Blinks on its own, watches the pointer, leans in when it is hovered and reacts to a click. */
+/** Every mouth is one curve with the same points, so one can bend into another. */
+const MOUTH: Record<Label, string> = {
+  positive: "M 38 76 Q 60 96 82 76",
+  neutral: "M 42 80 Q 60 80 78 80",
+  negative: "M 38 86 Q 60 70 82 86",
+};
+
+/** How long one mood takes to turn into another. */
+const BLEND = { duration: 0.3, ease: "easeOut" } as const;
+
+/**
+ * Blinks on its own, watches the pointer, leans in when it is hovered and reacts to a click.
+ * It is one face throughout: a new label recolours and reshapes it, so it never blinks out.
+ */
 export function AnimatedFace({ label, color }: { label: Label; color: string }) {
-  const face = useRef<HTMLDivElement>(null);
-  const gaze = useGaze(face);
+  // The outside stays still. Measuring or hovering a part that moves would make it chase itself.
+  const outside = useRef<HTMLDivElement>(null);
+  const gaze = useGaze(outside);
   const reaction = useAnimationControls();
   const slideX = useTransform(gaze.x, (x) => x * SLIDE);
   const slideY = useTransform(gaze.y, (y) => y * SLIDE);
@@ -27,133 +41,103 @@ export function AnimatedFace({ label, color }: { label: Label; color: string }) 
 
   return (
     <motion.div
-      ref={face}
+      ref={outside}
       aria-hidden
-      animate={reaction}
-      whileHover={{ scale: 1.12 }}
-      whileTap={{ scale: 0.92 }}
+      initial="rest"
+      whileHover="near"
+      whileTap="pressed"
       onTap={() => reaction.start({ ...REACTION[label], transition: { duration: 0.6 } })}
-      style={{ rotate: tip }}
-      className="cursor-pointer"
+      className="cursor-pointer rounded-full"
     >
-      <motion.svg
-        width="96"
-        height="96"
-        viewBox="0 0 120 120"
-        initial={{ scale: 0.7, rotate: -8, opacity: 0 }}
-        animate={{ scale: 1, rotate: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 220, damping: 14 }}
+      <motion.div
+        variants={{ rest: { scale: 1 }, near: { scale: 1.12 }, pressed: { scale: 0.92 } }}
+        style={{ rotate: tip }}
       >
-        <motion.circle
-          cx="60"
-          cy="60"
-          r="54"
-          fill={color}
-          animate={{ scale: [1, 1.04, 1] }}
-          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          style={{ transformOrigin: "60px 60px" }}
-        />
-        <motion.g style={{ x: slideX, y: slideY }}>
-          <Eyes label={label} />
-          <Mouth label={label} />
-          {label === "negative" && <Tear />}
-        </motion.g>
-        {label === "positive" && <Sparkles color={color} />}
-      </motion.svg>
+        <motion.svg width="96" height="96" viewBox="0 0 120 120" animate={reaction}>
+          <g fill={color} className="transition-[fill] duration-300">
+            <motion.circle
+              cx="60"
+              cy="60"
+              r="54"
+              animate={{ scale: [1, 1.04, 1] }}
+              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              style={{ transformOrigin: "60px 60px" }}
+            />
+            <Fade shown={label === "positive"}>
+              <Sparkles />
+            </Fade>
+          </g>
+          <motion.g style={{ x: slideX, y: slideY }}>
+            <Fade shown={label === "positive"}>
+              <SmilingEyes />
+            </Fade>
+            <Fade shown={label !== "positive"}>
+              <OpenEyes />
+            </Fade>
+            <motion.path
+              stroke="white"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              fill="none"
+              initial={false}
+              animate={{ d: MOUTH[label] }}
+              transition={BLEND}
+            />
+            <Fade shown={label === "negative"}>
+              <Tear />
+            </Fade>
+          </motion.g>
+        </motion.svg>
+      </motion.div>
     </motion.div>
   );
 }
 
-function Eyes({ label }: { label: Label }) {
-  if (label === "positive") {
-    return (
-      <g fill="white">
-        <motion.path
-          d="M 38 50 Q 44 42, 50 50"
-          stroke="white"
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        />
-        <motion.path
-          d="M 70 50 Q 76 42, 82 50"
-          stroke="white"
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        />
-      </g>
-    );
-  }
+function Fade({ shown, children }: { shown: boolean; children: ReactNode }) {
   return (
-    <g fill="white">
-      <motion.ellipse
-        cx="44"
-        cy="50"
-        rx="5"
-        ry="6"
-        animate={{ scaleY: [1, 0.1, 1] }}
-        transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }}
-        style={{ transformOrigin: "44px 50px" }}
-      />
-      <motion.ellipse
-        cx="76"
-        cy="50"
-        rx="5"
-        ry="6"
-        animate={{ scaleY: [1, 0.1, 1] }}
-        transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }}
-        style={{ transformOrigin: "76px 50px" }}
-      />
+    <motion.g initial={false} animate={{ opacity: shown ? 1 : 0 }} transition={BLEND}>
+      {children}
+    </motion.g>
+  );
+}
+
+function SmilingEyes() {
+  return (
+    <g stroke="white" strokeWidth="4" strokeLinecap="round" fill="none">
+      <path d="M 38 50 Q 44 42, 50 50" />
+      <path d="M 70 50 Q 76 42, 82 50" />
     </g>
   );
 }
 
-function Mouth({ label }: { label: Label }) {
-  const paths: Record<Label, string> = {
-    positive: "M 38 76 Q 60 96, 82 76",
-    neutral: "M 42 80 L 78 80",
-    negative: "M 38 86 Q 60 70, 82 86",
-  };
+function OpenEyes() {
   return (
-    <motion.path
-      d={paths[label]}
-      stroke="white"
-      strokeWidth="4.5"
-      strokeLinecap="round"
-      fill="none"
-      initial={{ pathLength: 0, opacity: 0 }}
-      animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
-    />
-  );
-}
-
-function Sparkles({ color }: { color: string }) {
-  const positions = [
-    { x: 12, y: 22, delay: 0.5 },
-    { x: 102, y: 18, delay: 0.7 },
-    { x: 100, y: 96, delay: 0.9 },
-  ];
-  return (
-    <g fill={color}>
-      {positions.map((p, i) => (
-        <motion.path
-          key={i}
-          d={`M ${p.x} ${p.y - 5} L ${p.x + 1.5} ${p.y - 1.5} L ${p.x + 5} ${p.y} L ${p.x + 1.5} ${p.y + 1.5} L ${p.x} ${p.y + 5} L ${p.x - 1.5} ${p.y + 1.5} L ${p.x - 5} ${p.y} L ${p.x - 1.5} ${p.y - 1.5} Z`}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: [0, 1.2, 1], opacity: [0, 1, 1] }}
-          transition={{ duration: 0.6, delay: p.delay }}
+    <g fill="white">
+      {[44, 76].map((x) => (
+        <motion.ellipse
+          key={x}
+          cx={x}
+          cy="50"
+          rx="5"
+          ry="6"
+          animate={{ scaleY: [1, 0.1, 1] }}
+          transition={{ duration: 0.25, delay: 2, repeat: Infinity, repeatDelay: 3.5 }}
+          style={{ transformOrigin: `${x}px 50px` }}
         />
       ))}
     </g>
   );
+}
+
+/** Four pointed stars around the edge of the face. */
+function Sparkles() {
+  return ["12 22", "102 18", "100 96"].map((place) => (
+    <path
+      key={place}
+      transform={`translate(${place})`}
+      d="M 0 -5 L 1.5 -1.5 L 5 0 L 1.5 1.5 L 0 5 L -1.5 1.5 L -5 0 L -1.5 -1.5 Z"
+    />
+  ));
 }
 
 const TEAR_PATH = "M 44 62 Q 42 70, 44 76 Q 46 70, 44 62 Z";

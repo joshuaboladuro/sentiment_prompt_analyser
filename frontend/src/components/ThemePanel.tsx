@@ -6,8 +6,8 @@ import type { Grouping } from "@/analysis/grouping";
 import type { Projection } from "@/analysis/projection";
 import { buildIndex } from "@/analysis/search";
 import {
-  MIN_SIMILARITY,
   MIN_THEME_SIZE,
+  SIMILARITY_LINES,
   themeNames,
   themeOfEachMessage,
   type Theme,
@@ -18,7 +18,8 @@ import { LabelSplit } from "./LabelSplit";
 import { MessageMap } from "./MessageMap";
 import { Section } from "./Section";
 
-const INFO = `Messages are grouped while the average cosine similarity between their sentence embeddings is at least ${MIN_SIMILARITY.toFixed(2)}, and groups of fewer than ${MIN_THEME_SIZE} are left out. The words on each theme are the ones it uses more than the other messages do.`;
+const [strictest, broadest] = [SIMILARITY_LINES[0], SIMILARITY_LINES[SIMILARITY_LINES.length - 1]];
+const INFO = `Messages are grouped by the average cosine similarity between their sentence embeddings. Two groups join while that is at least ${broadest.toFixed(2)}, or a stricter line up to ${strictest.toFixed(2)} when that sets the groups of this batch clearly further apart. Groups of fewer than ${MIN_THEME_SIZE} are left out. The words on each theme are the ones it uses more than the other messages do.`;
 
 export interface ThemePanelProps {
   results: BatchResult[];

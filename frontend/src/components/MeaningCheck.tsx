@@ -14,18 +14,19 @@ const ratings = byCloseness.map(({ from, rating }, index): [string, number] => [
   rating / TOP_RATING,
 ]);
 
-/** Shows how far to trust the "meaning kept" figure, from the file the eval script writes. */
+/** Shows how far to trust the "close in meaning" figure, from the file the eval script writes. */
 export function MeaningCheck() {
   return (
     <EvalDetail
-      title="Is the meaning really kept?"
+      title="Is close in meaning what people would say?"
       finding={
         <>
           People scored {count(results.pairs)} pairs of sentences from 0 to 5 for how alike they
           are, and the figure in Compare follows them at {results.correlation.toFixed(2)}, where 1
           is the same order. Its blind spot is opposites: {percent(opposite.looksClose)} of the
           sentences that contradict each other still reached {LOOKS_CLOSE.toFixed(1)}. So Compare
-          now points out a word like &quot;not&quot; that only one version has.
+          points out a word like &quot;not&quot; that only one version has, and can check that both
+          make the same point.
         </>
       }
       note={

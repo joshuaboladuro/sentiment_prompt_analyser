@@ -30,7 +30,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - **In short.** A line or two in plain words above the detail: how it reads, the clearest emotion, and the best fit for intent, topic and tone. It only repeats figures already on the page, names two labels when neither leads by ten points, and has a button to copy it.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200. Pick any word to see all three scores without it.
 - **Sentence by sentence.** Longer messages are broken down so mixed feedback is easy to read. When one sentence reads positive and another negative, a note says so, because a single overall label would hide it.
-- **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings.
+- **Emotions.** The strongest of 28 emotions for each message, from a GoEmotions classifier head on MiniLM sentence embeddings. The note beside the heading says how often people [agreed with the one it names](#do-people-see-the-same-emotion).
 - **Intent, topic and tone.** A zero shot model reads what a message is doing, what it is about and how it sounds, sharing 100.0% between the labels of each group. You can type your own labels too. It only downloads when you ask for it. On 12,952 public customer support requests it picked the right topic 72.5% of the time with all seven on offer, measured by [`training/evaluate_labels.py`](training/README.md#how-often-it-picks-the-right-topic). Intent and tone are not measured yet.
 - **Compare.** Put two versions of a message side by side and see the change in points for each label, the words that were taken out and put in, and how much of the meaning the rewrite kept, as cosine similarity between the two sentence embeddings.
 - **Batch mode.** Paste up to 1,000 lines or upload a CSV, which is read from its text, message, review or comment column wherever that sits. Get the split by label, filter the table to one label, sort it by any score and download the results as a CSV. A run shows its progress and can be stopped part way, keeping what was scored. A long batch starts with ten messages on show, so the charts under the table stay within reach.
@@ -155,6 +155,7 @@ Every number the app shows about itself comes from a test in this repo.
 | --- | --- | --- |
 | Sentiment | 12,284 public test tweets the model never saw | 68.3% accuracy, 69.3% macro recall |
 | Honest percentages | Claimed confidence against how often it was right, on the same tweets | Average gap cut from 13.9 points to 4.1 |
+| Emotions | 5,427 public comments labelled by people | The emotion it names matched theirs 47.4% of the time ([details](#do-people-see-the-same-emotion)) |
 | Topic | 12,952 public customer support requests, seven topics | 72.5% right |
 | Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
 | Finding the right passage | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](#does-the-library-find-the-right-passage)) |
@@ -164,9 +165,39 @@ Every number the app shows about itself comes from a test in this repo.
 | Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
 | Made up scores | Any score in a chat answer that no step measured | Gets a note under it |
 
-The first six can be repeated from [`training/`](training), `npm run study`,
-`npm run eval:retrieval` and `npm run eval:backed`. The rest run live on each
-answer.
+The first seven can be repeated from [`training/`](training), `npm run study`
+and the `npm run eval:` scripts named below. The rest run live on each answer.
+
+### Do people see the same emotion?
+
+The page names the strongest emotion that reaches its threshold. This checks that
+one word against people, on the 5,427 test comments of
+[GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions)
+(CC BY 4.0), which come from Reddit and carry one or more of 28 labels each. It
+runs the app's own code on the model files the browser loads.
+
+| | Comments | People had picked the same emotion |
+| --- | --- | --- |
+| Every comment it named an emotion for | 3,365 | 47.4% |
+| Those where people saw any emotion | 2,724 | 58.6% |
+
+| Agreed most | | Agreed least | |
+| --- | --- | --- | --- |
+| Gratitude | 89.7% | Disappointment | 14.7% |
+| Love | 78.1% | Realization | 16.7% |
+| Amusement | 73.2% | Approval | 29.2% |
+| Joy | 60.9% | Disapproval | 29.2% |
+
+So thanks and laughter can be trusted far more than disappointment. The second
+table leaves out emotions it named fewer than 50 times. Macro F1 over all 28 is
+0.384, where the [model card](https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx)
+gives 0.397. The people who labelled the comments often disagreed with each other
+too, so nothing could score 100% here.
+
+```bash
+cd frontend
+npm run eval:emotions
+```
 
 ### Does the library find the right passage?
 

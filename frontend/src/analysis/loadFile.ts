@@ -26,6 +26,8 @@ const DATE_HEADER_NAMES = new Set([
   "timestamp",
   "datetime",
 ]);
+const DATE_WORDS = ["date", "time", "timestamp"];
+const WRITING_WORDS = ["created", "posted", "published", "submitted"];
 
 /** Longer cells are more likely to be a message about a review than a header such as "Review Text". */
 const LONGEST_HEADER_WORDS = 3;
@@ -56,20 +58,29 @@ export function messagesFromLines(text: string): string[] {
     .filter(Boolean);
 }
 
-function isDateHeader(name: string): boolean {
-  return DATE_HEADER_NAMES.has(name.toLowerCase().replace(/[ -]/g, "_"));
-}
-
-/** Whether a header mentions messages, as "Review Text", "reviewText" and "customer_comments" do. */
-function mentionsMessages(name: string): boolean {
+/** The words of a short header, so that "Review Text", "reviewText" and "review_text" are alike. */
+function headerWords(name: string): string[] {
   const words =
     name
       .replace(/([a-z])([A-Z])/g, "$1 $2")
       .toLowerCase()
       .match(/[a-z]+/g) ?? [];
+  return words.length <= LONGEST_HEADER_WORDS ? words : [];
+}
+
+function mentionsMessages(name: string): boolean {
+  return headerWords(name).some(
+    (word) => HEADER_NAMES.has(word) || HEADER_NAMES.has(word.replace(/s$/, "")),
+  );
+}
+
+/** Takes "Review Date" and "date_posted", but not a date about something else, such as a birth date. */
+function isDateHeader(name: string): boolean {
+  if (DATE_HEADER_NAMES.has(name.toLowerCase().replace(/[ -]/g, "_"))) return true;
+  const words = headerWords(name);
   return (
-    words.length <= LONGEST_HEADER_WORDS &&
-    words.some((word) => HEADER_NAMES.has(word) || HEADER_NAMES.has(word.replace(/s$/, "")))
+    DATE_WORDS.some((word) => words.includes(word)) &&
+    (mentionsMessages(name) || WRITING_WORDS.some((word) => words.includes(word)))
   );
 }
 

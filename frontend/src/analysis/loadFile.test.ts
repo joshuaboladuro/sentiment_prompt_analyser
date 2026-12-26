@@ -48,6 +48,12 @@ test.each([
   expect(loaded.messages).toEqual(["It broke on the first day"]);
 });
 
+test.each(["Review Date", "date_posted", "reviewTime"])("reads the dates under %s", (header) => {
+  const { dates } = messagesFromCsv(`Birth Date,${header},review\n1990-01-01,2026-10-05,Awful\n`);
+
+  expect(dates).toEqual({ column: header, days: ["2026-10-05"] });
+});
+
 test("reads the column with the most words when there is no header", () => {
   const csv = "1,Loved it so much,5\n2,My comment is that it never worked,1\n";
 

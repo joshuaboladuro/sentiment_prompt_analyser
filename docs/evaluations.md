@@ -1,0 +1,117 @@
+# How the tests were run
+
+The results are summed up in the [README](../README.md#evaluations). This page has
+the method behind three of them and what they got wrong.
+
+## Do people see the same emotion?
+
+The page names the strongest emotion that reaches its threshold and beats the
+score for no emotion. This checks that one word against people, on the 5,427 test
+comments of
+[GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions)
+(CC BY 4.0), which come from Reddit and carry one or more of 28 labels each. It
+runs the app's own code on the model files the browser loads.
+
+| Rule for naming an emotion | Comments given one | People had picked the same | Right one named, where people saw any |
+| --- | --- | --- | --- |
+| Reaches its threshold, as the app used to do it | 3,365 | 47.4% | 41.7% |
+| Also beats no emotion, as it does now | 2,020 | 61.4% | 32.5% |
+
+The thresholds come from the model card, and on their own they let through
+emotions the model itself finds less likely than none. Leaving those out makes a
+named emotion more often right. The cost is in the last column: it misses more.
+
+| Agreed most | | Agreed least | |
+| --- | --- | --- | --- |
+| Gratitude | 89.7% | Annoyance | 38.3% |
+| Love | 78.1% | Curiosity | 44.2% |
+| Amusement | 75.7% | Approval | 44.4% |
+| Disgust | 62.9% | Remorse | 49.0% |
+
+So thanks and laughter can be trusted far more than annoyance. The second table
+leaves out emotions it named fewer than 50 times. Macro F1 over all 28 counts a
+miss as much as a mistake, so it falls from 0.384 to 0.348 with the new rule. The
+[model card](https://huggingface.co/SamLowe/all-MiniLM-L6-v2-go_emotions-classifier-onnx)
+gives 0.397. The people who labelled the comments often disagreed with each other
+too, so nothing could score 100% here.
+
+```bash
+cd frontend
+npm run eval:emotions
+```
+
+## Does the library find the right passage?
+
+An answer can only be as good as the passages it is given, so this measures the
+search on its own, with no language model involved. The questions are the 5,928
+answerable ones in the development set of
+[SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (CC BY-SA 4.0), about 35
+Wikipedia articles. The script splits, embeds and stores each article with the
+same code and model the app uses. A result counts as right when it comes from
+the question's own paragraph and holds one of the listed answers.
+
+| One document in the library | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
+| --- | --- | --- | --- | --- |
+| Meaning alone | 69.0% | 85.4% | 90.5% | 0.782 |
+| Meaning and words | 77.4% | 91.6% | 94.7% | 0.850 |
+
+| 28 documents, 1,973 passages, 4,449 questions | Came first | In the first 3 | In the first 5 | Mean reciprocal rank |
+| --- | --- | --- | --- | --- |
+| Meaning alone | 66.2% | 81.9% | 87.0% | 0.752 |
+| Meaning and words | 75.1% | 89.0% | 92.7% | 0.827 |
+
+The library used to search by meaning alone. This test showed it missing
+passages that share an exact name or number with the question, so the search
+now adds a second ranking by shared words. The two are combined with reciprocal
+rank fusion at its usual setting of 60, which I did not tune on these questions.
+
+How far to trust it: people wrote these questions while looking at the passage,
+so they share more words with it than a real question might, and that favours
+word search. The embedding model saw other SQuAD questions in its training,
+though not this set. The larger library uses an approximate index, so its
+figures move by about 0.1 points between runs.
+
+```bash
+cd frontend
+npm run eval:retrieval
+```
+
+## Does the backed count notice a made up sentence?
+
+Beside each answer the Model lab counts how many sentences the passages back.
+This checks that count against people. [RAGTruth](https://github.com/ParticleMedia/RAGTruth)
+(MIT) holds answers that six language models wrote from three passages each,
+with every made up stretch marked by hand. The script takes the 875 test answers
+to questions, splits them as the app does, and calls a sentence made up when any
+part of it was marked.
+
+| 5,552 sentences, 365 made up | Made up, flagged | Sound, flagged | Made up when flagged |
+| --- | --- | --- | --- |
+| Closeness in meaning, at 0.5 | 32.1% | 19.7% | 10.3% |
+| Shared words, at half, and no new numbers | 56.2% | 13.6% | 22.5% |
+
+The lab used to flag a sentence when its embedding was not close to any passage.
+This test showed that was only a little better than guessing: an invented detail
+about the right subject still sits close in meaning. The lab now flags a sentence
+when under half of its words are in the passages, whatever their endings, or when
+it gives a number they do not. That catches more made up sentences with fewer
+false alarms. Words about the passages themselves, such as "based on the
+information given", are left out of the count. It also leaves out the
+bare list numbers it used to count as sentences.
+
+An earlier version asked for half of the words in one single passage. It caught
+more, 73.2%, but it also flagged 28.4% of the sound sentences. On short reviews it was worse still, because
+a good answer there sums up several of them at once, so I gave up some catches for
+fewer needless flags.
+
+How far to trust it: a flag is a reason to look, not a verdict. Most flagged
+sentences are sound, because made up ones are rare and a good paraphrase uses
+its own words. A sentence can also use the right words and get the facts wrong.
+I settled on this way of counting from the other split of the dataset, where the
+test answers do not appear, and from real answers in the app. The models are all
+from 2023, and newer ones may slip in other ways.
+
+```bash
+cd frontend
+npm run eval:backed
+```

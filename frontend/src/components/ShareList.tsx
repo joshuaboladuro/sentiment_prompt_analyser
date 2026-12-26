@@ -7,10 +7,11 @@ interface Props {
   /** Each label with its share, from 0 to 1. */
   shares: [string, number][];
   faded?: boolean;
+  format?: (share: number) => string;
 }
 
 /** One way of doing something, with a bar for each share it was measured on. */
-export function ShareList({ name, shares, faded }: Props) {
+export function ShareList({ name, shares, faded, format = percent }: Props) {
   return (
     <div>
       <h3 className="mb-2 text-xs font-medium text-ink">{name}</h3>
@@ -23,7 +24,7 @@ export function ShareList({ name, shares, faded }: Props) {
             <dt className="text-muted first-letter:uppercase">{label}</dt>
             <dd className="contents">
               <Meter value={share} faded={faded} />
-              <span className="text-right font-medium text-ink">{percent(share)}</span>
+              <span className="text-right font-medium text-ink">{format(share)}</span>
             </dd>
           </div>
         ))}

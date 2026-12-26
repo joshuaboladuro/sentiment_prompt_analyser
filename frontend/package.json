@@ -14,6 +14,7 @@
     "study": "node scripts/run-study.mjs",
     "eval:backed": "tsx scripts/run-backed-eval.ts",
     "eval:emotions": "tsx scripts/run-emotion-eval.ts",
+    "eval:meaning": "tsx scripts/run-meaning-eval.ts",
     "eval:retrieval": "tsx scripts/run-retrieval-eval.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

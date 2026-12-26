@@ -11,7 +11,7 @@ export interface Emotion {
   label: string;
   /** Between 0 and 1. Each emotion is scored on its own, so they do not add up to 1. */
   score: number;
-  /** Whether the score reaches the threshold tuned for this label. */
+  /** Whether the score reaches the threshold tuned for this label and beats the one for no emotion. */
   detected: boolean;
 }
 
@@ -22,15 +22,23 @@ function sigmoid(value: number): number {
   return 1 / (1 + Math.exp(-value));
 }
 
+/**
+ * Scores every label. The thresholds alone let through emotions the model itself finds less
+ * likely than none, and people agreed with those far less often (npm run eval:emotions).
+ */
 export function scoreEmotions(embedding: number[], head: EmotionHead): Emotion[] {
+  const scores = head.weights.map((weights, index) =>
+    sigmoid(
+      embedding.reduce(
+        (sum, value, position) => sum + value * weights[position],
+        head.biases[index],
+      ),
+    ),
+  );
+  const noEmotion = scores[head.labels.indexOf(NO_EMOTION)];
   return head.labels.map((label, index) => {
-    const weights = head.weights[index];
-    const logit = embedding.reduce(
-      (sum, value, position) => sum + value * weights[position],
-      head.biases[index],
-    );
-    const score = sigmoid(logit);
-    return { label, score, detected: score >= head.thresholds[index] };
+    const score = scores[index];
+    return { label, score, detected: score >= head.thresholds[index] && score >= noEmotion };
   });
 }
 

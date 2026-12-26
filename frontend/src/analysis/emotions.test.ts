@@ -27,13 +27,21 @@ test("scores each label on its own with a logistic", () => {
 });
 
 test("marks a label as detected only when it reaches its own threshold", () => {
-  const emotions = scoreEmotions([0, 0], HEAD);
+  const emotions = scoreEmotions([1, 0], HEAD);
 
   expect(emotions.map((emotion) => [emotion.label, emotion.detected])).toEqual([
     ["joy", true],
     ["anger", false],
     ["neutral", true],
   ]);
+});
+
+test("does not detect an emotion the model finds less likely than none", () => {
+  const [joy, , neutral] = scoreEmotions([0, 0], HEAD);
+
+  expect(joy.score).toBeGreaterThan(HEAD.thresholds[0]);
+  expect(joy.score).toBeLessThan(neutral.score);
+  expect(joy.detected).toBe(false);
 });
 
 test("ranks the strongest emotions and leaves out the no emotion label", () => {

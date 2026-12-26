@@ -30,7 +30,7 @@ spa examples/reviews.csv
   neutral      10   33.3%
   negative      7   23.3%
 
-Clearest emotions: admiration 8, disappointment 3, curiosity 2, sadness 1, gratitude 1
+Clearest emotions: admiration 8, disappointment 1, gratitude 1
 
 Most negative:
    94.3%  Stopped working after two days. Really disappointed.
@@ -100,7 +100,7 @@ more than one.
 - User names and links are masked before scoring, and percentages are rounded with the same largest remainder rule.
 - The scores are calibrated with the same temperature, read from `calibration.json` beside the model.
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
-- The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card, and is blank when none does.
+- The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card and scores above the label for no emotion. It is blank when none does.
 
 - Themes use the same average linkage clustering, threshold and naming as the Batch tab.
 - The report has the same sections and wording as the one the Batch tab downloads, apart from the table over time, which only the web app writes.

@@ -104,10 +104,11 @@ class EmotionHead:
         self._biases = np.array(head["biases"])
 
     def clearest(self, embedding: np.ndarray) -> Emotion | None:
-        """The strongest emotion that reaches its threshold, if any does."""
+        """The strongest emotion that reaches its threshold and beats no emotion, if any does."""
         scores = 1 / (1 + np.exp(-(self._weights @ embedding + self._biases)))
-        present = scores >= self._thresholds
-        present[self._labels.index(NO_EMOTION)] = False
+        no_emotion = self._labels.index(NO_EMOTION)
+        present = (scores >= self._thresholds) & (scores >= scores[no_emotion])
+        present[no_emotion] = False
         if not present.any():
             return None
         best = int(np.where(present, scores, -1.0).argmax())

@@ -11,9 +11,7 @@
 ## Most common emotions
 
 - Admiration: 8 messages
-- Disappointment: 2 messages
-- Curiosity: 2 messages
-- Sadness: 1 message
+- Disappointment: 1 message
 - Gratitude: 1 message
 
 ## Most negative messages

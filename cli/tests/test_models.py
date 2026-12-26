@@ -74,3 +74,11 @@ def test_thanks_reads_as_gratitude(embedder: Embedder, emotions: EmotionHead) ->
 
 def test_a_flat_statement_has_no_clear_emotion(embedder: Embedder, emotions: EmotionHead) -> None:
     assert emotions.clearest(embedder.embed("The meeting is at 3pm in room 4.")) is None
+
+
+def test_an_emotion_less_likely_than_none_is_not_named(
+    embedder: Embedder, emotions: EmotionHead
+) -> None:
+    # Curiosity passes its own threshold here, with a lower score than no emotion.
+    text = "The courier left the box in the rain and everything inside is soaked."
+    assert emotions.clearest(embedder.embed(text)) is None

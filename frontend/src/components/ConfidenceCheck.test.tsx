@@ -8,11 +8,11 @@ test("lists every confidence band with how often it was right, surest first", ()
 
   const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
   expect(rows).toEqual([
-    "90% or more91.6%",
-    "80 to 90%79.5%",
-    "70 to 80%68.0%",
-    "60 to 70%60.1%",
-    "50 to 60%53.2%",
+    "90% or more91.9%",
+    "80 to 90%79.4%",
+    "70 to 80%68.4%",
+    "60 to 70%60.0%",
+    "50 to 60%53.0%",
     "Under 50%45.6%",
   ]);
 });
@@ -20,7 +20,7 @@ test("lists every confidence band with how often it was right, surest first", ()
 test("says what each bar compares for a screen reader", () => {
   render(<ConfidenceCheck />);
 
-  expect(screen.getByLabelText("Right 91.6% of the time, claimed 92.4%")).toBeTruthy();
+  expect(screen.getByLabelText("Right 91.9% of the time, claimed 92.4%")).toBeTruthy();
 });
 
 test("covers every test tweet once", () => {

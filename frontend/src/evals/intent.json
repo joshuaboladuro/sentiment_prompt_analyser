@@ -10,7 +10,7 @@
     "announcement"
   ],
   "texts": 7081,
-  "right": 0.6444,
+  "right": 0.6437,
   "sets": [
     {
       "name": "complaint",
@@ -60,10 +60,10 @@
     {
       "name": "thank you",
       "texts": 259,
-      "right": 0.6062,
+      "right": 0.6023,
       "mistakenFor": {
         "label": "praise",
-        "share": 0.2896
+        "share": 0.2934
       }
     }
   ]

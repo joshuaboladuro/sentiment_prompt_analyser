@@ -12,14 +12,14 @@ positive as neutral and negative, so a guess would be right 33.3% of the time.
 
 | Language   | Right sentiment | Gets the warning |
 | ---------- | --------------- | ---------------- |
-| English    | 70.8%           | 0.6%             |
+| English    | 70.7%           | 0.6%             |
 | Hindi      | 50.0%           | 58.2%            |
 | German     | 45.9%           | 91.4%            |
 | French     | 36.2%           | 96.7%            |
 | Italian    | 35.9%           | 98.2%            |
 | Spanish    | 35.3%           | 99.4%            |
-| Portuguese | 34.5%           | 98.6%            |
-| Arabic     | 33.6%           | 99.9%            |
+| Portuguese | 34.5%           | 98.8%            |
+| Arabic     | 33.7%           | 99.9%            |
 
 So the page now warns you when a message is probably in another language. The
 check is a logistic regression over words and groups of up to three letters. Its
@@ -49,6 +49,26 @@ python train_language_model.py --save
 python evaluate_languages.py --save
 ```
 
+## Does it cope with emoji?
+
+Not on its own. The model knows words, and nearly every emoji is the same unknown
+symbol to it. Worse, an emoji typed straight after a word took the word with it.
+"This is awful😡" came out 58.4% positive, because "awful" was never read.
+
+The app now puts a space around emoji before scoring, and the same message reads
+91.8% negative. On the 816 test tweets that use emoji, the sentiment was right for
+67.2%, up from 66.5%. It is a small gain because most of those tweets had a space
+already.
+
+I also tried swapping each emoji for its Unicode name, such as "pouting face". That
+got 65.2% right, worse than leaving them unread, so it is not in the app. The page
+says so when a message uses emoji, because 😡 and 😀 still count the same.
+
+```bash
+cd training
+python evaluate.py --model-dir ../frontend/public/models/sentiment
+```
+
 ## Do people see the same emotion?
 
 The page names the strongest emotion that reaches its threshold and beats the
@@ -60,8 +80,8 @@ runs the app's own code on the model files the browser loads.
 
 | Rule for naming an emotion                      | Comments given one | People had picked the same | Right one named, where people saw any |
 | ----------------------------------------------- | ------------------ | -------------------------- | ------------------------------------- |
-| Reaches its threshold, as the app used to do it | 3,365              | 47.4%                      | 41.7%                                 |
-| Also beats no emotion, as it does now           | 2,020              | 61.4%                      | 32.5%                                 |
+| Reaches its threshold, as the app used to do it | 3,366              | 47.4%                      | 41.8%                                 |
+| Also beats no emotion, as it does now           | 2,021              | 61.4%                      | 32.5%                                 |
 
 The thresholds come from the model card, and on their own they let through
 emotions the model itself finds less likely than none. Leaving those out makes a
@@ -72,7 +92,7 @@ named emotion more often right. The cost is in the last column: it misses more.
 | Gratitude   | 89.7% | Annoyance    | 38.3% |
 | Love        | 78.1% | Curiosity    | 44.2% |
 | Amusement   | 75.7% | Approval     | 44.4% |
-| Disgust     | 62.9% | Remorse      | 49.0% |
+| Disgust     | 63.5% | Remorse      | 49.0% |
 
 So thanks and laughter can be trusted far more than annoyance. The second table
 leaves out emotions it named fewer than 50 times. Macro F1 over all 28 counts a
@@ -100,7 +120,7 @@ and all seven were on offer every time.
 | Request            | 1,274 | 61.1%              | 58.2%            | DailyDialog, lines marked as a directive                                                                                      |
 | Praise             | 348   | 69.0%              | 69.0%            | [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) comments marked only as admiration    |
 | Suggestion         | 435   | 58.6%              | 55.2%            | [SemEval 2019 Task 9](https://github.com/Semeval2019Task9), forum posts and hotel reviews                                     |
-| Thank you          | 259   | 60.6%              | 60.6%            | GoEmotions comments marked only as gratitude                                                                                  |
+| Thank you          | 259   | 60.6%              | 60.2%            | GoEmotions comments marked only as gratitude                                                                                  |
 | Average of the six | 7,081 | 60.9%              | 64.4%            |                                                                                                                               |
 
 The label for complaints used to be "complaint about a problem", and the model

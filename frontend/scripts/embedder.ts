@@ -1,4 +1,5 @@
 import { env, pipeline } from "@huggingface/transformers";
+import { spaceEmoji } from "../src/analysis/emoji";
 
 export type Embed = (text: string) => Promise<number[]>;
 
@@ -8,7 +9,7 @@ export async function openEmbedder(): Promise<Embed> {
   env.localModelPath = "public/models/";
   const extract = await pipeline("feature-extraction", "embeddings", { dtype: "q8" });
   return async (text) => {
-    const embedding = await extract(text, { pooling: "mean", normalize: true });
+    const embedding = await extract(spaceEmoji(text), { pooling: "mean", normalize: true });
     return (embedding.tolist() as number[][])[0];
   };
 }

@@ -3,94 +3,94 @@
   "fitted_on": "cardiffnlp/tweet_eval (sentiment), validation split",
   "measured_on": "cardiffnlp/tweet_eval (sentiment), test split",
   "examples": 12284,
-  "gap_before": 0.1391,
-  "gap_after": 0.0407,
+  "gap_before": 0.1388,
+  "gap_after": 0.0405,
   "bands_before": [
     {
       "from": 0.0,
       "to": 0.5,
-      "examples": 307,
-      "claimed": 0.4623,
-      "right": 0.4463
+      "examples": 301,
+      "claimed": 0.4613,
+      "right": 0.4385
     },
     {
       "from": 0.5,
       "to": 0.6,
-      "examples": 1356,
-      "claimed": 0.5499,
-      "right": 0.5015
+      "examples": 1366,
+      "claimed": 0.5494,
+      "right": 0.5007
     },
     {
       "from": 0.6,
       "to": 0.7,
-      "examples": 1404,
-      "claimed": 0.6504,
-      "right": 0.5178
+      "examples": 1413,
+      "claimed": 0.6503,
+      "right": 0.5159
     },
     {
       "from": 0.7,
       "to": 0.8,
-      "examples": 1643,
-      "claimed": 0.7521,
-      "right": 0.5867
+      "examples": 1622,
+      "claimed": 0.7522,
+      "right": 0.5882
     },
     {
       "from": 0.8,
       "to": 0.9,
-      "examples": 2059,
-      "claimed": 0.8534,
-      "right": 0.6591
+      "examples": 2065,
+      "claimed": 0.8532,
+      "right": 0.66
     },
     {
       "from": 0.9,
       "to": 1.0,
-      "examples": 5515,
+      "examples": 5517,
       "claimed": 0.9617,
-      "right": 0.8203
+      "right": 0.8209
     }
   ],
   "bands_after": [
     {
       "from": 0.0,
       "to": 0.5,
-      "examples": 964,
+      "examples": 967,
       "claimed": 0.4593,
-      "right": 0.4564
+      "right": 0.456
     },
     {
       "from": 0.5,
       "to": 0.6,
-      "examples": 2183,
-      "claimed": 0.5495,
-      "right": 0.5318
+      "examples": 2198,
+      "claimed": 0.5496,
+      "right": 0.53
     },
     {
       "from": 0.6,
       "to": 0.7,
-      "examples": 2205,
-      "claimed": 0.65,
-      "right": 0.6005
+      "examples": 2183,
+      "claimed": 0.6503,
+      "right": 0.5996
     },
     {
       "from": 0.7,
       "to": 0.8,
-      "examples": 2199,
+      "examples": 2202,
       "claimed": 0.7519,
-      "right": 0.6803
+      "right": 0.6839
     },
     {
       "from": 0.8,
       "to": 0.9,
-      "examples": 3046,
-      "claimed": 0.8539,
-      "right": 0.7955
+      "examples": 3037,
+      "claimed": 0.8538,
+      "right": 0.7939
     },
     {
       "from": 0.9,
       "to": 1.0,
-      "examples": 1687,
+      "examples": 1697,
       "claimed": 0.9239,
-      "right": 0.9158
+      "right": 0.9187
     }
   ]
 }

@@ -17,11 +17,20 @@ NO_EMOTION = "neutral"
 
 _USER = re.compile(r"@\w+")
 _LINK = re.compile(r"https?://\S+")
+_EMOJI = re.compile(
+    "[\U0001f000-\U0001faff\u2600-\u27bf\u2b50\u2b55]"
+    "[\U0001f000-\U0001faff\u2600-\u27bf\u2b50\u2b55\ufe0f\u200d]*"
+)
+
+
+def space_emoji(text: str) -> str:
+    """Put spaces around emoji, because an unknown character hides the whole word it touches."""
+    return _EMOJI.sub(lambda match: f" {match[0]} ", text)
 
 
 def normalise(text: str) -> str:
     """Mask user names and links the way the TweetEval training data does."""
-    return _LINK.sub("http", _USER.sub("@user", text))
+    return space_emoji(_LINK.sub("http", _USER.sub("@user", text)))
 
 
 @dataclass(frozen=True)
@@ -89,7 +98,7 @@ class Embedder:
 
     def embed(self, text: str) -> np.ndarray:
         """The mean of the token vectors, scaled to unit length."""
-        pooled = self._encoder.run(text).mean(axis=0)
+        pooled = self._encoder.run(space_emoji(text)).mean(axis=0)
         return pooled / np.linalg.norm(pooled)
 
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -61,17 +62,15 @@ def average_gap(bands: list[dict[str, float]]) -> float:
     return round(gap / total, 4)
 
 
-def calibrate(model_dir: Path, onnx_file: str) -> dict[str, object]:
+def calibrate(score: Callable[[list[str]], np.ndarray]) -> dict[str, object]:
+    """Fit the temperature for a model, given a function that returns its logits for some texts."""
     validation = load_dataset(DATASET, DATASET_CONFIG, split="validation")
     test = load_dataset(DATASET, DATASET_CONFIG, split="test")
 
     temperature = round(
-        fit_temperature(
-            score_texts(model_dir, onnx_file, validation["text"]), np.array(validation["label"])
-        ),
-        2,
+        fit_temperature(score(validation["text"]), np.array(validation["label"])), 2
     )
-    logits = score_texts(model_dir, onnx_file, test["text"])
+    logits = score(test["text"])
     labels = np.array(test["label"])
     before = confidence_bands(softmax(logits, axis=-1), labels)
     after = confidence_bands(softmax(logits / temperature, axis=-1), labels)
@@ -96,7 +95,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    report = json.dumps(calibrate(args.model_dir, args.onnx_file), indent=2)
+    result = calibrate(lambda texts: score_texts(args.model_dir, args.onnx_file, list(texts)))
+    report = json.dumps(result, indent=2)
     print(report)
     if args.save:
         (args.model_dir / "calibration.json").write_text(report + "\n")

@@ -15,6 +15,7 @@ import { useSimilarity } from "@/analysis/useSimilarity";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { ClaimCheck } from "./ClaimCheck";
+import { EmojiNote } from "./EmojiNote";
 import { EXAMPLE_PAIR } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
@@ -133,6 +134,7 @@ function Version({ result }: { result: SentimentResult }) {
     <>
       <ResultCard result={result} />
       <LanguageNote foreign={Number(looksForeign(result.text))} total={1} />
+      <EmojiNote texts={[result.text]} />
     </>
   );
 }

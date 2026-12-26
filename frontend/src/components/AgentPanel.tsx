@@ -8,7 +8,7 @@ import {
   Shapes,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { MAX_TEXT_LENGTH, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import { DEFAULT_MODEL, MODELS } from "@/agent/models";
 import type { RestingReason } from "@/agent/protocol";
@@ -74,7 +74,7 @@ interface Props extends Omit<Analysers, "openLibrary"> {
   labelStatus: ModelStatus;
   /** Held by the app so another tab can hand over a request to ask. */
   prompt: string;
-  onPrompt: (prompt: string) => void;
+  onPrompt: Dispatch<SetStateAction<string>>;
   /** Loads some messages, so a request about them works before the Search tab has been used. */
   onReadMessages: () => Promise<void>;
 }
@@ -136,11 +136,16 @@ export function AgentPanel({
     }
   }
 
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     onPrompt("");
-    if (measureOnly) measure(request, searchIndex !== null);
-    else ask(request);
+    if (measureOnly) {
+      await measure(request, searchIndex !== null);
+      return;
+    }
+    const { status } = await ask(request);
+    // Back in the box to try again, unless something else has been typed there since.
+    if (status !== "answered") onPrompt((typed) => typed || request);
   }
 
   return (
@@ -278,8 +283,8 @@ function Resting({ reason, canMeasure }: { reason: RestingReason; canMeasure: bo
       <p className="mt-1 text-sm text-muted">{RESTING_DETAIL[reason]}</p>
       {canMeasure && (
         <p className="mt-1 text-sm text-muted">
-          {MEASURE} still runs the same tools on the text you put in quotes and shows their numbers
-          here. You get the measurements, just not a written answer.
+          {MEASURE} still runs the same tools on the text you put in quotes, or on the messages you
+          loaded, and shows their numbers here. You get the measurements, just not a written answer.
         </p>
       )}
     </div>

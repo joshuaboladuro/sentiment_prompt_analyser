@@ -90,6 +90,7 @@ export function useAgent(open: boolean, runTool: RunTool, model: string) {
           : { state: "ready" },
       );
       setRuns((current) => updateLast(current, (run) => ({ ...run, outcome })));
+      return outcome;
     },
     [runs, runTool, model],
   );

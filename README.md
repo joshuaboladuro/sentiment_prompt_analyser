@@ -150,7 +150,8 @@ a different model, and its scores are not calibrated.
 It was trained on English tweets, so it is at its best on short, informal
 English and can miss sarcasm. Scores for other languages are not reliable: an
 angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
-out 91.5% neutral.
+out 91.5% neutral. The page says so when a message is probably not in
+English.
 
 ## Evaluations
 
@@ -167,6 +168,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                 | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |
 | Tone                               | 1,792 public comments that people marked as angry, excited or neutral                       | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))                                         |
 | Topic                              | 12,952 public customer support requests, seven topics                                       | 72.5% right                                                                                                                                                                               |
+| Other languages                    | 9,394 public messages in 19 other languages, and 5,025 English comments                     | 98.8% noticed, and 0.1% of the English wrongly questioned ([details](docs/evaluations.md#does-it-notice-a-message-that-is-not-in-english))                                                |
 | Close in meaning                   | 1,379 public pairs of sentences that people scored for how alike they are                   | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                                           |
 | Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
 | Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
@@ -182,7 +184,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first sixteen can be repeated from [`training/`](training), `npm run study`
+The first seventeen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

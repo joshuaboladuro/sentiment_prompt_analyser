@@ -40,6 +40,42 @@ cd frontend
 npm run eval:emotions
 ```
 
+## Does it notice a message that is not in English?
+
+The sentiment model learned from English tweets, so an angry message in French can come
+out as neutral. The app puts a note beside the score when a message is probably in
+another language. The check is a logistic regression over letter groups, such as "th" at
+the start of a word, with 2,000 weights in a 35 KB file, so it runs in a fraction of a
+millisecond and the text stays in the browser.
+
+It was trained on sentences from [Tatoeba](https://tatoeba.org) (CC BY 2.0) in English
+and 24 other languages, and on English tweets so that slang is not taken for another
+language. It was tested on messages from elsewhere:
+
+| Messages                                                                                                          | Number | Noted as not English |
+| ----------------------------------------------------------------------------------------------------------------- | ------ | -------------------- |
+| 19 other languages, from a public [language set](https://huggingface.co/datasets/papluca/language-identification) | 9,394  | 98.8%                |
+| English from the same set                                                                                         | 496    | 0.0%                 |
+| English comments from [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions)     | 5,025  | 0.1%                 |
+
+Dutch is the hardest at 94.1%, then Polish at 96.1% and Italian at 96.9%. The seven English
+comments it got wrong were mostly names and odd spellings, such as "Haha Orange man bad". One of them, "Tu
+eres very nice man", is half Spanish.
+
+The line it uses was set so that one in 200 of the TweetEval test tweets, which are full of
+names and hashtags, would be questioned. It leans towards saying nothing: a needless note under
+a good score does more harm than a missed one.
+
+How far to trust it: messages of under four words are left out of the figures, because the app
+says nothing about those unless they are in another alphabet. The other languages here are
+mostly reviews and news in full sentences, so slang in them may do worse. A message that mixes
+two languages can go either way. It only says "not English", never which language.
+
+```bash
+cd training
+python train_language_check.py --save
+```
+
 ## Does it see what a message is for?
 
 There is no public set with the seven intents the app offers, so this puts

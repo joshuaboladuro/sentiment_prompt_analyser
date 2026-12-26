@@ -6,6 +6,13 @@ import { withoutCitations } from "./citations";
 export const BACKED_FROM = 0.5;
 
 const MIN_WORD_LENGTH = 3;
+/** Words an answer uses to talk about its passages rather than about what they say. */
+const SOURCE_WORDS = new Set(
+  (
+    "passage passages based given provided according mentioned information following answer " +
+    "question"
+  ).split(" "),
+);
 /** The number of a list item, which is no claim for a passage to back. */
 const LIST_NUMBER = /^\d{1,2}[.)]\s+/;
 
@@ -22,6 +29,8 @@ function withoutEnding(word: string): string {
   return stem.length >= MIN_WORD_LENGTH ? stem : word;
 }
 
+const isNumber = (word: string) => /^\d+$/.test(word);
+
 /** The words that carry the meaning. Numbers stay however short, since they are easy to get wrong. */
 function tellingWords(text: string): Set<string> {
   const words =
@@ -32,7 +41,9 @@ function tellingWords(text: string): Set<string> {
   return new Set(
     words
       .filter(
-        (word) => /^\d+$/.test(word) || (word.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(word)),
+        (word) =>
+          isNumber(word) ||
+          (word.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(word) && !SOURCE_WORDS.has(word)),
       )
       .map(withoutEnding),
   );
@@ -45,11 +56,16 @@ export function checkableSentences(answer: string): string[] {
     .filter((sentence) => tellingWords(sentence).size > 0);
 }
 
-/** The share of a sentence's words found in the passages, from 0 to 1. One sentence may draw on several. */
+/**
+ * The share of a sentence's words found in the passages, from 0 to 1. One sentence may draw on
+ * several. It is 0 when the sentence gives a number they do not, however well the rest fits.
+ */
 export function wordShare(sentence: string, passages: string[]): number {
   const words = [...tellingWords(sentence)];
-  const given = tellingWords(passages.join("\n"));
-  return words.filter((word) => given.has(word)).length / words.length;
+  const given = tellingWords(passages.join(" "));
+  const shared = words.filter((word) => given.has(word));
+  if (words.filter(isNumber).length > shared.filter(isNumber).length) return 0;
+  return shared.length / words.length;
 }
 
 /**

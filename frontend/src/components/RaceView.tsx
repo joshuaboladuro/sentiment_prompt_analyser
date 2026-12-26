@@ -123,7 +123,7 @@ function EvidenceList({ evidence: { passages, memories }, lanes }: EvidenceListP
     <Card aria-label="What the models were given">
       <Section
         title="What the models were given"
-        info="Backed counts the sentences in an answer that take at least half of their words from these passages. It points to where a model may have brought in something of its own. It misses some and flags some that are fine, so read it as a hint. The figures are at the foot of the page."
+        info="Backed counts the sentences in an answer that take at least half of their words, and every number, from these passages. It points to where a model may have brought in something of its own. It misses some and flags some that are fine, so read it as a hint. The figures are at the foot of the page."
       >
         <ol className="space-y-3 text-sm">
           {passages.map(({ text, source, similarity }, index) => {

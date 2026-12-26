@@ -34,9 +34,15 @@ test("backs a sentence that sums up and quotes several short reviews", () => {
   expect(measureSupport(answer, reviews)).toEqual({ sentences: 1, backed: 1, unbacked: [] });
 });
 
-test("checks numbers however short they are", () => {
-  expect(wordShare("9 days", PASSAGES)).toBe(1);
-  expect(wordShare("7 days", PASSAGES)).toBe(0.5);
+test("does not back a number the passages do not give", () => {
+  expect(wordShare("The parcel arrived 9 days late", PASSAGES)).toBe(1);
+  expect(wordShare("The parcel arrived 7 days late", PASSAGES)).toBe(0);
+});
+
+test("looks past words about the passages themselves", () => {
+  expect(checkableSentences("Based on the passages provided:\nAsk the bank.")).toEqual([
+    "Ask the bank.",
+  ]);
 });
 
 test("leaves out list numbers and sentences with nothing to check", () => {

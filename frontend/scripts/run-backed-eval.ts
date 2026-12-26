@@ -11,6 +11,8 @@ const DATASET_REVISION = "c103204b9ce28d6bbad859304bf30de72b8ed8fe";
 const DATASET_URL = `https://raw.githubusercontent.com/ParticleMedia/RAGTruth/${DATASET_REVISION}/dataset`;
 const RESULTS_FILE = "src/evals/backed.json";
 const PASSAGE_HEADING = /passage \d+:/;
+/** These answers cite in words, like (Passage 2) or passages 1 and 3, where the lab uses brackets. */
+const CITATION = /\(?\bpassages? \d+(?:(?:,| and|, and| &) (?:passage )?\d+)*\)?/gi;
 
 interface Source {
   source_id: string;
@@ -34,6 +36,10 @@ async function download<Row>(file: string): Promise<Row[]> {
   return lines.map((line) => JSON.parse(line));
 }
 
+/** Blanks the citations but keeps the length, so people's marks still point at the right letters. */
+const hideCitations = (answer: string) =>
+  answer.replace(CITATION, (citation) => " ".repeat(citation.length));
+
 async function main() {
   const sources = await download<Source>("source_info.jsonl");
   const passagesOf = new Map(
@@ -56,7 +62,7 @@ async function main() {
   for (const { source_id, response, labels } of answers) {
     const passages = passagesOf.get(source_id)!;
     const vectors = await Promise.all(passages.map(embed));
-    for (const { text, madeUp } of markSentences(response, labels)) {
+    for (const { text, madeUp } of markSentences(hideCitations(response), labels)) {
       const vector = await embed(text);
       const closest = Math.max(...vectors.map((passage) => similarity(vector, passage)));
       byWords.push({ madeUp, flagged: wordShare(text, passages) < BACKED_FROM });

@@ -1,8 +1,13 @@
 /** Two sentences that pull in opposite directions, so one tap shows every part of a result. */
 export const MIXED_EXAMPLE = "Delivery was a week late. The jacket itself is lovely though.";
 
+export interface Example {
+  name: string;
+  text: string;
+}
+
 /** One message for each kind of reading, named by what it shows. */
-export const EXAMPLES = [
+export const EXAMPLES: Example[] = [
   { name: "Happy", text: "Honestly, the food was incredible." },
   { name: "Angry", text: "The update broke everything again and support never replied." },
   { name: "Plain", text: "The meeting has moved to 3pm on Thursday." },
@@ -34,11 +39,11 @@ export const EXAMPLE_MESSAGES = [
 ];
 
 /** Descriptions to search for that share few or no words with the messages they should find. */
-export const EXAMPLE_QUERIES = [
-  "late delivery",
-  "billing problem",
-  "the software is buggy",
-  "happy customer",
+export const EXAMPLE_SEARCHES: Example[] = [
+  { name: "Late", text: "late delivery" },
+  { name: "Billing", text: "billing problem" },
+  { name: "Bugs", text: "the software is buggy" },
+  { name: "Happy", text: "happy customer" },
 ];
 
 /** Made up reviews for trying batch mode. Several share a subject so themes have something to find. */

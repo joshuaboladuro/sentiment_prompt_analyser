@@ -16,7 +16,7 @@ import { ICON_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { ExampleChips } from "./ExampleChips";
-import { MIXED_EXAMPLE } from "./examples";
+import { EXAMPLES, MIXED_EXAMPLE } from "./examples";
 import { HistoryList } from "./HistoryList";
 import { ResultPanel } from "./ResultPanel";
 import { ScoreAnnouncement } from "./ScoreAnnouncement";
@@ -106,7 +106,7 @@ export function SinglePanel({
           )}
         </div>
         <div className="border-t border-line pt-4">
-          <ExampleChips onPick={setText} />
+          <ExampleChips examples={EXAMPLES} label="Examples to try" onPick={setText} />
         </div>
       </Card>
 

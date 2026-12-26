@@ -10,7 +10,8 @@ import { useScoresFor } from "@/analysis/useScoresFor";
 import { useSearch } from "@/analysis/useSearch";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_MESSAGES, EXAMPLE_QUERIES } from "./examples";
+import { ExampleChips } from "./ExampleChips";
+import { EXAMPLE_MESSAGES, EXAMPLE_SEARCHES } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { SearchHits } from "./SearchHits";
 import { SearchMatches } from "./SearchMatches";
@@ -63,16 +64,22 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
     setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
   };
 
-  const run = async () => {
+  const run = async (texts: string[]) => {
     setError(null);
     setDone(0);
     try {
-      onIndex(await buildIndex(messages, embed, setDone));
+      onIndex(await buildIndex(texts, embed, setDone));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be read.");
     } finally {
       setDone(null);
     }
+  };
+
+  const runExamples = () => {
+    replaceInput(EXAMPLE_MESSAGES.join("\n"));
+    setQuery(EXAMPLE_SEARCHES[0].text);
+    run(EXAMPLE_MESSAGES);
   };
 
   return (
@@ -95,7 +102,7 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           ) : (
             <button
               type="button"
-              onClick={run}
+              onClick={() => run(messages)}
               disabled={messages.length === 0 || overLimit || running}
               className={BUTTON}
             >
@@ -104,10 +111,11 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
                 : `Read ${countOf(messages.length)}`}
             </button>
           )}
-          <ExamplesButton onClick={() => replaceInput(EXAMPLE_MESSAGES.join("\n"))} />
+          <ExamplesButton disabled={running} onClick={runExamples} />
           <UploadButton
             files="a .csv or .txt file"
             accept=".csv,.txt,text/csv,text/plain"
+            disabled={running}
             onFile={loadFile}
           />
         </div>
@@ -138,6 +146,9 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           aria-label="Search by meaning"
           className="w-full rounded-lg border border-line bg-transparent px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
         />
+        {index && (
+          <ExampleChips examples={EXAMPLE_SEARCHES} label="Searches to try" onPick={setQuery} />
+        )}
         {hits && index ? (
           <>
             <SearchMatches
@@ -159,26 +170,9 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
             )}
           </>
         ) : (
-          <>
-            <p className="text-sm text-muted">
-              Finds messages that mean the same thing, even with no words in common.
-            </p>
-            {index && (
-              <ul className="flex flex-wrap gap-2">
-                {EXAMPLE_QUERIES.map((example) => (
-                  <li key={example}>
-                    <button
-                      type="button"
-                      onClick={() => setQuery(example)}
-                      className={QUIET_BUTTON}
-                    >
-                      {example}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
+          <p className="text-sm text-muted">
+            Finds messages that mean the same thing, even with no words in common.
+          </p>
         )}
       </Card>
     </div>

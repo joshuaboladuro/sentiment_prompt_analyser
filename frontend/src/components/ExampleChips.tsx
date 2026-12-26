@@ -1,9 +1,15 @@
-import { EXAMPLES } from "./examples";
+import type { Example } from "./examples";
 
-export function ExampleChips({ onPick }: { onPick: (text: string) => void }) {
+interface Props {
+  examples: Example[];
+  label: string;
+  onPick: (text: string) => void;
+}
+
+export function ExampleChips({ examples, label, onPick }: Props) {
   return (
-    <ul aria-label="Examples to try" className="flex flex-wrap gap-1.5">
-      {EXAMPLES.map(({ name, text }) => (
+    <ul aria-label={label} className="flex flex-wrap gap-1.5">
+      {examples.map(({ name, text }) => (
         <li key={name}>
           <button
             type="button"

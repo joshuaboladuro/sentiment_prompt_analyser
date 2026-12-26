@@ -85,7 +85,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     setFileNote(describeLoad(file.name, loaded));
   };
 
-  const run = async () => {
+  const run = async (texts: string[], itsBeside: Beside) => {
     setError(null);
     setDone(0);
     // Themes only describe the results they were found in.
@@ -94,19 +94,24 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     stopper.current = new AbortController();
     try {
       const scored = await analyseInChunks(
-        messages,
+        texts,
         { classify, readEmotions },
         setDone,
         stopper.current.signal,
       );
       setResults(scored);
-      setScoredBeside({ ...beside, days: beside.days?.slice(0, scored.length) ?? null });
-      setStoppedShortOf(scored.length < messages.length ? messages.length : null);
+      setScoredBeside({ ...itsBeside, days: itsBeside.days?.slice(0, scored.length) ?? null });
+      setStoppedShortOf(scored.length < texts.length ? texts.length : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
     } finally {
       setDone(null);
     }
+  };
+
+  const runExamples = () => {
+    replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLES_BESIDE);
+    run(EXAMPLE_REVIEWS, EXAMPLES_BESIDE);
   };
 
   return (
@@ -130,7 +135,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
           <button
             type="button"
-            onClick={run}
+            onClick={() => run(messages, beside)}
             disabled={messages.length === 0 || overLimit || running}
             className={BUTTON}
           >
@@ -138,12 +143,11 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
               ? `Analysing ${done} of ${messages.length}`
               : `Analyse ${messages.length} ${messages.length === 1 ? "message" : "messages"}`}
           </button>
-          <ExamplesButton
-            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLES_BESIDE)}
-          />
+          <ExamplesButton disabled={running} onClick={runExamples} />
           <UploadButton
             files="a .csv or .txt file"
             accept=".csv,.txt,text/csv,text/plain"
+            disabled={running}
             onFile={loadFile}
           />
           <p className="text-xs text-muted sm:ml-auto">

@@ -49,11 +49,12 @@ test("scores each line and shows the split by top label", async () => {
   expect(screen.getByRole("button", { name: "Group similar messages" })).toBeTruthy();
 });
 
-test("fills in made up examples to try", () => {
+test("scores the made up examples in one press", async () => {
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
   render(
     <BatchPanel
-      classify={vi.fn()}
-      readEmotions={vi.fn()}
+      classify={classify}
+      readEmotions={noEmotions}
       embed={vi.fn()}
       groupByMeaning={vi.fn()}
     />,
@@ -61,7 +62,10 @@ test("fills in made up examples to try", () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
 
-  expect(screen.getByRole("button", { name: "Analyse 30 messages" })).toBeTruthy();
+  const results = await screen.findByRole("region", { name: "Batch results" });
+  expect(within(results).getByText("30 of 30")).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Split by column" })).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Over time" })).toBeTruthy();
 });
 
 test("loads the message column of an uploaded CSV and says which it read", async () => {
@@ -176,22 +180,22 @@ test("keeps the dates in the download after the box is edited", async () => {
 });
 
 test("draws no chart once the dated messages have been edited", async () => {
-  const classify = vi.fn().mockResolvedValue([POSITIVE]);
-  const readEmotions = vi.fn().mockResolvedValue([[]]);
+  const classify = vi.fn(async (texts: string[]) => texts.map(() => POSITIVE));
   render(
     <BatchPanel
       classify={classify}
-      readEmotions={readEmotions}
+      readEmotions={noEmotions}
       embed={vi.fn()}
       groupByMeaning={vi.fn()}
     />,
   );
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
+  await screen.findByRole("region", { name: "Over time" });
   type("Loved it");
   fireEvent.click(screen.getByRole("button", { name: "Analyse 1 message" }));
 
-  await screen.findByRole("region", { name: "Batch results" });
+  await screen.findByText("1 of 1");
   expect(screen.queryByRole("region", { name: "Over time" })).toBeNull();
 });
 
@@ -285,7 +289,6 @@ test("keeps the dates of the messages scored before a stop", async () => {
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
-  fireEvent.click(screen.getByRole("button", { name: "Analyse 30 messages" }));
 
   fireEvent.click(await screen.findByRole("button", { name: "Stop here" }));
   releaseChunk();

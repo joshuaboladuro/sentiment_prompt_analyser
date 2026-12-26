@@ -42,7 +42,7 @@ function embedByLookup(texts: string[]) {
 }
 
 function hitTexts(): (string | null)[] {
-  const results = within(screen.getByRole("region", { name: "Search" })).getByRole("list");
+  const [, results] = within(screen.getByRole("region", { name: "Search" })).getAllByRole("list");
   return within(results)
     .getAllByRole("listitem")
     .map((hit) => hit.textContent);
@@ -112,11 +112,11 @@ test("shows five hits at first and more on request", async () => {
 
 test("offers example searches once the messages have been read", async () => {
   render(<SearchPanel embed={vi.fn(embedByLookup)} />);
-  expect(screen.queryByRole("button", { name: "late delivery" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Late" })).toBeNull();
   typeMessages("Parcel is late\nLove the phone");
   await readMessages(2);
 
-  fireEvent.click(screen.getByRole("button", { name: "late delivery" }));
+  fireEvent.click(screen.getByRole("button", { name: "Late" }));
 
   expect((screen.getByLabelText("Search by meaning") as HTMLInputElement).value).toBe(
     "late delivery",
@@ -141,12 +141,17 @@ test("asks for the messages to be read again after they are edited", async () =>
   expect(screen.getByRole("button", { name: "Read 1 message" })).toBeTruthy();
 });
 
-test("fills in the made up examples on request", () => {
-  render(<SearchPanel embed={vi.fn()} />);
+test("reads the made up examples and searches them in one press", async () => {
+  const embed = (texts: string[]) => Promise.resolve(texts.map(() => [1, 0]));
+  render(<SearchPanel embed={embed} />);
 
   fireEvent.click(screen.getByRole("button", { name: "Use made up examples" }));
 
-  expect(screen.getByRole("button", { name: "Read 12 messages" })).toBeTruthy();
+  expect(await screen.findByText("12 messages ready")).toBeTruthy();
+  expect(await screen.findByText("Closest 5 of 12")).toBeTruthy();
+  expect((screen.getByLabelText("Search by meaning") as HTMLInputElement).value).toBe(
+    "late delivery",
+  );
 });
 
 test("reports a failure to read the messages", async () => {

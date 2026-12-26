@@ -26,6 +26,11 @@ test("gives the spare tenth to the score that lost the most", () => {
   expect(tenths).toEqual({ positive: 500, neutral: 300, negative: 200 });
 });
 
+test("gives a tied spare tenth to the largest share", () => {
+  expect(shareTenths([1, 1, 4])).toEqual([167, 166, 667]);
+  expect(shareTenths([4, 1, 1])).toEqual([667, 167, 166]);
+});
+
 test("rounds any number of shares so they still total 100.0%", () => {
   const sevenths = Array.from({ length: 7 }, () => 1 / 7);
 

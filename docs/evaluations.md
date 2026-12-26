@@ -466,17 +466,22 @@ measured with the app's own models.
 | 40 rewrites                        | Result               |
 | ---------------------------------- | -------------------- |
 | Read as less negative              | 87.5%                |
-| Average negative share             | 80.3%, down to 37.6% |
+| Average negative share             | 80.3%, down to 37.9% |
 | Passed the same point check        | 25.0%                |
-| Less negative and passed the check | 17.5%                |
-| Average closeness in meaning       | 0.624                |
-| Worded again after being measured  | 90.0%                |
+| Less negative and passed the check | 20.0%                |
+| Average closeness in meaning       | 0.619                |
+| Worded again after being measured  | 100.0%               |
 
-It softens almost everything and often loses the message on the way. "Child labor laws are
-ruining this country" became a sentence calling them "vital for ensuring fair treatment
-and safety for all children".
+It softens almost everything and often loses the message on the way. A comment that wanted
+to "make sure 5th is our worst case scenario" came back hoping "that a fifth-place finish is
+our best possible outcome".
 So the numbers beside a rewrite can look good when the rewrite says something else,
-and it should be read before it is sent.
+and it should be read before it is sent. The chat now runs the same point check on every
+rewrite as well, and puts a note under the answer when the point may be lost.
+
+The note is there for the reader. The model sees the result of the check too, and the
+prompt asks for another try when the point may be gone, but that made no difference to this
+one: before the change it also kept the point 25.0% of the time.
 
 The last row was a fault in the app. The model compared one rewrite, then gave a
 different one in its answer with the first one's scores beside it. Telling it to

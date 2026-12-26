@@ -99,6 +99,8 @@ def test_by_option_splits_the_summary_and_the_report(
     assert "By product\n" in out
     assert "  Lamp        1      0.0%      0.0%    100.0%" in out
     assert "| Lamp | 1 | 0.0% | 0.0% | 100.0% |" in report.read_text(encoding="utf-8")
+    rows = _rows(reviews.with_suffix(".scored.csv"))
+    assert [row["product"] for row in rows] == ["Mug", "Lamp"]
 
 
 def test_by_option_names_the_columns_when_there_is_no_match(

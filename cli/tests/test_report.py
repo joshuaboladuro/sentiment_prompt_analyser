@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from spa.models import Emotion
-from spa.report import CSV_HEADER, Scored, summarise, summarise_themes, to_row
+from spa.report import CSV_HEADER, Scored, kept_column_name, summarise, summarise_themes, to_row
 
 GOOD = Scored(
     "Loved it", {"positive": 0.9, "neutral": 0.07, "negative": 0.03}, Emotion("love", 0.8123)
@@ -29,6 +29,16 @@ def test_row_matches_the_header() -> None:
 
 def test_row_leaves_emotion_blank_when_none_was_clear() -> None:
     assert to_row(BAD)[-2:] == ["", ""]
+
+
+def test_kept_column_is_renamed_when_the_results_already_use_its_name() -> None:
+    names = ["product", "label", "theme", "=product"]
+    assert [kept_column_name(name) for name in names] == [
+        "product",
+        "original_label",
+        "original_theme",
+        "'=product",
+    ]
 
 
 def test_percentages_total_one_hundred() -> None:

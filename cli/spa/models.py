@@ -70,10 +70,12 @@ class SentimentModel:
         id2label = json.loads((model_dir / "config.json").read_text())["id2label"]
         column = {label: int(index) for index, label in id2label.items()}
         self._columns = [column[label] for label in LABELS]
+        calibration = json.loads((model_dir / "calibration.json").read_text())
+        self._temperature: float = calibration["temperature"]
 
     def score(self, text: str) -> dict[str, float]:
-        """Return the probability of each label."""
-        logits = self._encoder.run(normalise(text))[self._columns]
+        """Return the calibrated probability of each label."""
+        logits = self._encoder.run(normalise(text))[self._columns] / self._temperature
         shifted = np.exp(logits - logits.max())
         probabilities = shifted / shifted.sum()
         return dict(zip(LABELS, map(float, probabilities), strict=True))

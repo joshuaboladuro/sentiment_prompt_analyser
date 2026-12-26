@@ -1,7 +1,7 @@
 # How the tests were run
 
 The results are summed up in the [README](../README.md#evaluations). This page has
-the method behind five of them and what they got wrong.
+the method behind six of them and what they got wrong.
 
 ## Do people see the same emotion?
 
@@ -67,11 +67,46 @@ How far to trust it: picking at random would be right 14% of the time, or 29% fo
 requests. The letters are long, formal and about banking, and many also ask for
 something, so reading one as a request is not always wrong. DailyDialog has one group for
 requests, instructions and suggestions, so either label counts there.
-Announcements are not measured, and neither is tone.
+Announcements are not measured.
 
 ```bash
 cd frontend
 npm run eval:intent
+```
+
+## Does it hear the right tone?
+
+Tone comes from the same model as intent, so it gets the same kind of test. The
+texts are GoEmotions comments that people marked only as anger, only as
+excitement or as neutral, and every tone was on offer.
+
+| Tone                 | Texts | Right, first labels | Right, new labels |
+| -------------------- | ----- | ------------------- | ----------------- |
+| Angry                | 131   | 93.9%               | 90.8%             |
+| Excited              | 56    | 66.1%               | 62.5%             |
+| Factual              | 1,605 | 26.5%               | 45.0%             |
+| Average of the three | 1,792 | 62.2%               | 66.1%             |
+
+The app used to offer "matter of fact", which the model hardly ever picked, so
+41.6% of the plain comments came out as angry. With "factual" that falls to
+34.6%, which is still a lot. Angry comments are rarely missed, but one plain
+comment in three is called angry too, so the word is only a hint.
+
+"Polite" is gone. Of the 91 requests that people found polite in a
+[test split](https://huggingface.co/datasets/Cleanlab/stanford-politeness) of the
+Stanford politeness data, the model said so for 3.3%.
+
+I chose the new words on other splits of the same sets. "Neutral" did better
+there, but it also swallowed messages like "This cannot wait until tomorrow",
+which should read as urgent.
+
+How far to trust it: feeling angry and sounding angry are close but not the same
+thing, and the excited set is small. Picking at random would be right 20% of the
+time. Urgent and friendly are not measured.
+
+```bash
+cd frontend
+npm run eval:tone
 ```
 
 ## Does meaning kept mean what it says?

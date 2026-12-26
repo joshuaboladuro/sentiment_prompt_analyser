@@ -6,18 +6,20 @@ Small files to try the app and the command line tool with.
 | --- | --- |
 | `reviews.csv` | 30 product reviews with a `review`, a `product` and a `date` column |
 | `support_messages.txt` | 15 customer support messages, one per line |
+| `event_feedback.csv` | 20 fictional event feedback messages with a `comment`, an `area` and a `date` column |
 | `reviews.report.md` | The report the command line tool writes for `reviews.csv`, so you can see the output before installing anything |
 
-Every message here is made up. I wrote them for this project to cover a spread
-of positive, neutral, negative and mixed wording. They are not real reviews of
-real products, the dates are made up too, and they are free to reuse under the
-same MIT licence as the code.
+Every message here is made up. They were written for this project to cover a
+spread of positive, neutral, negative and mixed wording. None are real reviews
+or event feedback. The dates are made up too. These files are free to reuse
+under the same MIT licence as the code.
 
 ## Try them
 
-In the web app, open the Batch tab and upload either file. `reviews.csv` has
-products and dates, so its results come with a split by product and a chart
-over time.
+In the web app, open the Batch tab and upload one of the data files.
+`reviews.csv` has products and dates, so its results come with a split by
+product and a chart over time. `event_feedback.csv` can be split by area and
+also has dates.
 
 From the command line:
 

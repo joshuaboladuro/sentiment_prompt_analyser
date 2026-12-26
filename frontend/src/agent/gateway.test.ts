@@ -50,6 +50,14 @@ test("returns the text and what it used", async () => {
   });
 });
 
+test("drops working that was closed but never opened", async () => {
+  stubReply({ content: "Okay, let me look.\n</think>\n\nIt reads negative." });
+
+  const { content } = await askModel(REQUEST, "test-token");
+
+  expect(content).toEqual([{ type: "text", text: "It reads negative." }]);
+});
+
 test("returns tool calls, even when their arguments are not JSON", async () => {
   stubReply({
     content: null,

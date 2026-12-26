@@ -12,7 +12,7 @@ export const INTENT: LabelGroup = {
   name: "Intent",
   template: "This example is a {}.",
   labels: [
-    "complaint about a problem",
+    "description of a problem",
     "question",
     "request",
     "praise",

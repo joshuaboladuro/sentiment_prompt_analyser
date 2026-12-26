@@ -71,7 +71,7 @@ test("labels reads intent, topic and tone", async () => {
   const result = await runTool("labels", { text: "Where is my parcel?" }, analysers());
 
   expect(result.split("\n").map((line) => line.split(":")[0])).toEqual(["Intent", "Topic", "Tone"]);
-  expect(result).toContain("Intent: complaint about a problem 100.0%");
+  expect(result).toContain("Intent: description of a problem 100.0%");
 });
 
 test("sentences scores each sentence on its own", async () => {

@@ -1,10 +1,10 @@
-import { countEmotions, summarise, type BatchResult } from "./batch";
+import { countEmotions, strongest, summarise, type BatchResult } from "./batch";
 import { worstGroupLine, type Breakdown } from "./breakdown";
 import { looksForeign } from "./language";
 import { formatTenths, toTenths } from "./percent";
 import { themeNames, type Theme } from "./themes";
 import { periodName, worstPeriodLine, type Timeline } from "./timeline";
-import { LABELS, topLabel, type Label, type Scores } from "./types";
+import { LABELS, type Label, type Scores } from "./types";
 
 const EMOTIONS_LISTED = 5;
 const MESSAGES_QUOTED = 5;
@@ -73,17 +73,13 @@ function languageNote(results: BatchResult[]): string[] {
   ];
 }
 
-/** The messages that read most strongly as one label, strongest first. */
 function strongestSection(results: BatchResult[], label: Label): string[] {
-  const strongest = results
-    .filter((result) => topLabel(result.scores) === label)
-    .sort((a, b) => b.scores[label] - a.scores[label])
-    .slice(0, MESSAGES_QUOTED);
-  if (strongest.length === 0) return [];
+  const quoted = strongest(results, label, MESSAGES_QUOTED);
+  if (quoted.length === 0) return [];
   return [
     `## Most ${label} messages`,
     "",
-    ...strongest.map(
+    ...quoted.map(
       ({ text, scores }, position) =>
         `${position + 1}. ${quote(text)} (${label} ${formatTenths(toTenths(scores)[label])})`,
     ),

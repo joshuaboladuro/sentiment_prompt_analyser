@@ -435,38 +435,48 @@ MODEL_API_URL=http://localhost:8080/v1 npm run eval:grounding -- model-id "Model
 
 The chat never scores anything itself. It asks for a tool, the browser runs it and
 the model puts the result into words, so the wrong tool means the wrong answer. This
-puts 48 [requests](../frontend/src/evals/toolRequests.json) through the chat's own
+puts 52 [requests](../frontend/src/evals/toolRequests.json) through the chat's own
 loop, prompt and tools, with the app's own models doing the measuring: four for each of the
-ten tools, and eight that need none, such as "Who won the 1966 World Cup?".
+eleven tools, and eight that need none, such as "Who won the 1966 World Cup?".
 
-|                                               | First prompt | New prompt | Now    |
-| --------------------------------------------- | ------------ | ---------- | ------ |
-| Used the tool that was needed                 | 72.9%        | 85.4%      | 89.6%  |
-| Used that tool and no other                   | 62.5%        | 81.3%      | 79.2%  |
-| Needed no tool and used none                  | 2 of 8       | 5 of 8     | 5 of 8 |
-| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     | 4 of 4 |
-| Every figure in the answer came from a tool   | 95.7%        | 97.7%      | 97.7%  |
-| Passed on the text it was given word for word | 100.0%       | 100.0%     | 100.0% |
+|                                               | First prompt | New prompt | Rewriting rules | Now, with counting |
+| --------------------------------------------- | ------------ | ---------- | --------------- | ------------------ |
+| Requests                                      | 48           | 48         | 48              | 52                 |
+| Used the tool that was needed                 | 72.9%        | 85.4%      | 89.6%           | 94.2%              |
+| Used that tool and no other                   | 62.5%        | 81.3%      | 79.2%           | 88.5%              |
+| Needed no tool and used none                  | 2 of 8       | 5 of 8     | 5 of 8          | 7 of 8             |
+| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     | 4 of 4          | 4 of 4             |
+| Every figure in the answer came from a tool   | 95.7%        | 97.7%      | 97.7%           | 100.0%             |
+| Passed on the text it was given word for word | 100.0%       | 100.0%     | 100.0%          | 100.0%             |
 
 I tried an earlier list of 60 requests first and read what went wrong. It got 88.3%
 of those right. Mostly it searched the loaded messages for things that were never in them:
 a document in the library, an answer kept earlier, the capital of Portugal. The new
-prompt says what each of those needs, and that small talk needs nothing. The 48
-requests here were written after that and before the prompt was changed, and both
+prompt says what each of those needs, and that small talk needs nothing. The
+first 48 requests here were written after that and before the prompt was changed, and both
 prompts were run on them once.
 
-The last column is a fresh run after the [rewriting rules](#is-a-kinder-rewrite-really-kinder-and-still-the-same-message)
-in the prompt changed. Two more right out of 48 could be chance. What is left is mostly a
-search nobody asked for: it looked through the loaded messages for the 1966 World Cup, found
-nothing and answered anyway. The run before also searched the messages when it was asked about
-a document in the library. The steps above each answer show which tool was used.
+The third column is a fresh run after the [rewriting rules](#is-a-kinder-rewrite-really-kinder-and-still-the-same-message)
+in the prompt changed. Two more right out of 48 could be chance.
+
+Then I noticed the chat had no way to answer "How many of my messages are negative?". A search
+only counts the messages close to a query. So there is now a tool that counts all of them, by
+label, emotion, date and any group in the file, and the last column is a run with it. I wrote its four
+requests before trying it, and all four went to it. On the other 48 it got 45 right, which is
+93.8%. My first wording of the emotion counts led the model to name the wrong emotion as the most
+common, so I reworded that line and ran all 52 again. The shares came out the same.
+
+Three are still wrong. It searched the loaded messages when asked what one quoted message
+is for, scored "Should I buy shares this week?" as if it were a message, and counted when it
+was asked what customers complain about, where the themes would say more. The steps above
+each answer show which tool was used.
 
 The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF)
 (Apache 2.0) as a 4 bit file (Q4_K_M), run with llama.cpp on two processor cores at a
 temperature of 0. It is one of the smallest the chat offers. The chat starts with gpt-oss 20B,
 which has not been tested.
 
-How far to trust it: I wrote the requests, and with 48 of them a gap of one or two
+How far to trust it: I wrote the requests, and with 52 of them a gap of one or two
 means nothing. A figure can come from a tool and still be read the wrong way round,
 which this does not catch: on the first list the model called a text "more neutral than
 negative" and quoted 5.6% neutral as the reason.

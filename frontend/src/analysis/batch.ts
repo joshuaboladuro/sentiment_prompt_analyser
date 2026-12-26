@@ -75,6 +75,14 @@ function neutraliseFormula(text: string): string {
   return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
+/** The messages that read most strongly as one label, strongest first. */
+export function strongest(results: BatchResult[], label: Label, count: number): BatchResult[] {
+  return results
+    .filter(({ scores }) => topLabel(scores) === label)
+    .sort((a, b) => b.scores[label] - a.scores[label])
+    .slice(0, count);
+}
+
 /** Counts the clearest emotion of each message, most common first. */
 export function countEmotions(results: BatchResult[]): [label: string, count: number][] {
   const counts = new Map<string, number>();

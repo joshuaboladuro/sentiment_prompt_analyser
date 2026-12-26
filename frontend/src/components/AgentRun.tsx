@@ -19,6 +19,7 @@ const STEP_NAMES: Record<string, string> = {
   sentences: "Scored each sentence",
   word_impact: "Measured each word",
   search: "Searched the loaded messages",
+  totals: "Counted the loaded messages",
   themes: "Grouped the loaded messages into themes",
   library: "Searched your library",
   recall: "Looked through the answers you kept",

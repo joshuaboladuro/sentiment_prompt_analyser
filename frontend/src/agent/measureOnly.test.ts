@@ -30,8 +30,9 @@ test("runs every text tool on the quoted text", () => {
   expect(calls.every((call) => call.input.text === "It broke.")).toBe(true);
 });
 
-test("searches and groups the loaded messages when nothing is quoted", () => {
+test("counts, searches and groups the loaded messages when nothing is quoted", () => {
   expect(toolsFor("What are people unhappy about?", true)).toEqual([
+    { name: "totals", input: {} },
     { name: "search", input: { query: "What are people unhappy about?" } },
     { name: "themes", input: {} },
   ]);

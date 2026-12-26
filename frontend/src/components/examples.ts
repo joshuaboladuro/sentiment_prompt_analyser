@@ -1,3 +1,5 @@
+import type { Beside } from "@/analysis/beside";
+
 /** Two sentences that pull in opposite directions, so one tap shows every part of a result. */
 export const MIXED_EXAMPLE = "Delivery was a week late. The jacket itself is lovely though.";
 
@@ -73,14 +75,14 @@ const FIRST_EXAMPLE_DAY = Date.UTC(2026, 9, 5);
 const MS_IN_DAY = 86_400_000;
 
 /** A made up day for each example review, busiest in the first of six weeks, so there is a trend to chart. */
-export const EXAMPLE_REVIEW_DAYS = EXAMPLE_REVIEWS.map((_, position) =>
+const EXAMPLE_REVIEW_DAYS = EXAMPLE_REVIEWS.map((_, position) =>
   new Date(FIRST_EXAMPLE_DAY + Math.floor(position ** 2 / 21) * MS_IN_DAY)
     .toISOString()
     .slice(0, 10),
 );
 
 /** Which made up team each example review is for, so there is a column to split them by. */
-export const EXAMPLE_REVIEW_TEAMS = [
+const EXAMPLE_REVIEW_TEAMS = [
   "Delivery",
   "Delivery",
   "Payments",
@@ -112,3 +114,8 @@ export const EXAMPLE_REVIEW_TEAMS = [
   "Products",
   "Delivery",
 ];
+
+export const EXAMPLE_REVIEWS_BESIDE: Beside = {
+  days: EXAMPLE_REVIEW_DAYS,
+  columns: [{ column: "team", values: EXAMPLE_REVIEW_TEAMS }],
+};

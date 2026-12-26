@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
+import { besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
@@ -24,12 +25,14 @@ interface Props {
   classify: (texts: string[]) => Promise<Scores[]>;
   /** The box and its index are held by the app, so the Chat tab can fill and search them too. */
   input: string;
-  onInput: (input: string) => void;
+  /** The dates and groups from an uploaded file, which only the chat's counting needs. */
+  beside: Beside;
+  onInput: (input: string, beside: Beside) => void;
   index: SearchIndex | null;
   onIndex: (index: SearchIndex | null) => void;
 }
 
-export function SearchPanel({ embed, classify, input, onInput, index, onIndex }: Props) {
+export function SearchPanel({ embed, classify, input, beside, onInput, index, onIndex }: Props) {
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
@@ -50,8 +53,8 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
   const running = done !== null;
 
   // An index only matches the messages it was built from, so any edit throws it away.
-  const replaceInput = (text: string) => {
-    onInput(text);
+  const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
+    onInput(text, itsBeside);
     setFileNote(null);
     onIndex(null);
     setShown(HITS_PER_PAGE);
@@ -59,16 +62,16 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
 
   const loadFile = async (file: File) => {
     const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"));
+    replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
     // Search only uses the messages, so the note leaves out what came beside them.
     setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
   };
 
-  const run = async (texts: string[]) => {
+  const run = async (texts: string[], itsBeside: Beside) => {
     setError(null);
     setDone(0);
     try {
-      onIndex(await buildIndex(texts, embed, setDone));
+      onIndex({ ...(await buildIndex(texts, embed, setDone)), beside: itsBeside });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The messages could not be read.");
     } finally {
@@ -79,7 +82,7 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
   const runExamples = () => {
     replaceInput(EXAMPLE_MESSAGES.join("\n"));
     setQuery(EXAMPLE_SEARCHES[0].text);
-    run(EXAMPLE_MESSAGES);
+    run(EXAMPLE_MESSAGES, NOTHING_BESIDE);
   };
 
   return (
@@ -102,7 +105,7 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
           ) : (
             <button
               type="button"
-              onClick={() => run(messages)}
+              onClick={() => run(messages, beside)}
               disabled={messages.length === 0 || overLimit || running}
               className={BUTTON}
             >

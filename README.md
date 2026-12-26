@@ -43,7 +43,7 @@ Postgres with pgvector in the browser, and FastAPI.
 
 - The Model lab puts one question to up to three models at once, using passages from documents you add. You see the time, the cost and how much of each answer your documents back up.
 - Your documents sit in Postgres with pgvector, which runs inside the browser. Only the few passages a question needs are sent to a model.
-- The Chat tab can score, rewrite, compare and search for you, and shows each step.
+- The Chat tab can score, rewrite, compare and search for you, count how a whole file reads, and shows each step.
 - The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models, and 48 harder ones for small models. You can try them yourself.
 
 There is no account and no tracking of what you type. Only Chat and the Model lab
@@ -180,7 +180,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
 | Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
-| Picking the right tool in the chat | 48 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 89.6% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
+| Picking the right tool in the chat | 52 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 94.2% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
 | Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                              | 87.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
 | Spotting a made up sentence        | 5,470 sentences from 875 answers, marked by people                                          | 56.4% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
 | Answers from your text             | Each sentence of a Model lab answer against the passages it was given                       | Shown on every answer                                                                                                                                                                     |

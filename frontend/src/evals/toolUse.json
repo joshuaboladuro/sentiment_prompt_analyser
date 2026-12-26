@@ -1,17 +1,17 @@
 {
   "ranOn": "2026-12-26",
   "model": "Ministral 3 3B",
-  "requests": 48,
-  "rightTool": 0.8958,
-  "onlyRightTool": 0.7917,
+  "requests": 52,
+  "rightTool": 0.9423,
+  "onlyRightTool": 0.8846,
   "answered": 1,
   "copiedExactly": {
     "texts": 28,
     "share": 1
   },
   "figuresHold": {
-    "answers": 43,
-    "share": 0.9767
+    "answers": 45,
+    "share": 1
   },
   "kinds": [
     {
@@ -60,7 +60,13 @@
       "tool": "themes",
       "requests": 4,
       "right": 3,
-      "instead": "search"
+      "instead": "totals"
+    },
+    {
+      "tool": "totals",
+      "requests": 4,
+      "right": 4,
+      "instead": null
     },
     {
       "tool": "library",
@@ -77,8 +83,8 @@
     {
       "tool": "no tool",
       "requests": 8,
-      "right": 5,
-      "instead": "search"
+      "right": 7,
+      "instead": "classify"
     }
   ]
 }

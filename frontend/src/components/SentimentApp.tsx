@@ -3,6 +3,7 @@
 import { MotionConfig } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import { MAX_MESSAGES } from "@/analysis/batch";
+import { NOTHING_BESIDE, type Beside } from "@/analysis/beside";
 import { messagesFromLines } from "@/analysis/loadFile";
 import { buildIndex, type SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
@@ -10,7 +11,7 @@ import { AgentPanel, explainRequest } from "./AgentPanel";
 import { AppHeader } from "./AppHeader";
 import { BatchPanel } from "./BatchPanel";
 import { ComparePanel } from "./ComparePanel";
-import { EXAMPLE_REVIEWS } from "./examples";
+import { EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE } from "./examples";
 import { LabPanel } from "./LabPanel";
 import { ModelProgress } from "./ModelProgress";
 import { ModePanel, ModeTabs, type Mode } from "./ModeTabs";
@@ -33,6 +34,7 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
   } = useAnalysis();
   const [mode, setMode] = useState<Mode>("single");
   const [searchInput, setSearchInput] = useState("");
+  const [searchBeside, setSearchBeside] = useState(NOTHING_BESIDE);
   const [searchIndex, setSearchIndex] = useState<SearchIndex | null>(null);
   const [agentPrompt, setAgentPrompt] = useState("");
 
@@ -41,13 +43,19 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
     setMode("agent");
   };
 
+  const replaceSearchInput = (text: string, beside: Beside) => {
+    setSearchInput(text);
+    setSearchBeside(beside);
+  };
+
   /** Reads what is waiting in the Search tab, or made up reviews when that is empty. */
   const readMessages = async () => {
     const waiting = messagesFromLines(searchInput);
     if (waiting.length > MAX_MESSAGES) throw new Error("Too many messages to read at once.");
-    const messages = waiting.length > 0 ? waiting : EXAMPLE_REVIEWS;
-    setSearchIndex(await buildIndex(messages, embed));
-    setSearchInput(messages.join("\n"));
+    const [messages, beside] =
+      waiting.length > 0 ? [waiting, searchBeside] : [EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE];
+    setSearchIndex({ ...(await buildIndex(messages, embed)), beside });
+    replaceSearchInput(messages.join("\n"), beside);
   };
 
   return (
@@ -90,7 +98,8 @@ export function SentimentApp({ children }: { children?: ReactNode }) {
             embed={embed}
             classify={classify}
             input={searchInput}
-            onInput={setSearchInput}
+            beside={searchBeside}
+            onInput={replaceSearchInput}
             index={searchIndex}
             onIndex={setSearchIndex}
           />

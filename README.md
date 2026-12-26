@@ -236,7 +236,7 @@ files from the repo.
 ## Project layout
 
 ```
-frontend/   Next.js app. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI routes, their limits and the tool loop, src/library the vector database, memory and model races.
+frontend/   Next.js app in TypeScript. src/analysis holds the worker and the scoring logic, src/components the UI, src/agent the AI routes, their limits and the tool loop, src/library the vector database, memory and model races.
 cli/        Python command line tool that scores a file with the same model files.
 backend/    FastAPI server for scores over HTTP.
 examples/   Made up sample reviews and support messages to try it with.

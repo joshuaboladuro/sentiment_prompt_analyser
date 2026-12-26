@@ -1,0 +1,3 @@
+# Count the Python in the language bar: model training, API and command line tool.
+# The web app in frontend/ is TypeScript and is left out of the count.
+frontend/** linguist-detectable=false

@@ -90,6 +90,26 @@ test("loads the message column of an uploaded CSV and says which it read", async
   expect(note.isConnected).toBe(false);
 });
 
+test("keeps what is in the box when an uploaded file is not text", async () => {
+  render(
+    <BatchPanel
+      classify={vi.fn()}
+      readEmotions={vi.fn()}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+  type("Loved it");
+  const file = new File([Uint8Array.of(0x50, 0x4b, 0x03, 0x04, 0x00)], "reviews.xlsx");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+
+  expect((await screen.findByRole("alert")).textContent).toContain("save it as a CSV");
+  expect(screen.getByRole("button", { name: "Analyse 1 message" })).toBeTruthy();
+});
+
 test("charts the results over time when an uploaded CSV has dates", async () => {
   const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE]);
   const readEmotions = vi.fn().mockResolvedValue([[], []]);

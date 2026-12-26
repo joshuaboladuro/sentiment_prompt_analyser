@@ -18,6 +18,10 @@ test("reads UTF-16 in either byte order", () => {
   expect(decode(0xfe, 0xff, 0x00, 0x48, 0x00, 0x69)).toBe("Hi");
 });
 
+test("refuses a file that is not text, such as a spreadsheet", () => {
+  expect(() => decode(0x50, 0x4b, 0x03, 0x04, 0x14, 0x00)).toThrow("save it as a CSV");
+});
+
 test("reads an empty file as empty text", () => {
   expect(decode()).toBe("");
 });

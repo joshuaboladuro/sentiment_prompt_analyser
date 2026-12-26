@@ -26,8 +26,11 @@ export function SearchMatches({ matches, total, minimum, onMinimum, scores }: Pr
         {total === 1 ? "message" : "messages"} at {minimum.toFixed(2)} or closer
       </p>
       <Split matches={matches} scores={scores} />
-      <label className="mt-4 flex items-center gap-3 text-xs text-soft">
-        <span title="Lower counts looser matches, higher keeps only the closest.">
+      <label className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-soft">
+        <span
+          className="max-sm:w-full"
+          title="Lower counts looser matches, higher keeps only the closest."
+        >
           Count as a match from
         </span>
         <input

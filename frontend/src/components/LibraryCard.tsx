@@ -25,10 +25,10 @@ export function LibraryCard({ library }: { library: Library }) {
   const [error, setError] = useState<string | null>(null);
   const busy = phase !== "ready" || progress !== null;
 
-  const store = async (name: string, text: string) => {
+  const store = async (name: string, text: string | Promise<string>) => {
     setError(null);
     try {
-      await add(name, text);
+      await add(name, await text);
       return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The text could not be added.");
@@ -40,9 +40,11 @@ export function LibraryCard({ library }: { library: Library }) {
     if (await store(nameFor(input), input)) setInput("");
   };
 
-  const addFile = async (file: File) => {
-    await store(file.name, (await messagesFromFile(file)).messages.join("\n"));
-  };
+  const addFile = (file: File) =>
+    store(
+      file.name,
+      messagesFromFile(file).then(({ messages }) => messages.join("\n")),
+    );
 
   return (
     <Card aria-label="Your library">

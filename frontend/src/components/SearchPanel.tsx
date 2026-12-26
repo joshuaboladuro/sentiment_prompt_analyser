@@ -61,10 +61,15 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
   };
 
   const loadFile = async (file: File) => {
-    const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
-    // Search only uses the messages, so the note leaves out what came beside them.
-    setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
+    setError(null);
+    try {
+      const loaded = await messagesFromFile(file);
+      replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
+      // Search only uses the messages, so the note leaves out what came beside them.
+      setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The file could not be read.");
+    }
   };
 
   const run = async (texts: string[], itsBeside: Beside) => {

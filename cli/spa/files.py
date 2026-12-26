@@ -51,6 +51,25 @@ def parse_day(cell: str) -> str | None:
         return None
 
 
+def _delimiter(lines: Iterable[str]) -> str:
+    """Prefer commas for ambiguous files. Only inspect the first nonempty record."""
+    quoted = False
+    semicolon = False
+    for line in lines:
+        if not quoted and not line.rstrip("\r\n"):
+            continue
+        for char in line:
+            if char == '"':
+                quoted = not quoted
+            elif not quoted and char == ",":
+                return ","
+            elif not quoted and char == ";":
+                semicolon = True
+        if not quoted:
+            break
+    return ";" if semicolon else ","
+
+
 def read_file(path: Path, column: str | None = None, by: str | None = None) -> Loaded:
     """Read one message per line, or one per row for a .csv file.
 
@@ -68,7 +87,9 @@ def read_file(path: Path, column: str | None = None, by: str | None = None) -> L
         return Loaded([line.strip() for line in lines if line.strip()])
 
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = [row for row in csv.reader(handle) if row]
+        delimiter = _delimiter(handle)
+        handle.seek(0)
+        rows = [row for row in csv.reader(handle, delimiter=delimiter) if row]
     header = [name.strip() for name in rows[0]] if rows else []
     named = _named_column(header, column) if column else _message_column(header)
     if named is None:

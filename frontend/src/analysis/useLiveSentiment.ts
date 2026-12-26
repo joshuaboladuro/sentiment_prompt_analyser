@@ -27,10 +27,10 @@ export function useLiveSentiment(text: string, classify: Classify) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setError(null);
     const trimmed = text.trim();
     if (!trimmed) {
       setResult(null);
-      setError(null);
       return;
     }
 
@@ -38,9 +38,7 @@ export function useLiveSentiment(text: string, classify: Classify) {
     const timer = setTimeout(() => {
       analyse(trimmed, classify, outOfDate.signal).then(
         (analysis) => {
-          if (outOfDate.signal.aborted) return;
-          setResult(analysis);
-          setError(null);
+          if (!outOfDate.signal.aborted) setResult(analysis);
         },
         (reason: Error) => {
           if (!outOfDate.signal.aborted) setError(reason.message);

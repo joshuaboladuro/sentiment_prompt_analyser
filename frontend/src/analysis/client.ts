@@ -35,6 +35,8 @@ interface Options extends Pick<AnalysisRequest, "groups" | "vectors"> {
   signal?: AbortSignal;
 }
 
+const MODELS: ModelName[] = ["sentiment", "embeddings", "labels"];
+const NOT_STARTED = "The scoring could not start.";
 const CANCELLED = "The request was cancelled.";
 
 interface Pending {
@@ -126,6 +128,12 @@ export function createAnalysisClient(
         failAll(new Error(message.message), message.model);
         break;
     }
+  });
+
+  // Sent when the worker's own script fails to download, so no model will ever report back.
+  worker.addEventListener("error", () => {
+    for (const model of MODELS) onStatus(model, { phase: "error", message: NOT_STARTED });
+    failAll(new Error(NOT_STARTED));
   });
 
   return {

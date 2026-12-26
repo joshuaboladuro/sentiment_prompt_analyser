@@ -12,16 +12,17 @@ function idOf(request: WorkerRequest): number {
 }
 
 function fakeWorker() {
-  let listener: (event: MessageEvent<WorkerMessage>) => void = () => {};
+  const listeners = new Map<string, (event: unknown) => void>();
   const sent: WorkerRequest[] = [];
   return {
     sent,
     terminate: vi.fn(),
     postMessage: (request: WorkerRequest) => sent.push(request),
-    addEventListener: (_type: string, handler: unknown) => {
-      listener = handler as typeof listener;
+    addEventListener: (type: string, handler: unknown) => {
+      listeners.set(type, handler as (event: unknown) => void);
     },
-    emit: (data: WorkerMessage) => listener({ data } as MessageEvent<WorkerMessage>),
+    emit: (data: WorkerMessage) => listeners.get("message")?.({ data }),
+    crash: () => listeners.get("error")?.(new Event("error")),
   };
 }
 
@@ -163,6 +164,20 @@ test("sends nothing for a request that was cancelled before it was made", async 
 
   await expect(client.classify(["a"], AbortSignal.abort())).rejects.toThrow("cancelled");
   expect(worker.sent).toEqual([]);
+});
+
+test("reports every model as failed when the worker itself cannot start", async () => {
+  const worker = fakeWorker();
+  const failed: ModelName[] = [];
+  const client = createAnalysisClient(worker, (model, status) => {
+    if (status.phase === "error") failed.push(model);
+  });
+
+  const scores = client.classify(["a"]);
+  worker.crash();
+
+  await expect(scores).rejects.toThrow("could not start");
+  expect(failed).toEqual(["sentiment", "embeddings", "labels"]);
 });
 
 test("stops the worker on dispose", () => {

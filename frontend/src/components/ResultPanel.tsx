@@ -48,6 +48,13 @@ export function ResultPanel({
   status,
   onTryExample,
 }: Props) {
+  if (hasText && status.phase === "error") {
+    return (
+      <Hint title="The model did not load">
+        Your text is still here. Choose try again at the top of the page and it will be scored.
+      </Hint>
+    );
+  }
   if (error) {
     return (
       <div role="alert" className="text-sm text-red-700 dark:text-red-400">

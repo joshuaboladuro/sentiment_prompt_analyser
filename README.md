@@ -76,6 +76,10 @@ run off the main thread, and the app itself is a static site. When the text
 changes, the page tells the worker to drop what it was still scoring for the
 old text, so editing a long message does not queue up work nobody will see.
 
+A model that fails to download is tried twice more on its own. If it still
+fails, the page says so and offers another try, which starts a new worker and
+keeps the text already typed.
+
 ## The model
 
 The default model is `sentence-transformers/all-MiniLM-L6-v2` fine tuned on the

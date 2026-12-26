@@ -51,6 +51,13 @@ test("explains the wait when text was typed before the model loaded", () => {
   expect(screen.getByText(/as soon as the model has loaded/)).toBeTruthy();
 });
 
+test("keeps the text and points at the retry when the model did not load", () => {
+  renderPanel({ hasText: true, status: { phase: "error", message: "network" }, error: "network" });
+
+  expect(screen.getByText("The model did not load")).toBeTruthy();
+  expect(screen.queryByText("network")).toBeNull();
+});
+
 test("shows an analysis error instead of a stale result", () => {
   const overall = { text: "hi", scores: { positive: 0.5, neutral: 0.3, negative: 0.2 } };
   const result = { overall, sentences: [] };

@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { countEmotions, summarise, type BatchResult } from "@/analysis/batch";
 import type { Label } from "@/analysis/types";
 import { BatchTable } from "./BatchTable";
 import { Card } from "./Card";
+import { LanguageNote } from "./LanguageNote";
 import { Meter } from "./Meter";
 import { ScoreLegend } from "./ScoreLegend";
 import { ScoreRing } from "./ScoreRing";
@@ -21,6 +22,7 @@ export function BatchResults({ results, actions }: Props) {
   const { total, counts, shares } = summarise(results);
   const [active, setActive] = usePointed<Label>();
   const emotions = countEmotions(results).slice(0, EMOTIONS_SHOWN);
+  const messages = useMemo(() => results.map(({ text }) => text), [results]);
 
   return (
     <Card aria-label="Batch results">
@@ -63,6 +65,9 @@ export function BatchResults({ results, actions }: Props) {
               </ul>
             </div>
           )}
+        </div>
+        <div className="mt-4 empty:hidden">
+          <LanguageNote messages={messages} />
         </div>
       </Section>
 

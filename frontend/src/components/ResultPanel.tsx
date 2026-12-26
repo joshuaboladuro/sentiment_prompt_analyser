@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
 import { readMixed } from "@/analysis/mixed";
@@ -7,6 +7,7 @@ import { QUIET_BUTTON } from "./buttonStyle";
 import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
+import { LanguageNote } from "./LanguageNote";
 import { MixedNote } from "./MixedNote";
 import { percentLoaded } from "./ModelProgress";
 import { ResultCard } from "./ResultCard";
@@ -57,6 +58,7 @@ export function ResultPanel({
   status,
   onTryExample,
 }: Props) {
+  const messages = useMemo(() => (result ? [result.overall.text] : []), [result]);
   if (hasText && status.phase === "error") {
     return (
       <Hint title="The model did not load">
@@ -82,6 +84,7 @@ export function ResultPanel({
           emotions={emotions}
           labels={labels.readings}
         />
+        <LanguageNote messages={messages} />
         {mixed && <MixedNote mixed={mixed} />}
         <EmotionView emotions={emotions} status={emotionStatus} />
         <LabelView {...labels} />

@@ -21,10 +21,10 @@ const TEXTS = [
 ];
 
 test("counts agreement on the one emotion the page would name", () => {
-  const { all, whenPeopleSawOne, byEmotion } = scoreNamed(TEXTS, LABELS);
+  const { all, found, byEmotion } = scoreNamed(TEXTS, LABELS);
 
   expect(all).toEqual({ named: 3, agreed: 0.3333 });
-  expect(whenPeopleSawOne).toEqual({ named: 2, agreed: 0.5 });
+  expect(found).toBe(0.5);
   expect(byEmotion).toEqual([
     { label: "joy", named: 2, agreed: 0.5 },
     { label: "anger", named: 1, agreed: 0 },

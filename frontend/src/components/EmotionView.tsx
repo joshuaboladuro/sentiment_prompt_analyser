@@ -20,7 +20,7 @@ const agreedFor = new Map(
 function describe(clearest: Emotion | null): string {
   const agreed = clearest && agreedFor.get(clearest.label);
   return [
-    "Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are below the level the model counts as present.",
+    "Each of the 28 emotions is scored on its own, so these do not add up to 100%. Faded rows are too weak to count, or less likely than no emotion at all.",
     `When this named an emotion for ${evaluation.all.named.toLocaleString("en-GB")} public comments, people had picked the same one ${percent(evaluation.all.agreed)} of the time.`,
     ...(agreed ? [`For ${clearest.label} it was ${percent(agreed)}.`] : []),
     "Read these as a guide.",

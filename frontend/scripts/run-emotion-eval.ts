@@ -15,6 +15,17 @@ async function downloadLines(file: string): Promise<string[]> {
   return (await response.text()).trimEnd().split("\n");
 }
 
+/** How the app used to decide, when an emotion only had to reach its own threshold. */
+function byThresholdAlone(texts: JudgedText[], { thresholds }: EmotionHead): JudgedText[] {
+  return texts.map(({ emotions, chosen }) => ({
+    emotions: emotions.map((emotion, index) => ({
+      ...emotion,
+      detected: emotion.score >= thresholds[index],
+    })),
+    chosen,
+  }));
+}
+
 async function main() {
   const labels = await downloadLines("emotions.txt");
   const rows = await downloadLines("test.tsv");
@@ -30,11 +41,13 @@ async function main() {
     });
   }
 
+  const { all, found } = scoreNamed(byThresholdAlone(texts, head), labels);
   const results = {
     ranOn: new Date().toISOString().slice(0, 10),
     texts: texts.length,
     macroF1: macroF1(texts, labels),
     ...scoreNamed(texts, labels),
+    byThresholdAlone: { ...all, found },
   };
   await writeFile(RESULTS_FILE, `${JSON.stringify(results, null, 2)}\n`);
   console.log(JSON.stringify(results, null, 2));

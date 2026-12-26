@@ -45,8 +45,10 @@ export function scoreNamed(texts: JudgedText[], labels: string[]) {
 
   return {
     all: agreement(named),
-    whenPeopleSawOne: agreement(
-      named.filter(({ chosen }) => chosen.some((label) => label !== NO_EMOTION)),
+    /** Of the texts people saw an emotion in, the share given one they had picked. */
+    found: rounded(
+      named.filter(({ label, chosen }) => chosen.includes(label)).length /
+        texts.filter(({ chosen }) => chosen.some((label) => label !== NO_EMOTION)).length,
     ),
     byEmotion: labels
       .map((label) => ({ label, ...agreement(named.filter((text) => text.label === label)) }))

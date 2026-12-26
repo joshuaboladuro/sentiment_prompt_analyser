@@ -3,7 +3,7 @@ import results from "@/evals/emotions.json";
 import { EvalDetail } from "./EvalDetail";
 import { percent, ShareList } from "./ShareList";
 
-const { all, whenPeopleSawOne, byEmotion } = results;
+const { all, found, byEmotion, byThresholdAlone } = results;
 
 const SHOWN = 4;
 const MODEL_CARD_URL =
@@ -22,8 +22,9 @@ export function EmotionCheck() {
         <>
           The page named an emotion for {all.named.toLocaleString("en-GB")} of{" "}
           {results.texts.toLocaleString("en-GB")} comments, and people had picked the same one for{" "}
-          {percent(all.agreed)} of those. Where people saw any emotion at all, it was{" "}
-          {percent(whenPeopleSawOne.agreed)}.
+          {percent(all.agreed)} of those. It only names one that beats no emotion, which raised that
+          from {percent(byThresholdAlone.agreed)}. The cost is that it stays quiet more often: it
+          gave the right one for {percent(found)} of the comments people saw an emotion in.
         </>
       }
       note={

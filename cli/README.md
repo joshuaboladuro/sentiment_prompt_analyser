@@ -45,7 +45,7 @@ The results file has one row per message with the columns `text`, `label`,
 three percentages always add up to 100.0.
 
 Add `--by` with a column header to split the results by it, with the largest
-negative share first:
+negative share first. The results file keeps that column beside the scores:
 
 ```bash
 spa examples/reviews.csv --by product
@@ -86,7 +86,7 @@ more than one.
 | `spa messages.txt` | One message per line |
 | `spa reviews.csv` | The CSV column headed text, message, review, comment, feedback, content, body or tweet, wherever it sits. With no such header, the first column, and every row counts. A date column beside the messages is carried into the results as a `date` column, for dates with the year first such as 2026-10-05 |
 | `--column NAME` | Read the CSV column with this header instead |
-| `--by NAME` | Split the summary and the report by the CSV column with this header, such as product or region |
+| `--by NAME` | Split the summary and the report by the CSV column with this header, such as product or region, and keep that column in the results |
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
 | `--themes` | Group the messages by meaning and add a `theme` column |

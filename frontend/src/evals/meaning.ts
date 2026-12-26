@@ -22,7 +22,7 @@ const BANDS = [0.8, 0.6, 0.4, -1];
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
 /** The place of each value in order, counting from 0. Equal values share the average place. */
-function ranks(values: number[]): number[] {
+export function ranks(values: number[]): number[] {
   const sorted = values.toSorted((a, b) => a - b);
   const placeOf = new Map(
     values.map((value) => [value, (sorted.indexOf(value) + sorted.lastIndexOf(value)) / 2]),

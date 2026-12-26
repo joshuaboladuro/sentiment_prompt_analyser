@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { GatewayError } from "@/agent/gatewayError";
 import { DAILY_CALLS, VISITOR_DAILY_CALLS } from "@/agent/limits";
 import { DEFAULT_MODEL } from "@/agent/models";
 import { TOOLS } from "@/agent/tools";
@@ -152,6 +153,15 @@ test("rests when the gateway fails", async () => {
   const response = await post(QUESTION);
 
   expect(await response.json()).toEqual({ status: "resting", reason: "unavailable" });
+});
+
+test("says so when the model is over its rate limit", async () => {
+  mocks.askModel.mockRejectedValue(new GatewayError("limit reached", 429));
+
+  const body = await (await post(QUESTION)).json();
+
+  expect(body.status).toBe("invalid");
+  expect(body.message).toContain("Try again in a minute");
 });
 
 test("signs in with the token Vercel adds to the request when no key is set", async () => {

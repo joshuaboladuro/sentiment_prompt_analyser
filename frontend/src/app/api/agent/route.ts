@@ -1,5 +1,6 @@
 import { claimAccess, isConfigured } from "@/agent/access";
 import { askModel } from "@/agent/gateway";
+import { refusalMessage } from "@/agent/gatewayError";
 import { MAX_OUTPUT_TOKENS } from "@/agent/limits";
 import { InvalidRequest, parseMessages } from "@/agent/messages";
 import { DEFAULT_MODEL, findModel } from "@/agent/models";
@@ -30,9 +31,10 @@ export async function POST(request: Request): Promise<Response> {
 
   const body = await request.json().catch(() => null);
   const model = findModel(body?.model ?? DEFAULT_MODEL);
+  if (!model) return answer({ status: "invalid", message: "That model is not on the list." }, 400);
+
   let messages;
   try {
-    if (!model) throw new InvalidRequest("That model is not on the list.");
     messages = parseMessages(body);
   } catch (error) {
     if (error instanceof InvalidRequest) {
@@ -63,6 +65,8 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     console.error("The agent route could not answer:", error);
+    const message = refusalMessage(error, model);
+    if (message) return answer({ status: "invalid", message }, 503);
     return resting("unavailable", 503);
   }
 }

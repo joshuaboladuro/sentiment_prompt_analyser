@@ -261,6 +261,40 @@ cd frontend
 npm run eval:retrieval
 ```
 
+## Does a model say when your text has no answer?
+
+The lab tells every model to answer only from the passages, and to say so when they
+do not hold the answer. This checks whether one of the smallest does as it is told. It
+uses the lab's own splitting, search and prompt on SQuAD 2.0, one article in the library
+at a time, with three kinds of question:
+
+| The question is                                  | Questions | Said there was no answer | Gave the answer people gave |
+| ------------------------------------------------ | --------- | ------------------------ | --------------------------- |
+| About something else, taken from another article | 70        | 75.7%                    |                             |
+| Written to look as if the paragraph answers it   | 70        | 20.0%                    |                             |
+| Answered by one of the five passages             | 68        | 0.0%                     | 75.0%                       |
+
+The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512)
+(Apache 2.0), as a [4 bit file](https://huggingface.co/unsloth/Ministral-3-3B-Instruct-2512-GGUF)
+(Q4_0) run with llama.cpp on two processor cores at a temperature of 0.1. It mostly
+notices when a question is off the subject. When the subject is right and the detail is
+missing, it tends to answer anyway, and it often cites a passage as it does.
+
+How far to trust it: with 70 questions, each share could be ten points out either way.
+A phrase list decides whether an answer says there is none, so an unusual wording is
+missed. Some of the questions written to have no answer in their paragraph do have one elsewhere
+in the article, and an answer that corrects the question counts as a miss, so the
+second row is harsh. The last column only counts the exact words people gave, so "eight" for "8"
+is marked wrong. The copy the lab calls is hosted and may be a different version.
+
+The other models have not been tested. To try one, point the script at any
+[provider](../README.md#bring-your-own-models), or at a model on your own machine:
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run eval:grounding -- model-id "Model name"
+```
+
 ## Does the backed count notice a made up sentence?
 
 Beside each answer the Model lab counts how many sentences the passages back.
@@ -270,10 +304,10 @@ with every made up stretch marked by hand. The script takes the 875 test answers
 to questions, splits them as the app does, and calls a sentence made up when any
 part of it was marked.
 
-| 5,552 sentences, 365 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
+| 5,470 sentences, 362 made up              | Made up, flagged | Sound, flagged | Made up when flagged |
 | ----------------------------------------- | ---------------- | -------------- | -------------------- |
-| Closeness in meaning, at 0.5              | 32.1%            | 19.7%          | 10.3%                |
-| Shared words, at half, and no new numbers | 56.2%            | 13.6%          | 22.5%                |
+| Closeness in meaning, at 0.5              | 32.3%            | 19.5%          | 10.5%                |
+| Shared words, at half, and no new numbers | 56.4%            | 12.9%          | 23.7%                |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail
@@ -281,8 +315,9 @@ about the right subject still sits close in meaning. The lab now flags a sentenc
 when under half of its words are in the passages, whatever their endings, or when
 it gives a number they do not. That catches more made up sentences with fewer
 false alarms. Words about the passages themselves, such as "based on the
-information given", are left out of the count. It also leaves out the
-bare list numbers it used to count as sentences.
+information given", are left out of the count. So are bare list numbers, and
+sentences that only say the passages leave the question open. Those used to count
+as not backed, which marked a model down for being honest.
 
 An earlier version asked for half of the words in one single passage. It caught
 more, 73.2%, but it also flagged 28.4% of the sound sentences. On short reviews it was worse still, because

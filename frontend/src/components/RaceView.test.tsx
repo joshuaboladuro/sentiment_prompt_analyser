@@ -50,6 +50,16 @@ test("shows the time, the cost and how much of each answer is backed", () => {
   );
 });
 
+test("shows no count for an answer that makes no claims", () => {
+  const lane = {
+    ...answered("The passages do not say."),
+    support: { sentences: 0, backed: 0, unbacked: [] },
+  };
+  render(<RaceView race={raceOf(lane, { state: "running" })} onKeep={vi.fn()} />);
+
+  expect(screen.getByRole("region", { name: "Ministral 3B" }).textContent).toContain("No claims");
+});
+
 test("names the sentences that no passage backs", () => {
   const lane = answered("Late [1]. Buy a boat.", ["Buy a boat."]);
   render(<RaceView race={raceOf(lane, { state: "running" })} onKeep={vi.fn()} />);

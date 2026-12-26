@@ -1,0 +1,26 @@
+{
+  "ranOn": "2026-12-26",
+  "runs": [
+    {
+      "name": "Ministral 3 3B",
+      "answerable": {
+        "questions": 68,
+        "right": 0.75,
+        "declined": 0,
+        "other": 0.25
+      },
+      "tricky": {
+        "questions": 70,
+        "right": 0,
+        "declined": 0.2,
+        "other": 0.8
+      },
+      "elsewhere": {
+        "questions": 70,
+        "right": 0,
+        "declined": 0.7571,
+        "other": 0.2429
+      }
+    }
+  ]
+}

@@ -3,11 +3,11 @@
   "model": "Ministral 3 3B",
   "messages": 40,
   "measured": 40,
-  "changed": 1,
-  "kinder": 0.875,
+  "changed": 0.95,
+  "kinder": 0.925,
   "keptPoint": 0.25,
-  "kinderAndKept": 0.2,
+  "kinderAndKept": 0.225,
   "negativeBefore": 0.803,
-  "negativeAfter": 0.3788,
-  "closeness": 0.6186
+  "negativeAfter": 0.3569,
+  "closeness": 0.6252
 }

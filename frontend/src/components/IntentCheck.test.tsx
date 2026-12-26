@@ -7,8 +7,8 @@ import { IntentCheck } from "./IntentCheck";
 test("shows a figure for every intent that was tested", () => {
   render(<IntentCheck />);
 
-  for (const { intent, right } of results.byIntent) {
-    expect(screen.getByText(intent).parentElement?.textContent).toContain(
+  for (const { name, right } of results.sets) {
+    expect(screen.getByText(name).parentElement?.textContent).toContain(
       `${(right * 100).toFixed(1)}%`,
     );
   }

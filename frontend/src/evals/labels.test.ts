@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
-import { averageRight, scoreIntent } from "./intent";
+import { averageRight, scoreSet } from "./labels";
 
-const REQUEST = { intent: "request", accepted: ["request", "suggestion"] };
+const REQUEST = { name: "request", accepted: ["request", "suggestion"] };
 
 test("counts every accepted label as right and names the commonest mistake", () => {
   const picked = ["request", "suggestion", "question", "question", "praise"];
 
-  expect(scoreIntent(REQUEST, picked)).toEqual({
-    intent: "request",
+  expect(scoreSet(REQUEST, picked)).toEqual({
+    name: "request",
     texts: 5,
     right: 0.4,
     mistakenFor: { label: "question", share: 0.4 },
@@ -15,9 +15,9 @@ test("counts every accepted label as right and names the commonest mistake", () 
 });
 
 test("has no mistake to name when every label is right", () => {
-  expect(scoreIntent(REQUEST, ["request"]).mistakenFor).toBeNull();
+  expect(scoreSet(REQUEST, ["request"]).mistakenFor).toBeNull();
 });
 
-test("averages the intents without weighing them by size", () => {
+test("averages the sets without weighing them by size", () => {
   expect(averageRight([{ right: 0.9 }, { right: 0.5 }])).toBe(0.7);
 });

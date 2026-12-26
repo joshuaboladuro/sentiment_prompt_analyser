@@ -11,9 +11,9 @@
   ],
   "texts": 7081,
   "right": 0.6444,
-  "byIntent": [
+  "sets": [
     {
-      "intent": "complaint",
+      "name": "complaint",
       "texts": 2634,
       "right": 0.5623,
       "mistakenFor": {
@@ -22,7 +22,7 @@
       }
     },
     {
-      "intent": "question",
+      "name": "question",
       "texts": 2131,
       "right": 0.8747,
       "mistakenFor": {
@@ -31,7 +31,7 @@
       }
     },
     {
-      "intent": "request",
+      "name": "request",
       "texts": 1274,
       "right": 0.5816,
       "mistakenFor": {
@@ -40,7 +40,7 @@
       }
     },
     {
-      "intent": "praise",
+      "name": "praise",
       "texts": 348,
       "right": 0.6897,
       "mistakenFor": {
@@ -49,7 +49,7 @@
       }
     },
     {
-      "intent": "suggestion",
+      "name": "suggestion",
       "texts": 435,
       "right": 0.5517,
       "mistakenFor": {
@@ -58,7 +58,7 @@
       }
     },
     {
-      "intent": "thank you",
+      "name": "thank you",
       "texts": 259,
       "right": 0.6062,
       "mistakenFor": {

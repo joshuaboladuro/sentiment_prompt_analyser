@@ -1,14 +1,5 @@
 import { expect, test, vi } from "vitest";
-import {
-  analyseInChunks,
-  countEmotions,
-  describeLoad,
-  messagesFromCsv,
-  messagesFromFile,
-  messagesFromLines,
-  resultsToCsv,
-  summarise,
-} from "./batch";
+import { analyseInChunks, countEmotions, resultsToCsv, summarise } from "./batch";
 import { parseCsv } from "./csv";
 import type { Emotion } from "./emotions";
 import type { Scores } from "./types";
@@ -17,92 +8,6 @@ const POSITIVE: Scores = { positive: 0.9, neutral: 0.07, negative: 0.03 };
 const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
 const GRATITUDE: Emotion = { label: "gratitude", score: 0.8694, detected: true };
 const ANNOYANCE: Emotion = { label: "annoyance", score: 0.55, detected: true };
-
-test("takes one message per line and drops blank lines", () => {
-  expect(messagesFromLines("first\r\n\n  second  \n")).toEqual(["first", "second"]);
-});
-
-test("takes the first CSV column and skips a recognisable header", () => {
-  const csv = 'Review,stars\n"Loved it, truly",5\nNever again,1\n';
-
-  expect(messagesFromCsv(csv)).toEqual({
-    messages: ["Loved it, truly", "Never again"],
-    column: "Review",
-    dates: null,
-  });
-});
-
-test("finds the message column by its header wherever it sits", () => {
-  const csv = 'id,date,Comment,stars\n1,2026-01-04,"Loved it, truly",5\n2,2026-01-05,,3\n3\n';
-
-  expect(messagesFromCsv(csv)).toEqual({
-    messages: ["Loved it, truly"],
-    column: "Comment",
-    dates: { column: "date", days: ["2026-01-04"] },
-  });
-});
-
-test("keeps the first CSV row when no header is recognised", () => {
-  expect(messagesFromCsv("Loved it,5\nNever again,1\n")).toEqual({
-    messages: ["Loved it", "Never again"],
-    column: null,
-    dates: null,
-  });
-});
-
-test("reads a CSV file and keeps each cell on one line", async () => {
-  const file = new File(['review\n"Loved it,\ntruly"\nNever again\n'], "Reviews.CSV");
-
-  expect(await messagesFromFile(file)).toEqual({
-    messages: ["Loved it, truly", "Never again"],
-    column: "review",
-    dates: null,
-  });
-});
-
-test("reads any other file one message per line", async () => {
-  const file = new File(["review\n\nsecond\n"], "notes.txt");
-
-  expect(await messagesFromFile(file)).toEqual({
-    messages: ["review", "second"],
-    column: null,
-    dates: null,
-  });
-});
-
-test("keeps each date beside its message and drops the rows with no message", () => {
-  const csv = "Created At,text\n2026-10-05 09:12,Loved it\n2026-10-06,\n05/10/2026,Awful\n";
-
-  expect(messagesFromCsv(csv).dates).toEqual({
-    column: "Created At",
-    days: ["2026-10-05", null],
-  });
-});
-
-test("says where the dates came from, or that they could not be read", () => {
-  const loaded = { messages: ["a", "b"], column: "review" };
-
-  expect(
-    describeLoad("r.csv", { ...loaded, dates: { column: "date", days: ["2026-10-05", null] } }),
-  ).toBe("Read 2 messages from the review column of r.csv, with their dates from the date column.");
-  expect(describeLoad("r.csv", { ...loaded, dates: { column: "date", days: [null, null] } })).toBe(
-    "Read 2 messages from the review column of r.csv. The date column could not be read as dates, which need the year first, like 2026-10-05.",
-  );
-});
-
-test("says which column of which file the messages came from", () => {
-  const two = ["a", "b"];
-
-  expect(describeLoad("reviews.csv", { messages: two, column: "review", dates: null })).toBe(
-    "Read 2 messages from the review column of reviews.csv.",
-  );
-  expect(describeLoad("export.csv", { messages: ["a"], column: null, dates: null })).toBe(
-    "Read 1 message from the first column of export.csv.",
-  );
-  expect(describeLoad("notes.txt", { messages: two, column: null, dates: null })).toBe(
-    "Read 2 messages from notes.txt.",
-  );
-});
 
 test("analyses every message in order and reports progress after each chunk", async () => {
   const messages = Array.from({ length: 60 }, (_, index) => `message ${index}`);

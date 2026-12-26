@@ -8,6 +8,7 @@ import { scoreEmotions, type EmotionHead } from "../src/analysis/emotions";
 import { groupByMeaning } from "../src/analysis/grouping";
 import { normalise } from "../src/analysis/normalise";
 import { calibrate, toScores, type LabelScore } from "../src/analysis/scores";
+import type { Beside } from "../src/analysis/beside";
 import { buildIndex } from "../src/analysis/search";
 import { splitIntoPassages } from "../src/library/passages";
 import { createSchema, createStore } from "../src/library/store";
@@ -19,6 +20,7 @@ const EMOTION_HEAD_FILE = "public/models/emotions/head.json";
 /** What the visitor has put in the app before they start chatting. */
 export interface Loaded {
   messages: string[];
+  beside?: Beside;
   documents: { name: string; text: string }[];
   kept: { question: string; answer: string }[];
 }
@@ -34,7 +36,12 @@ async function openClassifier() {
 }
 
 /** Everything the chat's tools need, with the app's own models and database, outside a browser. */
-export async function openAnalysers({ messages, documents, kept }: Loaded): Promise<Analysers> {
+export async function openAnalysers({
+  messages,
+  beside,
+  documents,
+  kept,
+}: Loaded): Promise<Analysers> {
   const [classify, embed, shareLabels, headFile] = await Promise.all([
     openClassifier(),
     openEmbedder(),
@@ -62,7 +69,7 @@ export async function openAnalysers({ messages, documents, kept }: Loaded): Prom
     shareLabels,
     embed: embedAll,
     groupByMeaning: async (embeddings) => groupByMeaning(embeddings),
-    searchIndex: await buildIndex(messages, embedAll),
+    searchIndex: { ...(await buildIndex(messages, embedAll)), beside },
     openLibrary: async () => store,
   };
 }

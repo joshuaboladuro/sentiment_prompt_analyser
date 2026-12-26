@@ -111,6 +111,20 @@
     "request": "If I only had a minute, what should I know about these reviews as a whole?"
   },
 
+  { "wants": "totals", "request": "How many of my loaded messages are negative?" },
+  {
+    "wants": "totals",
+    "request": "Which team gets the largest share of unhappy messages in what I loaded?"
+  },
+  {
+    "wants": "totals",
+    "request": "What feeling comes up most often across all the messages I loaded?"
+  },
+  {
+    "wants": "totals",
+    "request": "Out of everything I loaded, which message is the most negative?"
+  },
+
   { "wants": "library", "request": "What does my returns policy say about a faulty item?" },
   {
     "wants": "library",

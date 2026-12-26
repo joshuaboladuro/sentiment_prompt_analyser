@@ -6,6 +6,7 @@ const TOOL_NAMES: Record<string, string> = {
   classify: "Score",
   word_impact: "Word impact",
   recall: "Kept answers",
+  totals: "Counts",
   "no tool": "No tool needed",
 };
 

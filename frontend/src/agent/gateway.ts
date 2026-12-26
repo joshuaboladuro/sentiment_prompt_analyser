@@ -74,7 +74,10 @@ function readArguments(json: string): Record<string, unknown> {
 
 /** Some models write their working first, closed by a think tag they do not always open. */
 function withoutThinking(text: string): string {
-  return text.replace(/^[\s\S]*<\/think>/, "").replace(/<think>[\s\S]*$/, "").trim();
+  return text
+    .replace(/^[\s\S]*<\/think>/, "")
+    .replace(/<think>[\s\S]*$/, "")
+    .trim();
 }
 
 /** Sends one capped request through the gateway and returns the model's turn. */

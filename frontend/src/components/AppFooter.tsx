@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import metrics from "../../public/models/sentiment/metrics.json";
-import { EvalsView } from "./EvalsView";
+import { EVALS, EvalsView } from "./EvalsView";
 import { AUTHOR_URL, REPO_URL } from "./links";
 
 const LINK = "underline underline-offset-2 hover:text-ink";
@@ -13,7 +13,7 @@ export function AppFooter() {
           <span className="font-medium">How accurate is it?</span>
           <span className="text-muted max-sm:hidden">
             {(metrics.accuracy * 100).toFixed(1)}% on {metrics.examples.toLocaleString("en-GB")}{" "}
-            public test tweets, and seven more tests
+            public test tweets, and {EVALS.length - 1} more tests
           </span>
           <ChevronDown
             size={18}

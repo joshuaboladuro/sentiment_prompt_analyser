@@ -6,6 +6,7 @@ import type { ModelStatus } from "@/analysis/client";
 import { MAX_OWN_LABELS, parseOwnLabels, type GroupReading } from "@/analysis/labels";
 import { formatTenths } from "@/analysis/percent";
 import intent from "@/evals/intent.json";
+import tone from "@/evals/tone.json";
 import metrics from "../../public/models/labels/metrics.json";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Meter } from "./Meter";
@@ -115,8 +116,9 @@ export function LabelView({ requested, onRequest, readings, status, onOwnLabels 
         how it was measured
       </a>
       ). Averaged over six kinds of public text it picked the right intent{" "}
-      {(intent.right * 100).toFixed(1)}% of the time. The other topics and tone have not been
-      measured, so read them as a guide.
+      {(intent.right * 100).toFixed(1)}% of the time, and over three kinds the right tone{" "}
+      {(tone.right * 100).toFixed(1)}%. It is quick to call a plain message angry. The other topics
+      and tones have not been measured, so read them as a guide.
     </>
   );
 

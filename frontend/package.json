@@ -19,6 +19,7 @@
     "eval:meaning": "tsx scripts/run-meaning-eval.ts",
     "eval:retrieval": "tsx scripts/run-retrieval-eval.ts",
     "eval:themes": "tsx scripts/run-theme-eval.ts",
+    "eval:tone": "tsx scripts/run-tone-eval.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

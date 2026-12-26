@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { expect, test, vi } from "vitest";
 import type { GroupReading } from "@/analysis/labels";
 import intent from "@/evals/intent.json";
+import tone from "@/evals/tone.json";
 import metrics from "../../public/models/labels/metrics.json";
 import { LabelView } from "./LabelView";
 
@@ -19,8 +20,8 @@ const READINGS: GroupReading[] = [
   {
     name: "Tone",
     ranked: [
-      { label: "matter of fact", tenths: 612 },
-      { label: "polite", tenths: 388 },
+      { label: "factual", tenths: 612 },
+      { label: "friendly", tenths: 388 },
     ],
   },
 ];
@@ -55,7 +56,7 @@ test("shows each group's top label to one decimal place with two runners up", ()
   const rows = screen.getAllByRole("listitem").map((row) => row.textContent);
   expect(rows).toEqual([
     "Intent Question48.3%Suggestion 23.8% · Request 20.4%",
-    "Tone Matter of fact61.2%Polite 38.8%",
+    "Tone Factual61.2%Friendly 38.8%",
   ]);
 });
 
@@ -86,5 +87,6 @@ test("states the measured accuracy and says what was not measured", () => {
   expect(note).toContain(`${(metrics.accuracy * 100).toFixed(1)}% of the time`);
   expect(note).toContain("12,952 public customer support requests");
   expect(note).toContain(`the right intent ${(intent.right * 100).toFixed(1)}% of the time`);
-  expect(note).toContain("other topics and tone have not been measured");
+  expect(note).toContain(`the right tone ${(tone.right * 100).toFixed(1)}%`);
+  expect(note).toContain("other topics and tones have not been measured");
 });

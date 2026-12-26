@@ -2,7 +2,7 @@ import results from "@/evals/intent.json";
 import { EvalDetail } from "./EvalDetail";
 import { percent, ShareList } from "./ShareList";
 
-const byIntent = results.byIntent.toSorted((a, b) => b.right - a.right);
+const byIntent = results.sets.toSorted((a, b) => b.right - a.right);
 const [easiest] = byIntent;
 const hardest = byIntent[byIntent.length - 1];
 
@@ -14,8 +14,8 @@ export function IntentCheck() {
       finding={
         <>
           Averaged over six kinds of text it picked the right one of {results.labels.length} intents{" "}
-          {percent(results.right)} of the time. It was best at spotting a {easiest.intent}, at{" "}
-          {percent(easiest.right)}, and worst at a {hardest.intent}, at {percent(hardest.right)},
+          {percent(results.right)} of the time. It was best at spotting a {easiest.name}, at{" "}
+          {percent(easiest.right)}, and worst at a {hardest.name}, at {percent(hardest.right)},
           which it most often took for a {hardest.mistakenFor?.label}.
         </>
       }
@@ -30,7 +30,7 @@ export function IntentCheck() {
     >
       <ShareList
         name="Right, by intent"
-        shares={byIntent.map(({ intent, right }) => [intent, right])}
+        shares={byIntent.map(({ name, right }) => [name, right])}
       />
     </EvalDetail>
   );

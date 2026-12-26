@@ -165,6 +165,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                                        |
 | Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                          |
 | Intent                      | 7,081 public texts that people had already sorted, six of the seven intents      | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                          |
+| Tone                        | 1,792 public comments that people marked as angry, excited or neutral            | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))              |
 | Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                                    |
 | Close in meaning            | 1,379 public pairs of sentences that people scored for how alike they are        | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                |
 | Same point                  | 5,000 public pairs, each a paraphrase or an opposite                             | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite)) |
@@ -177,7 +178,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                    | The rewrite scored beside the original, with how close the two are in meaning    | Shown on every rewrite                                                                                                                                         |
 | Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                                           |
 
-The first eleven can be repeated from [`training/`](training), `npm run study`
+The first twelve can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -340,7 +341,7 @@ No text is written anywhere on the server.
 
 ```bash
 cd frontend && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
-cd backend && pip install -r requirements-dev.txt && ruff check . && pytest
+cd backend && pip install -r requirements.txt -r requirements-dev.txt && ruff check . && pytest
 pip install -e "cli[dev]" && cd cli && ruff check . && pytest
 ```
 

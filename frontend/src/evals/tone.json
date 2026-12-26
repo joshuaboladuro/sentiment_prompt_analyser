@@ -1,0 +1,35 @@
+{
+  "ranOn": "2026-12-26",
+  "labels": ["angry", "urgent", "friendly", "excited", "factual"],
+  "texts": 1792,
+  "right": 0.6611,
+  "sets": [
+    {
+      "name": "angry",
+      "texts": 131,
+      "right": 0.9084,
+      "mistakenFor": {
+        "label": "factual",
+        "share": 0.0611
+      }
+    },
+    {
+      "name": "excited",
+      "texts": 56,
+      "right": 0.625,
+      "mistakenFor": {
+        "label": "factual",
+        "share": 0.1786
+      }
+    },
+    {
+      "name": "factual",
+      "texts": 1605,
+      "right": 0.4498,
+      "mistakenFor": {
+        "label": "angry",
+        "share": 0.3458
+      }
+    }
+  ]
+}

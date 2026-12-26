@@ -125,8 +125,8 @@ as delivery or shipping, and CONTACT as customer service.
 | All three | 12,952 | 72.5% (macro recall 73.2%) |
 
 Guessing between seven topics would be right about 14% of the time. What this
-does not show: the other four topics and tone are not measured (intent has
-[its own test](../docs/evaluations.md#does-it-see-what-a-message-is-for)), and the
+does not show: the other four topics are not measured (intent and tone have
+[their own tests](../docs/evaluations.md#does-it-see-what-a-message-is-for)), and the
 Bitext requests are short, generated support requests, so longer or messier
 messages may do worse. The result is saved as
 `frontend/public/models/labels/metrics.json` and the app reads its figure from

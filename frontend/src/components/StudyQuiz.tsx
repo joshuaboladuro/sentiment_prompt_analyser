@@ -1,23 +1,60 @@
 "use client";
 
-import { useState } from "react";
-import { LETTERS, QUESTIONS, SCORES, missedBy } from "@/study/study";
+import { useMemo, useState } from "react";
+import { HARDER_QUESTIONS, harderMissedBy, SMALL_MODEL_SCORES } from "@/study/harder";
+import { LETTERS, missedBy, QUESTIONS, SCORES, type Question } from "@/study/study";
 import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
+import { Pill } from "./Pill";
+
+interface QuestionSet {
+  name: string;
+  questions: Question[];
+  models: number;
+  missedBy: (index: number) => string[];
+}
+
+const SETS: QuestionSet[] = [
+  { name: "The study", questions: QUESTIONS, models: SCORES.length, missedBy },
+  {
+    name: "Harder ones",
+    questions: HARDER_QUESTIONS,
+    models: SMALL_MODEL_SCORES.length,
+    missedBy: harderMissedBy,
+  },
+];
 
 /** The questions most models tripped on come first, so the quiz opens with the interesting ones. */
-const ORDER = QUESTIONS.map((_, index) => index).sort(
-  (a, b) => missedBy(b).length - missedBy(a).length,
-);
+const hardestFirst = ({ questions, missedBy }: QuestionSet) =>
+  questions.map((_, index) => index).sort((a, b) => missedBy(b).length - missedBy(a).length);
 
 /** Lets a visitor answer the study's questions and see which models got each one wrong. */
 export function StudyQuiz() {
+  const [set, setSet] = useState(SETS[0]);
+
+  return (
+    <Card aria-label="Try the questions">
+      <h2 className="font-semibold text-ink">Can you beat the models?</h2>
+      <div role="group" aria-label="Which questions to try" className="my-3 flex flex-wrap gap-2">
+        {SETS.map((option) => (
+          <Pill key={option.name} pressed={option === set} onClick={() => setSet(option)}>
+            {option.name}
+          </Pill>
+        ))}
+      </div>
+      <Quiz key={set.name} set={set} />
+    </Card>
+  );
+}
+
+function Quiz({ set }: { set: QuestionSet }) {
+  const order = useMemo(() => hardestFirst(set), [set]);
   const [place, setPlace] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [right, setRight] = useState(0);
-  const index = ORDER[place];
-  const { skill, text, question, options, answer } = QUESTIONS[index];
-  const missed = missedBy(index);
+  const index = order[place];
+  const { skill, text, question, options, answer } = set.questions[index];
+  const missed = set.missedBy(index);
 
   const pick = (letter: string) => {
     if (picked) return;
@@ -25,19 +62,16 @@ export function StudyQuiz() {
     if (letter === answer) setRight((count) => count + 1);
   };
   const next = () => {
-    if (place === ORDER.length - 1) setRight(0);
-    setPlace((place + 1) % ORDER.length);
+    if (place === order.length - 1) setRight(0);
+    setPlace((place + 1) % order.length);
     setPicked(null);
   };
 
   return (
-    <Card aria-label="Try the questions">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold text-ink">Can you beat the models?</h2>
-        <p className="text-sm tabular-nums text-muted">
-          Question {place + 1} of {ORDER.length}, {right} right so far
-        </p>
-      </div>
+    <>
+      <p className="text-sm tabular-nums text-muted">
+        Question {place + 1} of {order.length}, {right} right so far
+      </p>
       <p className="mt-1 text-sm text-muted">
         {skill}. The ones that caught the most models come first.
       </p>
@@ -74,16 +108,16 @@ export function StudyQuiz() {
               ? "Right."
               : `Not quite. The answer is "${options[LETTERS.indexOf(answer)]}".`}{" "}
             {missed.length === 0
-              ? `All ${SCORES.length} models got this one.`
-              : `${missed.length} of ${SCORES.length} models got it wrong: ${missed.join(", ")}.`}
+              ? `All ${set.models} models got this one.`
+              : `${missed.length} of ${set.models} models got it wrong: ${missed.join(", ")}.`}
           </p>
         )}
       </div>
       {picked && (
         <button type="button" onClick={next} className={BUTTON}>
-          {place === ORDER.length - 1 ? "Start again" : "Next question"}
+          {place === order.length - 1 ? "Start again" : "Next question"}
         </button>
       )}
-    </Card>
+    </>
   );
 }

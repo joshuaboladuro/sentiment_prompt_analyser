@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "study": "node scripts/run-study.mjs",
+    "study:harder": "tsx scripts/run-harder-study.ts",
     "eval:backed": "tsx scripts/run-backed-eval.ts",
     "eval:claim": "tsx scripts/run-claim-eval.ts",
     "eval:emotions": "tsx scripts/run-emotion-eval.ts",

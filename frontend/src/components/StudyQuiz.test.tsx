@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { HARDER_QUESTIONS } from "@/study/harder";
 import { QUESTIONS, missedBy } from "@/study/study";
 import { StudyQuiz } from "./StudyQuiz";
 
@@ -48,4 +49,14 @@ test("moves on to another question", () => {
 
   expect(shown().index).not.toBe(first.index);
   expect(screen.getByText(/Question 2 of/)).toBeTruthy();
+});
+
+test("switches to the harder questions and starts the count again", () => {
+  render(<StudyQuiz />);
+  fireEvent.click(screen.getByRole("button", { name: shown().rightOption }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Harder ones" }));
+
+  expect(HARDER_QUESTIONS.some(({ text }) => screen.queryByText(text))).toBe(true);
+  expect(screen.getByText(`Question 1 of ${HARDER_QUESTIONS.length}, 0 right so far`)).toBeTruthy();
 });

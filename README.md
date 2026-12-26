@@ -43,7 +43,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - The Model lab puts one question to up to three models at once, using passages from documents you add. You see the time, the cost and how much of each answer your documents back up.
 - Your documents sit in Postgres with pgvector, which runs inside the browser. Only the few passages a question needs are sent to a model.
 - The Chat tab can score, rewrite, compare and search for you, and shows each step.
-- The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models. You can try them yourself.
+- The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models, and 48 harder ones for small models. You can try them yourself.
 
 There is no account and no tracking of what you type. Only Chat and the Model lab
 send text to a server, and it isn't stored there.
@@ -171,6 +171,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
 | Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
 | Language understanding             | 64 questions on eight skills, put to 20 open and closed models                              | [The language study](#the-language-study)                                                                                                                                                 |
+| Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
 | Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
 | Picking the right tool in the chat | 48 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 85.4% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
@@ -181,7 +182,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first fifteen can be repeated from [`training/`](training), `npm run study`
+The first sixteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -205,7 +206,8 @@ What stood out:
 How far to trust it: this is one run of a small set written for this project,
 so a gap of a few marks can be luck. One small model asked ten times over scored
 anywhere from 42 to 48 ([details](docs/evaluations.md#how-much-of-a-study-score-is-chance)).
-Ten models scored full marks, so the questions are too easy to rank the best ones. The times include
+Ten models scored full marks, so the questions are too easy to rank the best ones, and a
+[harder set](docs/evaluations.md#how-do-small-models-do-on-harder-questions) has been started. The times include
 the gateway and change with how busy each provider is.
 
 The [questions](frontend/src/study/questions.json) and

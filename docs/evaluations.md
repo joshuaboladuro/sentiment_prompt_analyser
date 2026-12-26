@@ -285,6 +285,52 @@ cd frontend
 MODEL_API_URL=http://localhost:8080/v1 npm run eval:repeats -- model-id "Model name" 0.8
 ```
 
+## How do small models do on harder questions?
+
+Ten of the twenty models in the language study got full marks, so it could not tell the best
+apart. This is a second set of 48 questions, six for each of the same eight skills, written
+to be harder. So far it has only been put to eight open models small enough to run on a laptop.
+Each question is asked three times, with a different option first each time, because a
+small model can lean towards one letter.
+
+| Model                                                                              | Download | Answers right | Right in all three orders |
+| ---------------------------------------------------------------------------------- | -------- | ------------- | ------------------------- |
+| [Ministral 3 8B](https://huggingface.co/unsloth/Ministral-3-8B-Instruct-2512-GGUF) | 5.2 GB   | 75.0%         | 30 of 48                  |
+| [Gemma 4 E4B](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF)                  | 5 GB     | 74.3%         | 35 of 48                  |
+| [Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)                       | 2.7 GB   | 72.9%         | 31 of 48                  |
+| [Llama 3.1 8B](https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF)   | 4.9 GB   | 68.8%         | 31 of 48                  |
+| [Gemma 4 E2B](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF)                  | 3.1 GB   | 66.0%         | 26 of 48                  |
+| [Phi-4 mini](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF)              | 2.5 GB   | 63.2%         | 25 of 48                  |
+| [Llama 3.2 3B](https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF)        | 2 GB     | 59.7%         | 24 of 48                  |
+| [Ministral 3 3B](https://huggingface.co/unsloth/Ministral-3-3B-Instruct-2512-GGUF) | 2.1 GB   | 58.3%         | 16 of 48                  |
+
+Guessing would get about 33.3%. Idioms were easy, at 91.0% across the eight models. What is
+left unsaid was hardest at 45.8%, then tone at 50.7% and sarcasm at 52.8%.
+
+Five questions beat every model in every order. All eight took "The instructions were so clear
+that four of us, two of them engineers, needed only an afternoon to put up one shelf" to mean
+the instructions were easy to follow. They also took "I am not angry. I am writing this slowly
+and calmly so that it is quite clear how not angry I am" as calm or confused.
+
+Moving the options was worth doing. The right answer was C in a third of the questions asked, but
+Ministral 3 3B picked C for only 25 of its 144 answers.
+
+How far to trust it: the questions and their answers were written for this project and have
+not been checked by a panel of people, and some dry remarks could be read another way.
+With 48 questions, a gap of a few points between two models can
+be luck. The models were shrunk to 4 bits (Q4_K_M) and run with llama.cpp on two processor cores
+at its default temperature of 0.8, so the full size versions may do better. The larger models in
+the study have not been asked these yet.
+
+The [questions](../frontend/src/study/harder/questions.json) and
+[every answer](../frontend/src/study/harder/results.json) are in the repo. To ask a model on your
+own machine, add it to [`models.json`](../frontend/src/study/harder/models.json) and run:
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run study:harder -- model-id
+```
+
 ## Does a model say when your text has no answer?
 
 The lab tells every model to answer only from the passages, and to say so when they

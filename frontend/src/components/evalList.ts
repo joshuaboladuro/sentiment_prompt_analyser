@@ -7,6 +7,7 @@ import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
 import themes from "@/evals/themes.json";
 import tone from "@/evals/tone.json";
+import toolUse from "@/evals/toolUse.json";
 import calibration from "../../public/models/sentiment/calibration.json";
 import topics from "../../public/models/labels/metrics.json";
 import sentiment from "../../public/models/sentiment/metrics.json";
@@ -22,6 +23,7 @@ import { SentimentCheck } from "./SentimentCheck";
 import { percent } from "./ShareList";
 import { ThemeCheck } from "./ThemeCheck";
 import { ToneCheck } from "./ToneCheck";
+import { ToolUseCheck } from "./ToolUseCheck";
 import { TopicCheck } from "./TopicCheck";
 
 // Kept apart from EvalsView, which is a client component, so the footer can count it on the server.
@@ -97,5 +99,11 @@ export const EVALS = [
     figure: percent(backed.byWords.caught),
     meaning: "caught",
     Detail: BackedCheck,
+  },
+  {
+    name: "Chat tools",
+    figure: percent(toolUse.rightTool),
+    meaning: "right tool",
+    Detail: ToolUseCheck,
   },
 ];

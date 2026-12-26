@@ -21,12 +21,12 @@ export interface SearchHit {
 export async function buildIndex(
   messages: string[],
   embed: Embed,
-  onProgress: (done: number) => void,
+  onProgress?: (done: number) => void,
 ): Promise<SearchIndex> {
   const embeddings: number[][] = [];
   for (let start = 0; start < messages.length; start += CHUNK_SIZE) {
     embeddings.push(...(await embed(messages.slice(start, start + CHUNK_SIZE))));
-    onProgress(embeddings.length);
+    onProgress?.(embeddings.length);
   }
   return { messages, embeddings };
 }

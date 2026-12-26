@@ -27,6 +27,11 @@ const DATE_HEADER_NAMES = new Set([
   "datetime",
 ]);
 
+/** Longer cells are more likely to be a message about a review than a header such as "Review Text". */
+const LONGEST_HEADER_WORDS = 3;
+/** Ids, dates and ratings hold one word a row, so a column of messages has to beat this on average. */
+const MIN_WORDS_A_ROW = 2;
+
 export interface DateColumn {
   /** The header of the column the dates came from. */
   column: string;
@@ -51,27 +56,61 @@ export function messagesFromLines(text: string): string[] {
     .filter(Boolean);
 }
 
+function isDateHeader(name: string): boolean {
+  return DATE_HEADER_NAMES.has(name.toLowerCase().replace(/[ -]/g, "_"));
+}
+
+/** Whether a header mentions messages, as "Review Text", "reviewText" and "customer_comments" do. */
+function mentionsMessages(name: string): boolean {
+  const words =
+    name
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .match(/[a-z]+/g) ?? [];
+  return (
+    words.length <= LONGEST_HEADER_WORDS &&
+    words.some((word) => HEADER_NAMES.has(word) || HEADER_NAMES.has(word.replace(/s$/, "")))
+  );
+}
+
+function countWords(rows: string[][], column: number): number {
+  return rows.reduce((total, row) => total + (row[column]?.match(/\S+/g)?.length ?? 0), 0);
+}
+
+/** The column with the most words, looking first at those whose header mentions messages. */
+function wordiestColumn(header: string[], rows: string[][]): number {
+  const counts = header.map((name, column) => (isDateHeader(name) ? 0 : countWords(rows, column)));
+  const likely = counts.map((count, column) =>
+    mentionsMessages(header[column]) && count > rows.length * MIN_WORDS_A_ROW ? count : 0,
+  );
+  const choices = likely.some(Boolean) ? likely : counts;
+  return choices.indexOf(Math.max(...choices));
+}
+
 /**
  * Reads the messages from a CSV. A real export rarely has them first, so the column whose
- * header has a recognisable name is used wherever it sits. With no such header the first
- * column is read and every row counts as a message. A column of dates is picked up the
- * same way, and so are columns that group the messages, but only beside a named message
- * column, since they all rely on the header row.
+ * header has a recognisable name is used wherever it sits, and failing that the column with
+ * the most words. When nothing in the first row looks like a header, every row counts as a
+ * message. A column of dates and columns that group the messages are picked up too, but only
+ * under a header row, since they rely on it.
  */
 export function messagesFromCsv(text: string): LoadedFile {
-  const rows = parseCsv(text);
+  const rows = parseCsv(text).filter((row) => row.length > 1 || row[0] !== "");
   const header = (rows[0] ?? []).map((name) => name.trim());
-  const named = header.findIndex((name) => HEADER_NAMES.has(name.toLowerCase()));
-  if (named === -1) {
-    const messages = rows.map((row) => row[0].trim()).filter(Boolean);
+  const exact = header.findIndex((name) => HEADER_NAMES.has(name.toLowerCase()));
+  const dated = header.findIndex(isDateHeader);
+  const hasHeader =
+    exact !== -1 || (header.length > 1 && (dated !== -1 || header.some(mentionsMessages)));
+  if (!hasHeader) {
+    const column = wordiestColumn(header, rows);
+    const messages = rows.map((row) => row[column]?.trim() ?? "").filter(Boolean);
     return { messages, column: null, dates: null, groups: [] };
   }
 
-  const kept = rows.slice(1).filter((row) => row[named]?.trim());
+  const body = rows.slice(1);
+  const named = exact === -1 ? wordiestColumn(header, body) : exact;
+  const kept = body.filter((row) => row[named]?.trim());
   const cells = (index: number) => kept.map((row) => (row[index] ?? "").trim());
-  const dated = header.findIndex((name) =>
-    DATE_HEADER_NAMES.has(name.toLowerCase().replace(/[ -]/g, "_")),
-  );
   return {
     messages: cells(named),
     column: header[named],
@@ -107,7 +146,9 @@ export function describeLoad(
 ): string {
   const count = `${messages.length} ${messages.length === 1 ? "message" : "messages"}`;
   if (!fileName.toLowerCase().endsWith(".csv")) return `Read ${count} from ${fileName}.`;
-  const read = `Read ${count} from the ${column ?? "first"} column of ${fileName}`;
+  const read = column
+    ? `Read ${count} from the ${column} column of ${fileName}`
+    : `Read ${count} from the column with the most words in ${fileName}`;
   const split =
     groups.length > 0
       ? ` The results can be split by ${EITHER.format(groups.map((group) => group.column))}.`

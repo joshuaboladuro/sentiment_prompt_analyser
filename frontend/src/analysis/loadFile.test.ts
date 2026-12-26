@@ -36,6 +36,45 @@ test("keeps the first CSV row when no header is recognised", () => {
   });
 });
 
+test.each([
+  ["Review ID,Review Title,Review Text", "71,Never again,It broke on the first day", "Review Text"],
+  ["reviewerID,summary,reviewText", "A2,Broken,It broke on the first day", "reviewText"],
+  ["Timestamp,How was your visit?", "2026-10-05,It broke on the first day", "How was your visit?"],
+  ["review_id,Product Description", "71,It broke on the first day", "Product Description"],
+])("finds the messages under the headers %s", (header, row, column) => {
+  const loaded = messagesFromCsv(`${header}\n${row}\n`);
+
+  expect(loaded.column).toBe(column);
+  expect(loaded.messages).toEqual(["It broke on the first day"]);
+});
+
+test("reads the column with the most words when there is no header", () => {
+  const csv = "1,Loved it so much,5\n2,My comment is that it never worked,1\n";
+
+  expect(messagesFromCsv(csv)).toEqual({
+    messages: ["Loved it so much", "My comment is that it never worked"],
+    column: null,
+    dates: null,
+    groups: [],
+  });
+});
+
+test("never takes the dates for the messages, however short those are", () => {
+  expect(messagesFromCsv("Date,Verdict\n2026-10-05 09:12,Awful\n").messages).toEqual(["Awful"]);
+});
+
+test("counts a short first row as a message when the file has one column", () => {
+  expect(messagesFromCsv("Good feedback\nNever again\n").messages).toHaveLength(2);
+});
+
+test("finds the header under a blank line", () => {
+  expect(messagesFromCsv("\nid,review\n1,Loved it\n").column).toBe("review");
+});
+
+test("reads nothing from an empty CSV", () => {
+  expect(messagesFromCsv("").messages).toEqual([]);
+});
+
 test("reads a CSV file and keeps each cell on one line", async () => {
   const file = new File(['review\n"Loved it,\ntruly"\nNever again\n'], "Reviews.CSV");
 
@@ -94,7 +133,7 @@ test("says which column of which file the messages came from", () => {
   ).toBe("Read 2 messages from the review column of reviews.csv.");
   expect(
     describeLoad("export.csv", { messages: ["a"], column: null, dates: null, groups: [] }),
-  ).toBe("Read 1 message from the first column of export.csv.");
+  ).toBe("Read 1 message from the column with the most words in export.csv.");
   expect(describeLoad("notes.txt", { messages: two, column: null, dates: null, groups: [] })).toBe(
     "Read 2 messages from notes.txt.",
   );

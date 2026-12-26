@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .breakdown import break_down, summarise_groups
 from .files import Loaded, neutralise_formula, read_file, write_csv
+from .language import LanguageCheck
 from .markdown import markdown_report
 from .models import Embedder, Emotion, EmotionHead, SentimentModel
 from .report import CSV_HEADER, Scored, kept_column_name, summarise, summarise_themes, to_row
@@ -74,6 +75,7 @@ def score(
 ) -> tuple[list[Scored], list[list[int]] | None]:
     """Score every message, and group them into themes when asked to."""
     sentiment = SentimentModel(models_dir)
+    language = LanguageCheck(models_dir)
     emotions: list[Emotion | None] = [None] * len(texts)
     themes = None
     if with_emotions or with_themes:
@@ -86,7 +88,7 @@ def score(
             themes = find_themes(embeddings)
 
     results = [
-        Scored(text, sentiment.score(text), emotion)
+        Scored(text, sentiment.score(text), emotion, language.looks_foreign(text))
         for text, emotion in zip(texts, emotions, strict=True)
     ]
     return results, themes
@@ -156,6 +158,8 @@ def print_one(result: Scored) -> None:
         print(f"{label:<9}{percent:>6}%")
     if result.emotion:
         print(f"{'emotion':<9}{result.emotion.label} {result.emotion.score * 100:.1f}%")
+    if result.foreign:
+        print("\nThis may not be in English, where the scores are close to a guess.")
 
 
 if __name__ == "__main__":

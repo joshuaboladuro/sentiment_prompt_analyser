@@ -195,3 +195,20 @@ test("runs no more tools at once than the route takes back", async () => {
   expect(run.runTool).toHaveBeenCalledTimes(MAX_BLOCKS_PER_MESSAGE);
   expect(() => parseMessages({ messages: sent[1] })).not.toThrow();
 });
+
+test("measures a rewrite that the answer gives in other words than the model compared", async () => {
+  const input = { before: "You are late.", after: "Are you running late?" };
+  const { send } = scripted(
+    turn([{ type: "tool_use", id: "call_1", name: "compare", input }], "tool_use"),
+    turn([{ type: "text", text: 'Try "Is everything all right?"' }], "end_turn"),
+  );
+  const run = hooks(send);
+
+  await runAgent('Make this kinder: "You are late."', run);
+
+  expect(run.runTool).toHaveBeenLastCalledWith("compare", {
+    before: "You are late.",
+    after: "Is everything all right?",
+  });
+  expect(send).toHaveBeenCalledTimes(2);
+});

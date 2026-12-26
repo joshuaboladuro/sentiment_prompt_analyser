@@ -1,6 +1,7 @@
 import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_STEPS, MAX_TEXT_LENGTH } from "./limits";
 import type { AgentMessage, Block, ToolResultBlock, ToolUseBlock } from "./messages";
 import type { AgentResponse, RestingReason } from "./protocol";
+import { comparisonToMake } from "./rewriteCheck";
 
 export type AgentEvent =
   | { type: "tool-started"; id: string; name: string; input: Record<string, unknown> }
@@ -11,6 +12,9 @@ export type Outcome =
   | { status: "answered"; text: string }
   | { status: "resting"; reason: RestingReason }
   | { status: "failed"; message: string };
+
+/** The step that measures a rewrite the model gave in its answer without measuring it. */
+export const ANSWER_CHECK_ID = "answer-check";
 
 /** An earlier request and its answer, sent along so a follow up question makes sense. */
 export interface Exchange {
@@ -64,9 +68,18 @@ export async function runAgent(
     );
   }
 
+  const steps: Pick<ToolUseBlock, "name" | "input">[] = [];
+  async function runStep(id: string, name: string, input: Record<string, unknown>) {
+    steps.push({ name, input });
+    onEvent({ type: "tool-started", id, name, input });
+    const output = await runTool(name, input);
+    onEvent({ type: "tool-finished", id, output });
+    return output;
+  }
+
   // A follow up starts with two extra messages, so it reaches the route's limit a step sooner.
-  let steps = 0;
-  for (; steps < MAX_STEPS && messages.length <= MAX_MESSAGES; steps++) {
+  let turns = 0;
+  for (; turns < MAX_STEPS && messages.length <= MAX_MESSAGES; turns++) {
     const turn = await send(messages);
     if (turn.status === "resting") return turn;
     if (turn.status === "invalid") return { status: "failed", message: turn.message };
@@ -77,17 +90,21 @@ export async function runAgent(
     const calls = content.filter(isToolUse);
     if (turn.stopReason !== "tool_use" || calls.length === 0) {
       const text = textOf(turn.content);
-      return text
-        ? { status: "answered", text }
-        : { status: "failed", message: "The model did not give an answer. Try asking again." };
+      if (!text) {
+        return { status: "failed", message: "The model did not give an answer. Try asking again." };
+      }
+      const unmeasured = comparisonToMake(prompt, steps, text);
+      if (unmeasured) await runStep(ANSWER_CHECK_ID, "compare", unmeasured);
+      return { status: "answered", text };
     }
 
     const results: ToolResultBlock[] = [];
     for (const { id, name, input } of calls) {
-      onEvent({ type: "tool-started", id, name, input });
-      const output = await runTool(name, input);
-      onEvent({ type: "tool-finished", id, output });
-      results.push({ type: "tool_result", tool_use_id: id, content: output });
+      results.push({
+        type: "tool_result",
+        tool_use_id: id,
+        content: await runStep(id, name, input),
+      });
     }
     messages.push(
       { role: "assistant", content: replayable(content) },
@@ -97,6 +114,6 @@ export async function runAgent(
 
   return {
     status: "failed",
-    message: `Stopped after ${steps} steps without a final answer. Try a narrower request.`,
+    message: `Stopped after ${turns} steps without a final answer. Try a narrower request.`,
   };
 }

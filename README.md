@@ -29,6 +29,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
 - The strongest of 28 emotions, and intent, topic and tone if you ask for them.
+- A warning when a message does not look like English, which is the only language the model learned.
 - Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
 **Score a lot of messages**
@@ -43,7 +44,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - The Model lab puts one question to up to three models at once, using passages from documents you add. You see the time, the cost and how much of each answer your documents back up.
 - Your documents sit in Postgres with pgvector, which runs inside the browser. Only the few passages a question needs are sent to a model.
 - The Chat tab can score, rewrite, compare and search for you, and shows each step.
-- The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models. You can try them yourself.
+- The Study tab has 64 questions on sarcasm, idioms and what is left unsaid, answered by twenty models, and 48 harder ones for small models. You can try them yourself.
 
 There is no account and no tracking of what you type. Only Chat and the Model lab
 send text to a server, and it isn't stored there.
@@ -148,9 +149,11 @@ a different model, and its scores are not calibrated.
 ![The model figures with a bar for each level of confidence showing how often the label was right, beside a line for what the model claimed](docs/screenshots/confidence.png)
 
 It was trained on English tweets, so it is at its best on short, informal
-English and can miss sarcasm. Scores for other languages are not reliable: an
+English and can miss sarcasm. In other languages it is close to guessing: 36.2%
+right on French tweets, against 70.8% on a matching set of English ones. An
 angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
-out 91.5% neutral.
+out 91.5% neutral, so the page warns you when a message looks like another
+language.
 
 ## Evaluations
 
@@ -163,6 +166,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sentiment                          | 12,284 public test tweets the model never saw                                               | 68.3% accuracy, 69.3% macro recall                                                                                                                                                        |
 | Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                       | Average gap cut from 13.9 points to 4.1                                                                                                                                                   |
+| Noticing another language          | 136,423 phrases in 50 languages, and 11,826 English tweets                                  | 99.3% noticed, and 0.6% of the English tweets wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english))                                         |
 | Emotions                           | 5,427 public comments labelled by people                                                    | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                                                     |
 | Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                 | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |
 | Tone                               | 1,792 public comments that people marked as angry, excited or neutral                       | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))                                         |
@@ -171,16 +175,18 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Same point                         | 5,000 public pairs, each a paraphrase or an opposite                                        | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite))                            |
 | Themes                             | 200 batches of public questions that people sorted into topics                              | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                                                      |
 | Language understanding             | 64 questions on eight skills, put to 20 open and closed models                              | [The language study](#the-language-study)                                                                                                                                                 |
+| Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
 | Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
 | Picking the right tool in the chat | 48 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 85.4% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
+| Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                              | 87.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
 | Spotting a made up sentence        | 5,470 sentences from 875 answers, marked by people                                          | 56.4% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
 | Answers from your text             | Each sentence of a Model lab answer against the passages it was given                       | Shown on every answer                                                                                                                                                                     |
 | Made up citations                  | Citations to a passage that was never given                                                 | Pointed out on the answer                                                                                                                                                                 |
-| Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite                                                                                                                                                                    |
+| Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first fourteen can be repeated from [`training/`](training), `npm run study`
+The first sixteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).
@@ -204,7 +210,8 @@ What stood out:
 How far to trust it: this is one run of a small set written for this project,
 so a gap of a few marks can be luck. One small model asked ten times over scored
 anywhere from 42 to 48 ([details](docs/evaluations.md#how-much-of-a-study-score-is-chance)).
-Ten models scored full marks, so the questions are too easy to rank the best ones. The times include
+Ten models scored full marks, so the questions are too easy to rank the best ones, and a
+[harder set](docs/evaluations.md#how-do-small-models-do-on-harder-questions) has been started. The times include
 the gateway and change with how busy each provider is.
 
 The [questions](frontend/src/study/questions.json) and

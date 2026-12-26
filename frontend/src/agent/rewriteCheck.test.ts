@@ -1,0 +1,45 @@
+import { expect, test } from "vitest";
+import { comparisonToMake, givesText, swappedRewrite } from "./rewriteCheck";
+
+const PROMPT = 'Make this kinder: "You are late."';
+const compare = (after: string) => ({ name: "compare", input: { before: "You are late.", after } });
+
+test("finds a text in an answer whatever its quote marks and styling", () => {
+  const rewrite = "It’s late. Could you hurry?";
+
+  expect(givesText('Try this:\n\n**"It\'s late, could you hurry?"**', rewrite)).toBe(true);
+  expect(givesText("Try this: It’s a bit late. Could you hurry?", rewrite)).toBe(false);
+});
+
+test("names the measured rewrite when the answer offers another wording", () => {
+  const steps = [compare("Are you running late?"), compare("Is everything all right?")];
+
+  const swapped = swappedRewrite(PROMPT, steps, 'Try "Did the bus let you down?"');
+
+  expect(swapped?.after).toBe("Is everything all right?");
+  expect(swappedRewrite(PROMPT, steps, 'Try "Are you running late?"')).toBeNull();
+});
+
+test("says nothing when both versions came from the visitor", () => {
+  const prompt = 'Is "Are you running late?" better than "You are late."?';
+
+  expect(swappedRewrite(prompt, [compare("Are you running late?")], "The first one.")).toBeNull();
+});
+
+test("says nothing when no rewrite was compared", () => {
+  const steps = [{ name: "classify", input: { text: "You are late." } }];
+
+  expect(swappedRewrite(PROMPT, steps, "It is negative.")).toBeNull();
+});
+
+test("measures the rewrite in the answer against the original", () => {
+  const steps = [compare("Are you running late?")];
+  const answer = 'A "kinder" version of "You are late." is **"Did the bus let you down?"**';
+
+  expect(comparisonToMake(PROMPT, steps, answer)).toEqual({
+    before: "You are late.",
+    after: "Did the bus let you down?",
+  });
+  expect(comparisonToMake(PROMPT, steps, "Ask about the bus instead.")).toBeNull();
+  expect(comparisonToMake(PROMPT, steps, 'Try "Are you running late?"')).toBeNull();
+});

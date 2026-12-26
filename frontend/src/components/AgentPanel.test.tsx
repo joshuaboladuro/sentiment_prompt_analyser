@@ -299,3 +299,28 @@ test("shows a comparison with the original first, however the model wrote it", a
   const drawn = await within(step).findByText("After");
   expect(drawn.parentElement?.textContent).toBe("AfterPositive 5.0%Neutral 15.0%Negative 80.0%");
 });
+
+test("measures the rewrite in the answer when the model changed it, and says so", async () => {
+  const compared: AgentResponse = {
+    status: "ok",
+    content: [
+      {
+        type: "tool_use",
+        id: "call_1",
+        name: "compare",
+        input: { before: "You are late.", after: "Are you running late?" },
+      },
+    ],
+    stopReason: "tool_use",
+    visitorCallsLeft: 29,
+  };
+  stubRoute({ status: "ready" }, compared, answer('Try "Is everything all right?"', 28));
+  renderPanel();
+  await screen.findByRole("button", { name: "Ask" });
+
+  askFor('Make this kinder: "You are late."');
+
+  expect(await screen.findByText("Different wording:")).toBeTruthy();
+  const step = screen.getByText("Measured the version in the answer").closest("details");
+  expect(step?.textContent).toContain("Is everything all right?");
+});

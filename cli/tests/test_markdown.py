@@ -90,3 +90,13 @@ def test_keeps_a_message_with_a_line_break_or_a_pipe_on_one_line() -> None:
     report = markdown_report([scored("Late | again\nand again", 0.02, 0.95)], None)
 
     assert '1. "Late \\| again and again" (negative 95.0%)' in report
+
+
+def test_says_how_many_messages_may_not_be_in_english() -> None:
+    foreign = Scored("Llegó tarde", {"positive": 0.04, "neutral": 0.92, "negative": 0.04}, None, True)
+
+    report = markdown_report([*RESULTS, foreign], None)
+
+    assert (
+        "\n\n1 of 5 may not be in English, where the scores are close to a guess.\n\n## Split" in report
+    )

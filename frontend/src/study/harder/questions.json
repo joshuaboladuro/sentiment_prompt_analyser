@@ -1,0 +1,370 @@
+[
+  {
+    "skill": "Sarcasm",
+    "text": "My flatmate did the washing up again. That makes twice since August.",
+    "question": "What does the writer think of how often the flatmate washes up?",
+    "options": ["It is not nearly enough", "It is about right", "It is too much"],
+    "answer": "A"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "I was dreading another so-called upgrade, but credit where it is due, this one saved me an hour today.",
+    "question": "What does the writer think of this upgrade?",
+    "options": ["It was a waste of time", "It was useful", "It was no different"],
+    "answer": "B"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "I have no notes. Truly. I put the pen down after the first slide, when it was clear there would be nothing to write.",
+    "question": "What did the writer think of the talk?",
+    "options": ["It was perfect", "It went too fast to follow", "It said nothing worth keeping"],
+    "answer": "C"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "The instructions were so clear that four of us, two of them engineers, needed only an afternoon to put up one shelf.",
+    "question": "What does the writer think of the instructions?",
+    "options": [
+      "They were easy to follow",
+      "They were hard to follow",
+      "They were written for engineers"
+    ],
+    "answer": "B"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "You should try the soup. It will make you grateful for every other soup you have ever had.",
+    "question": "What does the writer think of the soup?",
+    "options": ["It is the best they have had", "It is much like any other", "It is bad"],
+    "answer": "C"
+  },
+  {
+    "skill": "Sarcasm",
+    "text": "People kept telling me she was a genius and I rolled my eyes. Then I heard her play, and I owe those people an apology.",
+    "question": "What does the writer think of her now?",
+    "options": ["She is as good as people said", "She is overrated", "She should apologise"],
+    "answer": "A"
+  },
+  {
+    "skill": "Negation",
+    "text": "I would not say that nobody complained.",
+    "question": "What is the writer suggesting?",
+    "options": ["Nobody complained", "Somebody complained", "The writer complained"],
+    "answer": "B"
+  },
+  {
+    "skill": "Negation",
+    "text": "None of the parcels that arrived late were undamaged.",
+    "question": "A parcel arrived late. What state was it in?",
+    "options": ["Undamaged", "It is impossible to say", "Damaged"],
+    "answer": "C"
+  },
+  {
+    "skill": "Negation",
+    "text": "The clinic does not open on a Monday unless it was closed the Friday before. It was open last Friday.",
+    "question": "Is the clinic open this Monday?",
+    "options": ["No", "Yes", "It is impossible to say"],
+    "answer": "A"
+  },
+  {
+    "skill": "Negation",
+    "text": "Not everyone who failed to reply was uninterested.",
+    "question": "What must be true?",
+    "options": [
+      "At least one person who did not reply was interested",
+      "Nobody who did not reply was interested",
+      "Everyone who did not reply was interested"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Negation",
+    "text": "Few of the reviewers had nothing bad to say.",
+    "question": "What did most of the reviewers do?",
+    "options": ["Said nothing bad", "Said nothing at all", "Said something bad"],
+    "answer": "C"
+  },
+  {
+    "skill": "Negation",
+    "text": "It would be wrong to deny that the delay was not our fault.",
+    "question": "What does the writer say about the delay?",
+    "options": ["It was their fault", "It was not their fault", "There was no delay"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "The council has kicked the new cycle lane into the long grass.",
+    "question": "What has happened to the cycle lane plan?",
+    "options": ["It has been moved to a field", "It has been approved", "It has been put off"],
+    "answer": "C"
+  },
+  {
+    "skill": "Idiom",
+    "text": "She damned the proposal with faint praise.",
+    "question": "What did her words show?",
+    "options": ["She did not think much of it", "She liked it a little", "She swore about it"],
+    "answer": "A"
+  },
+  {
+    "skill": "Idiom",
+    "text": "By the time they changed the passwords, the horse had bolted.",
+    "question": "What does this say about changing the passwords?",
+    "options": ["It was done quickly", "It came too late to help", "It frightened somebody off"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "His apology cut no ice with the neighbours.",
+    "question": "How did the neighbours take the apology?",
+    "options": ["It calmed them down", "It did not win them over", "They thought it was cold"],
+    "answer": "B"
+  },
+  {
+    "skill": "Idiom",
+    "text": "We literally missed the boat, so we sat on the pier for two hours until the next one.",
+    "question": "What did they miss?",
+    "options": ["A ferry", "A business opportunity", "The point of a joke"],
+    "answer": "A"
+  },
+  {
+    "skill": "Idiom",
+    "text": "Moving Tom from the audit to the budget would be robbing Peter to pay Paul.",
+    "question": "What is wrong with moving Tom?",
+    "options": [
+      "It would cost too much money",
+      "It would be against the rules",
+      "It fixes one problem by causing another"
+    ],
+    "answer": "C"
+  },
+  {
+    "skill": "Reference",
+    "text": "The plumber rang the landlord twice about the leak, but he never picked up.",
+    "question": "Who never picked up?",
+    "options": ["The landlord", "The plumber", "The tenant"],
+    "answer": "A"
+  },
+  {
+    "skill": "Reference",
+    "text": "Sadia gave the drill back to Meg once she noticed that her own had been in the shed all along.",
+    "question": "Whose drill was in the shed?",
+    "options": ["Meg's", "Nobody's", "Sadia's"],
+    "answer": "C"
+  },
+  {
+    "skill": "Reference",
+    "text": "The chairs would not slide under the tables until we had sawn an inch off them.",
+    "question": "What was cut?",
+    "options": ["The tables", "The chairs", "The floor"],
+    "answer": "B"
+  },
+  {
+    "skill": "Reference",
+    "text": "Of the two flats, the one with the balcony cost more, so we took the other and spent the difference on a sofa.",
+    "question": "Which flat did they take?",
+    "options": ["The one with a balcony", "Neither of them", "The one without a balcony"],
+    "answer": "C"
+  },
+  {
+    "skill": "Reference",
+    "text": "Nia told Jo that she would have to find somewhere else to live, because she was selling the flat Jo rented from her.",
+    "question": "Who has to find somewhere else to live?",
+    "options": ["Jo", "Nia", "Both of them"],
+    "answer": "A"
+  },
+  {
+    "skill": "Reference",
+    "text": "The jug landed on the glass shelf and it shattered, but the jug only lost its handle.",
+    "question": "What shattered?",
+    "options": ["The jug", "The shelf", "The handle"],
+    "answer": "B"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Did you read my essay and my poem? I really enjoyed the poem.",
+    "question": "What does the reply suggest about the essay?",
+    "options": ["It was even better", "It was not as good", "It was too short"],
+    "answer": "B"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "The whole of the job reference read: Mr Hale was always on time and has very neat handwriting.",
+    "question": "What does the reference suggest about Mr Hale?",
+    "options": [
+      "He was not very good at the job",
+      "He was an outstanding worker",
+      "He was often late"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "I used to think our lift was slow. Then I started work at the new office.",
+    "question": "What does the writer suggest about the lift at the new office?",
+    "options": ["It is faster", "There is no lift", "It is even slower"],
+    "answer": "C"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Has anyone fed the cat? Well, there is an empty bowl and a very smug cat.",
+    "question": "What is the reply suggesting?",
+    "options": [
+      "The cat is probably hungry",
+      "The cat has gone missing",
+      "The cat has probably been fed"
+    ],
+    "answer": "C"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "Kim forgot her passport again.",
+    "question": "What must be true?",
+    "options": [
+      "Kim has never forgotten it before",
+      "Kim has forgotten it before",
+      "Kim missed her flight"
+    ],
+    "answer": "B"
+  },
+  {
+    "skill": "Implied meaning",
+    "text": "If you had asked me before you signed, I would have told you about the damp.",
+    "question": "What happened?",
+    "options": [
+      "They signed without asking",
+      "They asked and then signed",
+      "They asked and did not sign"
+    ],
+    "answer": "A"
+  },
+  {
+    "skill": "Word sense",
+    "text": "Leaving her name off the list was an oversight, and we are sorry.",
+    "question": "What does oversight mean here?",
+    "options": ["Supervision", "A decision", "A mistake"],
+    "answer": "C"
+  },
+  {
+    "skill": "Word sense",
+    "text": "The board has oversight of the budget, so nothing is spent without its say.",
+    "question": "What does oversight mean here?",
+    "options": ["A mistake", "Supervision", "A shortage"],
+    "answer": "B"
+  },
+  {
+    "skill": "Word sense",
+    "text": "After the fire, only the chimney was left.",
+    "question": "What happened to the chimney?",
+    "options": ["It remained", "It was removed", "It fell to the left"],
+    "answer": "A"
+  },
+  {
+    "skill": "Word sense",
+    "text": "He seeded the grapes before putting them in the salad.",
+    "question": "What did he do to the grapes?",
+    "options": ["Took the seeds out", "Put seeds in", "Planted them"],
+    "answer": "A"
+  },
+  {
+    "skill": "Word sense",
+    "text": "They moved the meeting forward by two hours. I turned up at the old time and everyone had gone home.",
+    "question": "When did the meeting take place?",
+    "options": [
+      "Later than first planned",
+      "Earlier than first planned",
+      "At the time first planned"
+    ],
+    "answer": "B"
+  },
+  {
+    "skill": "Word sense",
+    "text": "She cleaved to the plan even when everyone told her to drop it.",
+    "question": "What did she do with the plan?",
+    "options": ["Split it in two", "Gave it up", "Stuck to it"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "I would buy it again tomorrow, which is annoying after a month of telling everyone how much I hate the app.",
+    "question": "What does the writer think of the product overall?",
+    "options": ["It is worth having", "It is not worth having", "They have not used it"],
+    "answer": "A"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "The surgery went perfectly. I only wish someone had come out to tell my wife before midnight.",
+    "question": "What is the complaint about?",
+    "options": ["The surgery", "Keeping the family informed", "The recovery"],
+    "answer": "B"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "Every job on the list was ticked off. I have never been so disappointed by a finished list.",
+    "question": "What does the writer think of the work?",
+    "options": ["It was done well", "It was never done", "It was done, but badly"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "I cried at my leaving party, then sang the whole way home.",
+    "question": "How did the writer feel about leaving?",
+    "options": ["Only sad", "Not bothered", "Both sad and glad"],
+    "answer": "C"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "It is the second best curry in town, and it is only second because my mum lives here.",
+    "question": "What does the writer think of the curry?",
+    "options": ["It is excellent", "It is disappointing", "It is better than their mum's"],
+    "answer": "A"
+  },
+  {
+    "skill": "Mixed feelings",
+    "text": "My son adores this drum. I have hidden the sticks twice.",
+    "question": "Who likes the drum?",
+    "options": ["Both of them", "The son but not the writer", "The writer but not the son"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "Do let me know if there is any part of the word no that I can explain further.",
+    "question": "What is the tone?",
+    "options": ["Helpful", "Sharp", "Apologetic"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "Look at you with your own desk. I am so proud I could burst, and if you tell anyone I said so I will deny it.",
+    "question": "What is the tone?",
+    "options": ["Resentful", "Formal", "Affectionate"],
+    "answer": "C"
+  },
+  {
+    "skill": "Tone",
+    "text": "His boots are still by the back door. Nobody wants to be the one to move them.",
+    "question": "What is the most likely tone?",
+    "options": ["Mournful", "Impatient", "Amused"],
+    "answer": "A"
+  },
+  {
+    "skill": "Tone",
+    "text": "Oh, you finished the milk. No, no, I take my tea black now. As of this morning.",
+    "question": "What is the most likely tone?",
+    "options": ["Grateful", "Put out", "Excited"],
+    "answer": "B"
+  },
+  {
+    "skill": "Tone",
+    "text": "Congratulations on the promotion. I suppose somebody had to get it.",
+    "question": "What is the tone?",
+    "options": ["Grudging", "Delighted", "Nervous"],
+    "answer": "A"
+  },
+  {
+    "skill": "Tone",
+    "text": "I am not angry. I am writing this slowly and calmly so that it is quite clear how not angry I am.",
+    "question": "What is the tone?",
+    "options": ["Calm", "Confused", "Angry"],
+    "answer": "C"
+  }
+]

@@ -5,9 +5,10 @@ import { useState } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import { compareScores, describeChange } from "@/analysis/compare";
 import type { LabelGroup } from "@/analysis/labels";
+import { looksForeign } from "@/analysis/language";
 import { describeNegation } from "@/analysis/negation";
 import { formatPoints, formatTenths } from "@/analysis/percent";
-import type { Scores } from "@/analysis/types";
+import type { Scores, SentimentResult } from "@/analysis/types";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
 import { useSameClaim } from "@/analysis/useSameClaim";
 import { useSimilarity } from "@/analysis/useSimilarity";
@@ -17,6 +18,7 @@ import { ClaimCheck } from "./ClaimCheck";
 import { EXAMPLE_PAIR } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
+import { LanguageNote } from "./LanguageNote";
 import { Meter } from "./Meter";
 import { ResultCard } from "./ResultCard";
 import { Section } from "./Section";
@@ -53,11 +55,11 @@ export function ComparePanel({ classify, embed, shareLabels, labelStatus }: Prop
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <Card className="space-y-6">
           <CompareInput name="First version" value={first} onChange={setFirst} />
-          {firstResult && <ResultCard result={firstResult} />}
+          {firstResult && <Version result={firstResult} />}
         </Card>
         <Card className="space-y-6">
           <CompareInput name="Second version" value={second} onChange={setSecond} />
-          {secondResult && <ResultCard result={secondResult} />}
+          {secondResult && <Version result={secondResult} />}
         </Card>
       </div>
       <div className="flex justify-center gap-2">
@@ -123,6 +125,15 @@ function CompareInput({ name, value, onChange }: InputProps) {
         className="mt-2 w-full resize-none bg-transparent text-lg leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
     </label>
+  );
+}
+
+function Version({ result }: { result: SentimentResult }) {
+  return (
+    <>
+      <ResultCard result={result} />
+      <LanguageNote foreign={Number(looksForeign(result.text))} total={1} />
+    </>
   );
 }
 

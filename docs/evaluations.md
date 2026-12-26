@@ -3,6 +3,52 @@
 The results are summed up in the [README](../README.md#evaluations). This page has
 the method behind most of them and what they got wrong.
 
+## Does it notice when a message is not in English?
+
+The sentiment model learned from English tweets only. To see what that costs, this
+scores tweets that people labelled in eight languages, from
+[XLM-T](https://github.com/cardiffnlp/xlm-t). There are 870 of each, with as many
+positive as neutral and negative, so a guess would be right 33.3% of the time.
+
+| Language   | Right sentiment | Gets the warning |
+| ---------- | --------------- | ---------------- |
+| English    | 70.8%           | 0.6%             |
+| Hindi      | 50.0%           | 58.2%            |
+| German     | 45.9%           | 91.4%            |
+| French     | 36.2%           | 96.7%            |
+| Italian    | 35.9%           | 98.2%            |
+| Spanish    | 35.3%           | 99.4%            |
+| Portuguese | 34.5%           | 98.6%            |
+| Arabic     | 33.6%           | 99.9%            |
+
+So the page now warns you when a message is probably in another language. The
+check is a logistic regression over words and groups of up to three letters. Its
+weights are 11 KB, and a message mostly in another alphabet needs no model at all.
+
+| Texts                                                                                                                    | Checked | Got the warning |
+| ------------------------------------------------------------------------------------------------------------------------ | ------- | --------------- |
+| Phrases in 50 other languages, from [MASSIVE](https://github.com/alexa/massive) (CC BY 4.0)                              | 136,423 | 99.3%           |
+| Longer texts in 19 other languages, from a [public set](https://huggingface.co/datasets/papluca/language-identification) | 9,395   | 98.9%           |
+| The same phrases in English                                                                                              | 2,628   | 0.2%            |
+| English test tweets from TweetEval                                                                                       | 11,826  | 0.6%            |
+
+It trained on the training parts of MASSIVE and TweetEval. I set how sure it has
+to be on short pieces of the validation tweets, allowing one false warning in 200.
+The figures for other languages are averages, with each language counting the same.
+
+How far to trust it: the longer texts and the XLM-T tweets come from places it
+never trained on, and Dutch did worst in the first at 93.9%. The Hindi tweets are
+mostly typed in English letters with English words mixed in, and it misses a lot
+of those. The English tweets it wrongly questions are often lists of names.
+Messages under four words are left alone, unless they are in another alphabet, so
+"Merci beaucoup" gets no warning.
+
+```bash
+cd training
+python train_language_model.py --save
+python evaluate_languages.py --save
+```
+
 ## Do people see the same emotion?
 
 The page names the strongest emotion that reaches its threshold and beats the
@@ -285,6 +331,52 @@ cd frontend
 MODEL_API_URL=http://localhost:8080/v1 npm run eval:repeats -- model-id "Model name" 0.8
 ```
 
+## How do small models do on harder questions?
+
+Ten of the twenty models in the language study got full marks, so it could not tell the best
+apart. This is a second set of 48 questions, six for each of the same eight skills, written
+to be harder. So far it has only been put to eight open models small enough to run on a laptop.
+Each question is asked three times, with a different option first each time, because a
+small model can lean towards one letter.
+
+| Model                                                                              | Download | Answers right | Right in all three orders |
+| ---------------------------------------------------------------------------------- | -------- | ------------- | ------------------------- |
+| [Ministral 3 8B](https://huggingface.co/unsloth/Ministral-3-8B-Instruct-2512-GGUF) | 5.2 GB   | 75.0%         | 30 of 48                  |
+| [Gemma 4 E4B](https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF)                  | 5 GB     | 74.3%         | 35 of 48                  |
+| [Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)                       | 2.7 GB   | 72.9%         | 31 of 48                  |
+| [Llama 3.1 8B](https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF)   | 4.9 GB   | 68.8%         | 31 of 48                  |
+| [Gemma 4 E2B](https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF)                  | 3.1 GB   | 66.0%         | 26 of 48                  |
+| [Phi-4 mini](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF)              | 2.5 GB   | 63.2%         | 25 of 48                  |
+| [Llama 3.2 3B](https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF)        | 2 GB     | 59.7%         | 24 of 48                  |
+| [Ministral 3 3B](https://huggingface.co/unsloth/Ministral-3-3B-Instruct-2512-GGUF) | 2.1 GB   | 58.3%         | 16 of 48                  |
+
+Guessing would get about 33.3%. Idioms were easy, at 91.0% across the eight models. What is
+left unsaid was hardest at 45.8%, then tone at 50.7% and sarcasm at 52.8%.
+
+Five questions beat every model in every order. All eight took "The instructions were so clear
+that four of us, two of them engineers, needed only an afternoon to put up one shelf" to mean
+the instructions were easy to follow. They also took "I am not angry. I am writing this slowly
+and calmly so that it is quite clear how not angry I am" as calm or confused.
+
+Moving the options was worth doing. The right answer was C in a third of the questions asked, but
+Ministral 3 3B picked C for only 25 of its 144 answers.
+
+How far to trust it: the questions and their answers were written for this project and have
+not been checked by a panel of people, and some dry remarks could be read another way.
+With 48 questions, a gap of a few points between two models can
+be luck. The models were shrunk to 4 bits (Q4_K_M) and run with llama.cpp on two processor cores
+at its default temperature of 0.8, so the full size versions may do better. The larger models in
+the study have not been asked these yet.
+
+The [questions](../frontend/src/study/harder/questions.json) and
+[every answer](../frontend/src/study/harder/results.json) are in the repo. To ask a model on your
+own machine, add it to [`models.json`](../frontend/src/study/harder/models.json) and run:
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run study:harder -- model-id
+```
+
 ## Does a model say when your text has no answer?
 
 The lab tells every model to answer only from the passages, and to say so when they
@@ -361,6 +453,49 @@ negative" and quoted 5.6% neutral as the reason.
 ```bash
 cd frontend
 MODEL_API_URL=http://localhost:8080/v1 npm run eval:tools -- model-id "Model name"
+```
+
+## Is a kinder rewrite really kinder, and still the same message?
+
+This asks the chat to make 40 negative Reddit comments sound kinder without losing
+the point. People had marked them only as disappointed or only as annoyed, in the test part of
+[GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions),
+and the app reads each as more than half negative. The rewrite in the answer is then
+measured with the app's own models.
+
+| 40 rewrites                        | Result               |
+| ---------------------------------- | -------------------- |
+| Read as less negative              | 87.5%                |
+| Average negative share             | 80.3%, down to 37.6% |
+| Passed the same point check        | 25.0%                |
+| Less negative and passed the check | 17.5%                |
+| Average closeness in meaning       | 0.624                |
+| Worded again after being measured  | 90.0%                |
+
+It softens almost everything and often loses the message on the way. "Child labor laws are
+ruining this country" became a sentence calling them "vital for ensuring fair treatment
+and safety for all children".
+So the numbers beside a rewrite can look good when the rewrite says something else,
+and it should be read before it is sent.
+
+The last row was a fault in the app. The model compared one rewrite, then gave a
+different one in its answer with the first one's scores beside it. Telling it to
+repeat the wording exactly made no difference in two shorter runs, once in the
+prompt and once in the tool result. So the app no longer relies on that. When an answer
+quotes a rewrite that was not measured, the browser measures it as one more step and says
+so, which costs no extra call.
+
+The model is the same small one as in the tool test above, run the same way, and the chat's
+usual one has not been tested.
+
+How far to trust it: the same point check is strict. It questioned one in ten rewrites
+that people had approved, and insults often have no fair kinder version. Many of the
+comments make little sense out of their thread. With 40 of them, each share could be
+fifteen points out.
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run eval:rewrites -- model-id "Model name"
 ```
 
 ## Does the backed count notice a made up sentence?

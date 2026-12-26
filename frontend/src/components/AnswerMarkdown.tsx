@@ -21,7 +21,7 @@ const COMPONENTS: Components = {
     </ol>
   ),
   table: ({ children }) => (
-    <div className="overflow-x-auto">
+    <div tabIndex={0} role="group" aria-label="Table" className="overflow-x-auto">
       <table className="w-full text-left text-sm tabular-nums">{children}</table>
     </div>
   ),

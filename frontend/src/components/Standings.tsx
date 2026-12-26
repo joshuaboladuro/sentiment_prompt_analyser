@@ -10,7 +10,7 @@ export function Standings({ standings }: { standings: Standing[] }) {
   return (
     <Card aria-label="Your results so far">
       <h2 className="font-semibold text-zinc-900 dark:text-zinc-50">Your results so far</h2>
-      <div className="mt-3 overflow-x-auto">
+      <div tabIndex={0} role="group" aria-label="Table of results" className="mt-3 overflow-x-auto">
         <table className="w-full whitespace-nowrap text-sm text-zinc-800 dark:text-zinc-200">
           <thead className="text-xs text-zinc-500 dark:text-zinc-400">
             <tr>

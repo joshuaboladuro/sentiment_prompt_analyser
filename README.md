@@ -95,10 +95,11 @@ flowchart LR
 The page starts a web worker as soon as it opens. The worker downloads the
 sentiment model first, then the embedding model (the browser caches both after
 that), and scores text on request. The zero shot model is only fetched when a
-visitor asks for intent, topic and tone. Typing never blocks because the models
-run off the main thread, and the app itself is a static site. When the text
-changes, the page tells the worker to drop what it was still scoring for the
-old text, so editing a long message does not queue up work nobody will see.
+visitor asks for intent, topic and tone, or when the chat rewrites something.
+Typing never blocks because the models run off the main thread, and the app
+itself is a static site. When the text changes, the page tells the worker to
+drop what it was still scoring for the old text, so editing a long message does
+not queue up work nobody will see.
 
 A model that fails to download is tried twice more on its own. If it still
 fails, the page says so and offers another try, which starts a new worker and
@@ -179,12 +180,12 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Harder language questions          | 48 trickier questions, each asked three ways, put to 8 open models that fit on a laptop     | From 58.3% to 75.0% right. All eight missed the same five every time ([details](docs/evaluations.md#how-do-small-models-do-on-harder-questions))                                          |
 | Finding the right passage          | 5,928 public questions about 35 documents, one document in the library at a time            | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                                            |
 | Admitting there is no answer       | 208 public questions put to one small open model, Ministral 3 3B at 4 bits                  | It said so for 75.7% of questions about something else, but only 20.0% of those written to look answerable ([details](docs/evaluations.md#does-a-model-say-when-your-text-has-no-answer)) |
-| Picking the right tool in the chat | 48 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 85.4% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
+| Picking the right tool in the chat | 48 requests written for this project, put to one small open model, Ministral 3 3B at 4 bits | 89.6% used the tool that was needed, or none when none was ([details](docs/evaluations.md#does-the-chat-pick-the-right-tool))                                                             |
 | Kinder rewrites                    | 40 negative public comments, rewritten by the same small model                              | 87.5% came out less negative, but only 25.0% passed the same point check ([details](docs/evaluations.md#is-a-kinder-rewrite-really-kinder-and-still-the-same-message))                    |
 | Spotting a made up sentence        | 5,470 sentences from 875 answers, marked by people                                          | 56.4% of the made up ones flagged, and 12.9% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                                           |
 | Answers from your text             | Each sentence of a Model lab answer against the passages it was given                       | Shown on every answer                                                                                                                                                                     |
 | Made up citations                  | Citations to a passage that was never given                                                 | Pointed out on the answer                                                                                                                                                                 |
-| Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
+| Rewrites                           | The rewrite scored beside the original, and whether the two make the same point             | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
 The first seventeen can be repeated from [`training/`](training), `npm run study`

@@ -1,6 +1,6 @@
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { unmeasuredFigures } from "@/agent/numberCheck";
-import { swappedRewrite } from "@/agent/rewriteCheck";
+import { losesPoint, swappedRewrite } from "@/agent/rewriteCheck";
 import { inputNames } from "@/agent/runTool";
 import { ANSWER_CHECK_ID } from "@/agent/runAgent";
 import { stepScores } from "@/agent/stepScores";
@@ -8,7 +8,7 @@ import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
 import { AnswerText } from "./AnswerText";
 import { LabelSplit } from "./LabelSplit";
-import { RewriteNote, UnmeasuredNote } from "./UnmeasuredNote";
+import { LostPointNote, RewriteNote, UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
 
 const STEP_NAMES: Record<string, string> = {
@@ -23,6 +23,9 @@ const STEP_NAMES: Record<string, string> = {
   library: "Searched your library",
   recall: "Looked through the answers you kept",
 };
+
+/** These wait for a model that is only downloaded once something asks for it. */
+const NEEDS_LABEL_MODEL = ["labels", "compare"];
 
 interface Props {
   run: Run;
@@ -64,6 +67,7 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
             remeasured={steps.some(({ id }) => id === ANSWER_CHECK_ID)}
             swapped={swappedRewrite(prompt, steps, outcome.text)?.after ?? null}
           />
+          {losesPoint(prompt, steps, outcome.text) && <LostPointNote />}
         </div>
       )}
       {outcome?.status === "measured" && (
@@ -91,8 +95,9 @@ function StepRow({ step, labelStatus }: StepRowProps) {
   const inputs = inputNames(step.name)
     .map((name) => step.input[name])
     .filter((value) => typeof value === "string");
-  const waiting =
-    step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
+  const waiting = NEEDS_LABEL_MODEL.includes(step.name)
+    ? waitingMessage(labelStatus, "label", "Working...")
+    : "Working...";
   const scored = stepScores(step.output ?? "");
 
   return (

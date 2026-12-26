@@ -439,14 +439,14 @@ puts 48 [requests](../frontend/src/evals/toolRequests.json) through the chat's o
 loop, prompt and tools, with the app's own models doing the measuring: four for each of the
 ten tools, and eight that need none, such as "Who won the 1966 World Cup?".
 
-|                                               | First prompt | New prompt |
-| --------------------------------------------- | ------------ | ---------- |
-| Used the tool that was needed                 | 72.9%        | 85.4%      |
-| Used that tool and no other                   | 62.5%        | 81.3%      |
-| Needed no tool and used none                  | 2 of 8       | 5 of 8     |
-| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     |
-| Every figure in the answer came from a tool   | 95.7%        | 97.7%      |
-| Passed on the text it was given word for word | 100.0%       | 100.0%     |
+|                                               | First prompt | New prompt | Now    |
+| --------------------------------------------- | ------------ | ---------- | ------ |
+| Used the tool that was needed                 | 72.9%        | 85.4%      | 89.6%  |
+| Used that tool and no other                   | 62.5%        | 81.3%      | 79.2%  |
+| Needed no tool and used none                  | 2 of 8       | 5 of 8     | 5 of 8 |
+| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     | 4 of 4 |
+| Every figure in the answer came from a tool   | 95.7%        | 97.7%      | 97.7%  |
+| Passed on the text it was given word for word | 100.0%       | 100.0%     | 100.0% |
 
 I tried an earlier list of 60 requests first and read what went wrong. It got 88.3%
 of those right. Mostly it searched the loaded messages for things that were never in them:
@@ -455,10 +455,11 @@ prompt says what each of those needs, and that small talk needs nothing. The 48
 requests here were written after that and before the prompt was changed, and both
 prompts were run on them once.
 
-It still mixes up the library and the loaded messages. Asked what "my returns
-policy" says about faulty items, it searched the messages, found nothing about it
-and guessed. That is the mistake to look out for, and the steps above each answer
-show which tool was used.
+The last column is a fresh run after the [rewriting rules](#is-a-kinder-rewrite-really-kinder-and-still-the-same-message)
+in the prompt changed. Two more right out of 48 could be chance. What is left is mostly a
+search nobody asked for: it looked through the loaded messages for the 1966 World Cup, found
+nothing and answered anyway. The run before also searched the messages when it was asked about
+a document in the library. The steps above each answer show which tool was used.
 
 The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF)
 (Apache 2.0) as a 4 bit file (Q4_K_M), run with llama.cpp on two processor cores at a
@@ -486,17 +487,22 @@ measured with the app's own models.
 | 40 rewrites                        | Result               |
 | ---------------------------------- | -------------------- |
 | Read as less negative              | 87.5%                |
-| Average negative share             | 80.3%, down to 37.6% |
+| Average negative share             | 80.3%, down to 37.9% |
 | Passed the same point check        | 25.0%                |
-| Less negative and passed the check | 17.5%                |
-| Average closeness in meaning       | 0.624                |
-| Worded again after being measured  | 90.0%                |
+| Less negative and passed the check | 20.0%                |
+| Average closeness in meaning       | 0.619                |
+| Worded again after being measured  | 100.0%               |
 
-It softens almost everything and often loses the message on the way. "Child labor laws are
-ruining this country" became a sentence calling them "vital for ensuring fair treatment
-and safety for all children".
+It softens almost everything and often loses the message on the way. A comment that wanted
+to "make sure 5th is our worst case scenario" came back hoping "that a fifth-place finish is
+our best possible outcome".
 So the numbers beside a rewrite can look good when the rewrite says something else,
-and it should be read before it is sent.
+and it should be read before it is sent. The chat now runs the same point check on every
+rewrite as well, and puts a note under the answer when the point may be lost.
+
+The note is there for the reader. The model sees the result of the check too, and the
+prompt asks for another try when the point may be gone, but that made no difference to this
+one: before the change it also kept the point 25.0% of the time.
 
 The last row was a fault in the app. The model compared one rewrite, then gave a
 different one in its answer with the first one's scores beside it. Telling it to

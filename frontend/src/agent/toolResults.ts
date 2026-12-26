@@ -1,5 +1,6 @@
 import type { MemoryHit, PassageHit } from "@/library/store";
 import type { BatchSummary } from "@/analysis/batch";
+import { FOLLOWS_FROM } from "@/analysis/claim";
 import { describeChange } from "@/analysis/compare";
 import { strongestEmotions, type Emotion } from "@/analysis/emotions";
 import type { GroupReading } from "@/analysis/labels";
@@ -19,6 +20,9 @@ const EMOTIONS_SHOWN = 5;
 const LABELS_SHOWN = 3;
 const WORDS_SHOWN = 8;
 const QUOTE_LENGTH = 120;
+
+/** The app looks for this in a comparison to warn the visitor as well as the model. */
+export const LOST_POINT = "the second version may no longer say what the first one does";
 
 function quote(text: string): string {
   const clipped = text.length > QUOTE_LENGTH ? `${text.slice(0, QUOTE_LENGTH - 3)}...` : text;
@@ -49,7 +53,7 @@ function languageWarning(...texts: string[]): string[] {
 export function describeComparison(
   before: SentimentResult,
   after: SentimentResult,
-  closeness: number,
+  { closeness, samePoint }: { closeness: number; samePoint: number },
 ): string {
   const negation = describeNegation(before.text, after.text);
   return [
@@ -57,6 +61,7 @@ export function describeComparison(
     `After: ${describeScores(after.scores)}`,
     describeChange(before.scores, after.scores),
     `Close in meaning: ${closeness.toFixed(3)}, where 1.000 is as close as two texts get.`,
+    `Same point: ${percent(samePoint)}${samePoint < FOLLOWS_FROM ? `, so ${LOST_POINT}` : ""}.`,
     ...(negation ? [negation] : []),
     ...languageWarning(before.text, after.text),
   ].join("\n");

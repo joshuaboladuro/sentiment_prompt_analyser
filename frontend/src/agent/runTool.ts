@@ -1,5 +1,6 @@
 import type { Emotion } from "@/analysis/emotions";
 import { summarise } from "@/analysis/batch";
+import { sameClaim } from "@/analysis/claim";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
 import { atLeast, DEFAULT_MINIMUM, rank, similarity, type SearchIndex } from "@/analysis/search";
 import { splitSentences } from "@/analysis/sentences";
@@ -65,13 +66,16 @@ const TOOLS: Record<string, Tool> = {
     const [scores] = await classify([text]);
     return describeResult({ text, scores });
   },
-  async compare([before, after], { classify, embed }) {
+  async compare([before, after], { classify, embed, shareLabels }) {
     const [scoresBefore, scoresAfter] = await classify([before, after]);
     const [vectorBefore, vectorAfter] = await embed([before, after]);
     return describeComparison(
       { text: before, scores: scoresBefore },
       { text: after, scores: scoresAfter },
-      similarity(vectorBefore, vectorAfter),
+      {
+        closeness: similarity(vectorBefore, vectorAfter),
+        samePoint: await sameClaim(before, after, shareLabels),
+      },
     );
   },
   async emotions([text], { readEmotions }) {

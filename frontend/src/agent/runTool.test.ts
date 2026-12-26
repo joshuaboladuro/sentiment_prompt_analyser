@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { groupByMeaning } from "@/analysis/grouping";
 import type { LabelGroup } from "@/analysis/labels";
 import { runTool, type Analysers } from "./runTool";
+import { LOST_POINT } from "./toolResults";
 
 const NEGATIVE = { positive: 0.1, neutral: 0.2, negative: 0.7 };
 const POSITIVE = { positive: 0.8, neutral: 0.15, negative: 0.05 };
@@ -36,7 +37,7 @@ test("classify warns when the text is in a language the model never learned", as
   ]);
 });
 
-test("compare scores both versions and says how close they are in meaning", async () => {
+test("compare scores both versions and says whether they still say the same", async () => {
   const classify = vi.fn(async () => [NEGATIVE, POSITIVE]);
   const embed = vi.fn(async () => [
     [1, 0],
@@ -55,7 +56,22 @@ test("compare scores both versions and says how close they are in meaning", asyn
     "After: positive 80.0%, neutral 15.0%, negative 5.0%",
     "The second version reads 70.0 points more positive and 65.0 points less negative, which moves it from negative to positive.",
     "Close in meaning: 0.800, where 1.000 is as close as two texts get.",
+    "Same point: 100.0%.",
   ]);
+});
+
+test("compare warns when neither version follows from the other", async () => {
+  const result = await runTool(
+    "compare",
+    { before: "It is late.", after: "It is early." },
+    analysers({
+      classify: vi.fn(async () => [NEGATIVE, POSITIVE]),
+      embed: vi.fn(async () => [[1], [0.9]]),
+      shareLabels: vi.fn(async () => [[[0.04]]]),
+    }),
+  );
+
+  expect(result).toContain(`Same point: 4.0%, so ${LOST_POINT}.`);
 });
 
 test("compare points out a word like not that only one version has", async () => {

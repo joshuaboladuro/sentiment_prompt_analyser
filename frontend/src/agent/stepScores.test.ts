@@ -19,7 +19,7 @@ test("reads both versions of a comparison and nothing else in it", () => {
     describeComparison(
       { text: "It is late.", scores: BEFORE },
       { text: "It is on its way.", scores: AFTER },
-      0.8,
+      { closeness: 0.8, samePoint: 0.9 },
     ),
   );
 

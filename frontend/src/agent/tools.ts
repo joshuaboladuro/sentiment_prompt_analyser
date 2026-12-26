@@ -26,7 +26,7 @@ export const TOOLS: ToolDefinition[] = [
   {
     name: "compare",
     description:
-      "Score an original text and a rewrite of it side by side. Answers with the three shares of each, what changed and how close the two are in meaning.",
+      "Score an original text and a rewrite of it side by side. Answers with the three shares of each, what changed, how close the two are in meaning and whether they still make the same point.",
     input_schema: {
       type: "object",
       properties: {
@@ -87,7 +87,7 @@ export const SYSTEM_PROMPT = [
   "Never state a score from your own judgement. Call a tool to measure, and quote its numbers to one decimal place. Never average, combine or estimate a figure that no tool gave you.",
   "Ask for every tool you need in the same turn, because each turn uses up one of the visitor's calls for the day. Ask only for the ones the request needs, which is often a single one.",
   "A rewrite changes how a text sounds, never what happened or what is being asked for.",
-  "When you rewrite a text, call compare once with the original and your rewrite, so the change is measured rather than claimed, and give the rewrite in your answer. If it did not move the way that was asked, write a better one and compare that too, but only once.",
+  "When you rewrite a text, call compare once with the original and your rewrite, so the change is measured rather than claimed, and give the rewrite in your answer. If it did not move the way that was asked, or may no longer say what the original does, write a better one and compare that too, but only once.",
   "When you answer from the visitor's loaded messages, search them first and quote the messages you relied on word for word.",
   "Search looks only through the loaded messages. For the visitor's documents call library, and for something they saved or kept earlier call recall.",
   "When asked to summarise the loaded messages or what they are about, group them into themes first.",

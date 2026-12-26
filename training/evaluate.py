@@ -14,10 +14,10 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from datasets import load_dataset
-from sklearn.metrics import accuracy_score, recall_score
+from sklearn.metrics import accuracy_score, confusion_matrix, recall_score
 from transformers import AutoTokenizer
 
-from common import DATASET, DATASET_CONFIG, MAX_LENGTH, normalise
+from common import DATASET, DATASET_CONFIG, LABELS, MAX_LENGTH, normalise
 
 
 def score_texts(model_dir: Path, onnx_file: str, texts: list[str]) -> np.ndarray:
@@ -41,7 +41,7 @@ def score_texts(model_dir: Path, onnx_file: str, texts: list[str]) -> np.ndarray
     return np.stack(logits)
 
 
-def evaluate(model_dir: Path, onnx_file: str) -> dict[str, float | int | str]:
+def evaluate(model_dir: Path, onnx_file: str) -> dict[str, object]:
     test = load_dataset(DATASET, DATASET_CONFIG, split="test")
     predictions = score_texts(model_dir, onnx_file, test["text"]).argmax(axis=-1)
     return {
@@ -49,6 +49,10 @@ def evaluate(model_dir: Path, onnx_file: str) -> dict[str, float | int | str]:
         "examples": len(predictions),
         "accuracy": round(accuracy_score(test["label"], predictions), 4),
         "macro_recall": round(recall_score(test["label"], predictions, average="macro"), 4),
+        "confusion": {
+            LABELS[given]: dict(zip(LABELS, counts))
+            for given, counts in enumerate(confusion_matrix(test["label"], predictions).tolist())
+        },
         "size_mb": round((model_dir / "onnx" / onnx_file).stat().st_size / 1_000_000, 1),
     }
 

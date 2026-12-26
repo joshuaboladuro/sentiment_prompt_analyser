@@ -1,10 +1,8 @@
 import calibration from "../../public/models/sentiment/calibration.json";
+import { EvalDetail } from "./EvalDetail";
+import { percent } from "./ShareList";
 
 type Band = (typeof calibration.bands_after)[number];
-
-function percent(fraction: number): string {
-  return `${(fraction * 100).toFixed(1)}%`;
-}
 
 function points(fraction: number): string {
   return (fraction * 100).toFixed(1);
@@ -22,32 +20,33 @@ export function ConfidenceCheck() {
   const surest = bands[0];
 
   return (
-    <section className="mt-6 grid gap-x-10 gap-y-4 border-t border-line pt-6 lg:grid-cols-2">
-      <div>
-        <h2 className="text-sm font-medium text-ink">How far to trust a percentage</h2>
-        <p className="mt-2 text-sm text-soft">
+    <EvalDetail
+      title="How far to trust a percentage"
+      finding={
+        <>
           When the top score was {surest.from * 100}% or more, that label was right{" "}
           {percent(surest.right)} of the time.
-        </p>
-        <p className="mt-2 text-xs text-muted">
+        </>
+      }
+      note={
+        <>
           Checked on {calibration.examples.toLocaleString("en-GB")} public test tweets the model
           never trained on. The model is too sure of itself on its own, so its scores are calibrated
           with one number fitted on a separate set of tweets. That cut the average gap between
           claimed and right from {points(calibration.gap_before)} points to{" "}
           {points(calibration.gap_after)}. Other kinds of text can differ.
-        </p>
-      </div>
-      <div>
-        <ul className="space-y-2">
-          {bands.map((band) => (
-            <BandRow key={band.from} band={band} />
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-muted">
-          Bar: how often the label was right. Line: what the model claimed, on average.
-        </p>
-      </div>
-    </section>
+        </>
+      }
+    >
+      <ul className="space-y-2">
+        {bands.map((band) => (
+          <BandRow key={band.from} band={band} />
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-muted">
+        Bar: how often the label was right. Line: what the model claimed, on average.
+      </p>
+    </EvalDetail>
   );
 }
 

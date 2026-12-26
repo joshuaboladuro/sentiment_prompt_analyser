@@ -25,7 +25,7 @@ Postgres with pgvector in the browser, and FastAPI.
 ## What it does
 
 - **Exact scores.** Positive, neutral and negative to one decimal place, always adding up to 100.0%.
-- **Percentages you can check.** The scores are calibrated, and a chart under "How accurate is it?" shows how often the model was right at each level of confidence on 12,284 public test tweets.
+- **Percentages you can check.** The scores are calibrated, and "How accurate is it?" at the foot of the page shows how often the model was right at each level of confidence on 12,284 public test tweets.
 - **Live.** Scores update as you type.
 - **In short.** A line or two in plain words above the detail: how it reads, the clearest emotion, and the best fit for intent, topic and tone. It only repeats figures already on the page, names two labels when neither leads by ten points, and has a button to copy it.
 - **Word impact.** Each word is removed in turn and the text is scored again, so you can see which words pushed the result and by how many points. A point is a change in positive minus negative, so one word can move it by up to 200. Pick any word to see all three scores without it.
@@ -122,6 +122,15 @@ loads, one tweet at a time, which is how the app scores. Macro recall is the
 official measure for the task. The scripts in
 [`training/`](training) rebuild and score the model from scratch.
 
+Most of its mistakes involve a neutral tweet. It took positive for negative, or
+the other way round, in 190 of the 12,284, which is 1.5%.
+
+| People said | Read as positive | Read as neutral | Read as negative |
+| --- | --- | --- | --- |
+| Positive | 69.9% | 26.9% | 3.2% |
+| Neutral | 14.6% | 63.8% | 21.6% |
+| Negative | 2.9% | 23.0% | 74.1% |
+
 On its own the model is too sure of itself: when it claimed 90% or more, it was
 right 82.0% of the time. One number, a temperature of 1.68 fitted on the
 separate validation split, evens that out without changing any label.
@@ -149,7 +158,10 @@ out 91.5% neutral.
 
 ## Evaluations
 
-Every number the app shows about itself comes from a test in this repo.
+Every number the app shows about itself comes from a test in this repo. Open
+"How accurate is it?" at the foot of the page to see them all.
+
+![Six figures side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
 
 | What is tested | How | Result |
 | --- | --- | --- |

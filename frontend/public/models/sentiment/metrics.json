@@ -1,7 +1,24 @@
 {
   "dataset": "cardiffnlp/tweet_eval (sentiment), test split",
   "examples": 12284,
-  "accuracy": 0.6827,
+  "accuracy": 0.6829,
   "macro_recall": 0.6926,
+  "confusion": {
+    "negative": {
+      "negative": 2944,
+      "neutral": 913,
+      "positive": 115
+    },
+    "neutral": {
+      "negative": 1284,
+      "neutral": 3785,
+      "positive": 868
+    },
+    "positive": {
+      "negative": 75,
+      "neutral": 640,
+      "positive": 1660
+    }
+  },
   "size_mb": 23.1
 }

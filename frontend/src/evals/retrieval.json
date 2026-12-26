@@ -1,0 +1,29 @@
+{
+  "ranOn": "2026-12-26",
+  "oneDocument": {
+    "documents": 35,
+    "passages": 74,
+    "questions": 5928,
+    "meaningOnly": {
+      "recall": [0.6899, 0.8541, 0.9045],
+      "meanReciprocalRank": 0.7815
+    },
+    "meaningAndWords": {
+      "recall": [0.7736, 0.9165, 0.9469],
+      "meanReciprocalRank": 0.8501
+    }
+  },
+  "fullLibrary": {
+    "documents": 28,
+    "passages": 1973,
+    "questions": 4449,
+    "meaningOnly": {
+      "recall": [0.6622, 0.8193, 0.8701],
+      "meanReciprocalRank": 0.7517
+    },
+    "meaningAndWords": {
+      "recall": [0.7507, 0.8903, 0.9274],
+      "meanReciprocalRank": 0.8271
+    }
+  }
+}

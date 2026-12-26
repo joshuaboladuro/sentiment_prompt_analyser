@@ -87,7 +87,8 @@ more than one.
 | `spa reviews.csv` | The CSV column headed text, message, review, comment, feedback, content, body or tweet, wherever it sits. With no such header, the first column, and every row counts. A date column beside the messages is carried into the results as a `date` column, for dates with the year first such as 2026-10-05 |
 | `--column NAME` | Read the CSV column with this header instead |
 | `--by NAME` | Split the summary and the report by the CSV column with this header, such as product or region, and keep that column in the results |
-| `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
+| `--format csv\|json` | Format for the results file. Default: `csv`. With `json`, the file holds one object per message with the same fields as the CSV, and text is written as it was, without the quote mark the CSV adds in front of text that starts like a spreadsheet formula |
+| `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv`, or `.scored.json` with `--format json` |
 | `--no-emotions` | Skip the emotion model |
 | `--themes` | Group the messages by meaning and add a `theme` column |
 | `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the split and the themes when `--by` and `--themes` are given. [Here is one](../examples/reviews.report.md) for the example reviews |
@@ -99,7 +100,6 @@ more than one.
 - It loads the same ONNX files from `frontend/public/models`, so there is one copy of each model in the repo.
 - User names and links are masked before scoring, and percentages are rounded with the same largest remainder rule.
 - The scores are calibrated with the same temperature, read from `calibration.json` beside the model.
-- A message that may not be in English gets the same warning, in the summary and the report. The check gives the same answer as the web app's.
 - Messages are scored one at a time. An 8 bit model sets its number ranges from everything it is given at once, padding included, so the same message can score differently inside a batch than on its own.
 - The emotion column holds the strongest of 28 emotions that reaches the threshold from the model card and scores above the label for no emotion. It is blank when none does.
 - Themes use the same average linkage clustering, choice of how finely to split and naming as the Batch tab.

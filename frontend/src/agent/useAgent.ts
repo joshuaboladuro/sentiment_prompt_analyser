@@ -40,12 +40,12 @@ export function withEvent(steps: ToolStep[], event: AgentEvent): ToolStep[] {
   }
 }
 
-/** The last request and its answer, when there is one to follow up on. */
+/** The latest request that got an answer, so one that failed does not lose the thread. */
 export function lastExchange(runs: Run[]): Exchange | undefined {
-  const last = runs.at(-1);
-  return last?.outcome?.status === "answered"
-    ? { prompt: last.prompt, answer: last.outcome.text }
-    : undefined;
+  for (const { prompt, outcome } of [...runs].reverse()) {
+    if (outcome?.status === "answered") return { prompt, answer: outcome.text };
+  }
+  return undefined;
 }
 
 function updateLast(runs: Run[], update: (run: Run) => Run): Run[] {

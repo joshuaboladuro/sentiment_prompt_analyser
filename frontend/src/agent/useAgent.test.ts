@@ -28,7 +28,7 @@ test("ignores events that are not about a step", () => {
   expect(withEvent(steps, { type: "calls-left", count: 3 })).toBe(steps);
 });
 
-test("follows up on the last request only when it was answered", () => {
+test("follows up on the latest request that was answered", () => {
   const answered: Run = {
     prompt: "Score it",
     steps: [],
@@ -37,6 +37,7 @@ test("follows up on the last request only when it was answered", () => {
   const failed: Run = { prompt: "Again", steps: [], outcome: { status: "failed", message: "No." } };
 
   expect(lastExchange([answered])).toEqual({ prompt: "Score it", answer: "Negative." });
-  expect(lastExchange([answered, failed])).toBeUndefined();
+  expect(lastExchange([answered, failed])).toEqual({ prompt: "Score it", answer: "Negative." });
+  expect(lastExchange([failed])).toBeUndefined();
   expect(lastExchange([])).toBeUndefined();
 });

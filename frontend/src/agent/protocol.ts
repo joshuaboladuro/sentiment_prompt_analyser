@@ -13,4 +13,5 @@ export type AgentResponse =
       visitorCallsLeft: number;
     }
   | { status: "resting"; reason: RestingReason }
+  /** The request, or the model picked for it, was refused. The message says what to change. */
   | { status: "invalid"; message: string };

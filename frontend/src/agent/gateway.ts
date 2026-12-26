@@ -1,3 +1,4 @@
+import { GatewayError } from "./gatewayError";
 import type { AgentMessage, Block } from "./messages";
 import type { TokenUse } from "./models";
 import type { ToolDefinition } from "./tools";
@@ -102,7 +103,10 @@ export async function askModel(request: ModelRequest, token: string): Promise<Re
   });
   if (!response.ok) {
     const detail = (await response.text()).slice(0, 300);
-    throw new Error(`The gateway answered ${model} with HTTP ${response.status}: ${detail}`);
+    throw new GatewayError(
+      `The gateway answered ${model} with HTTP ${response.status}: ${detail}`,
+      response.status,
+    );
   }
 
   const { choices, usage } = await response.json();

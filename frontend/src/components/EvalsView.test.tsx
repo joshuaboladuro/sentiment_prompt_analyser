@@ -11,7 +11,7 @@ test("opens on the sentiment test, with its figures from the file the scoring sc
     `${(metrics.accuracy * 100).toFixed(1)}%`,
   );
   expect(screen.getByRole("heading", { name: "Does it read the right sentiment?" })).toBeTruthy();
-  expect(screen.getByText(/scores for other languages are not reliable/)).toBeTruthy();
+  expect(screen.getByText(/It learned from English tweets/)).toBeTruthy();
 });
 
 test("shows one detail at a time, a different one for every figure", () => {

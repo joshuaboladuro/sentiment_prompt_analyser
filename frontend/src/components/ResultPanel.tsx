@@ -1,12 +1,14 @@
 import type { ComponentProps } from "react";
 import type { ModelStatus } from "@/analysis/client";
 import type { Emotion } from "@/analysis/emotions";
+import { looksForeign } from "@/analysis/language";
 import { readMixed } from "@/analysis/mixed";
 import type { Analysis } from "@/analysis/types";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { EmotionView } from "./EmotionView";
 import { InShort } from "./InShort";
 import { LabelView } from "./LabelView";
+import { LanguageNote } from "./LanguageNote";
 import { MixedNote } from "./MixedNote";
 import { percentLoaded } from "./ModelProgress";
 import { ResultCard } from "./ResultCard";
@@ -76,6 +78,7 @@ export function ResultPanel({
     return (
       <div className="space-y-7">
         <ResultCard result={result.overall} />
+        <LanguageNote foreign={Number(looksForeign(result.overall.text))} total={1} />
         <InShort
           scores={result.overall.scores}
           sentencesDisagree={mixed !== null}

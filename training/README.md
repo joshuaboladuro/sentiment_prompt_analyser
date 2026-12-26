@@ -65,6 +65,26 @@ before calibration, when 5,515 tweets were scored at 90% or more and 82.0% of
 those were right. The temperature is 1.68, and because it divides every label's
 logit by the same number, accuracy and macro recall stay exactly as above.
 
+## The language check
+
+The sentiment scores only mean something for English, so the app has a small model
+that warns when a message is probably in another language: a logistic regression
+over words and groups of up to three letters, stored as 8,192 one byte weights.
+
+```bash
+python train_language_model.py --save
+python evaluate_languages.py --save
+```
+
+| Script | What it does |
+| --- | --- |
+| `train_language_model.py` | Trains on English tweets from TweetEval and on phrases in 51 languages from [MASSIVE](https://huggingface.co/datasets/mteb/amazon_massive_intent), sets the threshold on the validation tweets, tests it, and writes `model.json` and `metrics.json` to `frontend/public/models/language`. Takes about two minutes. |
+| `evaluate_languages.py` | Scores tweets in eight languages with the sentiment model, to show how much worse it does outside English, and writes `sentiment.json` beside them. |
+
+`frontend/src/analysis/language.ts` splits text up the same way, so a change to
+one has to be made in both. The results are in
+[`docs/evaluations.md`](../docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english).
+
 ## The emotion head
 
 Emotions come from a separate, much smaller model: 28 logistic regressions over

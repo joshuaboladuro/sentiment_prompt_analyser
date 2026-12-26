@@ -42,7 +42,8 @@ export function SentimentCheck() {
           >
             See how it was trained and scored
           </a>
-          . It learned from English tweets, so scores for other languages are not reliable.
+          . It learned from English tweets, so the page says so when a message looks like another
+          language.
         </>
       }
     >

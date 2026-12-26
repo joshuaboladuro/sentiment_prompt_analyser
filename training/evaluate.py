@@ -17,7 +17,7 @@ from datasets import load_dataset
 from sklearn.metrics import accuracy_score, confusion_matrix, recall_score
 from transformers import AutoTokenizer
 
-from common import DATASET, DATASET_CONFIG, LABELS, MAX_LENGTH, normalise
+from common import DATASET, DATASET_CONFIG, EMOJI, LABELS, MAX_LENGTH, normalise
 
 
 def score_texts(model_dir: Path, onnx_file: str, texts: list[str]) -> np.ndarray:
@@ -44,6 +44,8 @@ def score_texts(model_dir: Path, onnx_file: str, texts: list[str]) -> np.ndarray
 def evaluate(model_dir: Path, onnx_file: str) -> dict[str, object]:
     test = load_dataset(DATASET, DATASET_CONFIG, split="test")
     predictions = score_texts(model_dir, onnx_file, test["text"]).argmax(axis=-1)
+    right = predictions == np.array(test["label"])
+    has_emoji = np.array([bool(EMOJI.search(text)) for text in test["text"]])
     return {
         "dataset": f"{DATASET} ({DATASET_CONFIG}), test split",
         "examples": len(predictions),
@@ -52,6 +54,10 @@ def evaluate(model_dir: Path, onnx_file: str) -> dict[str, object]:
         "confusion": {
             LABELS[given]: dict(zip(LABELS, counts))
             for given, counts in enumerate(confusion_matrix(test["label"], predictions).tolist())
+        },
+        "with_emoji": {
+            "examples": int(has_emoji.sum()),
+            "accuracy": round(float(right[has_emoji].mean()), 4),
         },
         "size_mb": round((model_dir / "onnx" / onnx_file).stat().st_size / 1_000_000, 1),
     }

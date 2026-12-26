@@ -29,7 +29,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
 - The strongest of 28 emotions, and intent, topic and tone if you ask for them.
-- A warning when a message does not look like English, which is the only language the model learned.
+- A warning when a message does not look like English, which is the only language the model learned, or uses emoji, which it cannot read.
 - Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
 **Score a lot of messages**
@@ -120,29 +120,29 @@ official measure for the task. The scripts in
 [`training/`](training) rebuild and score the model from scratch.
 
 Most of its mistakes involve a neutral tweet. It took positive for negative, or
-the other way round, in 190 of the 12,284, which is 1.5%.
+the other way round, in 189 of the 12,284, which is 1.5%.
 
 | People said | Read as positive | Read as neutral | Read as negative |
 | ----------- | ---------------- | --------------- | ---------------- |
-| Positive    | 69.9%            | 26.9%           | 3.2%             |
-| Neutral     | 14.6%            | 63.8%           | 21.6%            |
+| Positive    | 70.1%            | 26.7%           | 3.2%             |
+| Neutral     | 14.7%            | 63.7%           | 21.6%            |
 | Negative    | 2.9%             | 23.0%           | 74.1%            |
 
 On its own the model is too sure of itself: when it claimed 90% or more, it was
-right 82.0% of the time. One number, a temperature of 1.68 fitted on the
+right 82.1% of the time. One number, a temperature of 1.68 fitted on the
 separate validation split, evens that out without changing any label.
 
 | Top score   | Right, model on its own | Right, calibrated |
 | ----------- | ----------------------- | ----------------- |
-| 90% or more | 82.0%                   | 91.6%             |
-| 80 to 90%   | 65.9%                   | 79.5%             |
-| 70 to 80%   | 58.7%                   | 68.0%             |
-| 60 to 70%   | 51.8%                   | 60.1%             |
-| 50 to 60%   | 50.1%                   | 53.2%             |
-| Under 50%   | 44.6%                   | 45.6%             |
+| 90% or more | 82.1%                   | 91.9%             |
+| 80 to 90%   | 66.0%                   | 79.4%             |
+| 70 to 80%   | 58.8%                   | 68.4%             |
+| 60 to 70%   | 51.6%                   | 60.0%             |
+| 50 to 60%   | 50.1%                   | 53.0%             |
+| Under 50%   | 43.9%                   | 45.6%             |
 
 Weighted by how many tweets fall in each row, the gap between what the model
-claimed and how often it was right fell from 13.9 points to 4.1 on the test
+claimed and how often it was right fell from 13.9 points to 4.0 on the test
 split. It still claims a little too much between 60% and 90%. The HTTP API uses
 a different model, and its scores are not calibrated.
 
@@ -150,7 +150,7 @@ a different model, and its scores are not calibrated.
 
 It was trained on English tweets, so it is at its best on short, informal
 English and can miss sarcasm. In other languages it is close to guessing: 36.2%
-right on French tweets, against 70.8% on a matching set of English ones. An
+right on French tweets, against 70.7% on a matching set of English ones. An
 angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
 out 91.5% neutral, so the page warns you when a message looks like another
 language.
@@ -165,7 +165,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | What is tested                     | How                                                                                         | Result                                                                                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sentiment                          | 12,284 public test tweets the model never saw                                               | 68.3% accuracy, 69.3% macro recall                                                                                                                                                        |
-| Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                       | Average gap cut from 13.9 points to 4.1                                                                                                                                                   |
+| Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                       | Average gap cut from 13.9 points to 4.0                                                                                                                                                   |
 | Noticing another language          | 136,423 phrases in 50 languages, and 11,826 English tweets                                  | 99.3% noticed, and 0.6% of the English tweets wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english))                                         |
 | Emotions                           | 5,427 public comments labelled by people                                                    | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                                                     |
 | Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                 | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |

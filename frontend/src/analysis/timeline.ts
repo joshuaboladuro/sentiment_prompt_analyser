@@ -1,7 +1,7 @@
 import { formatTenths, shareTenths } from "./percent";
 import { topLabel, type Label, type SentimentResult } from "./types";
 
-export type Period = "day" | "week" | "month";
+export type Period = "day" | "week" | "month" | "year";
 
 export interface Bucket {
   /** The first day of the period, as YYYY-MM-DD. */
@@ -22,16 +22,23 @@ export interface Timeline {
 const MS_IN_DAY = 86_400_000;
 const MOST_DAYS = 31;
 const MOST_WEEKS = 26;
+const MOST_DAYS_BY_MONTH = 3 * 366;
+
+/** Databases fill in a missing date with one far off, such as 1900-01-01, 1970-01-01 or 9999-12-31. */
+const FIRST_YEAR = 1971;
+const LAST_YEAR = 2100;
 
 /**
  * Reads the day from a date that puts the year first, such as 2026-10-05 or
  * 2026/10/05 14:30. Other orders are refused, because 04/05/2026 is a different
- * day depending on the country it was written in.
+ * day depending on the country it was written in, and so are dates that only stand in
+ * for a missing one.
  */
 export function parseDay(cell: string): string | null {
   const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/.exec(cell.trim());
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
+  if (year < FIRST_YEAR || year > LAST_YEAR) return null;
   const date = new Date(Date.UTC(year, month - 1, day));
   const real = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return real ? toDay(date) : null;
@@ -48,12 +55,14 @@ function periodStart(day: string, period: Period): string {
     date.setUTCDate(date.getUTCDate() - daysSinceMonday);
   }
   if (period === "month") date.setUTCDate(1);
+  if (period === "year") date.setUTCMonth(0, 1);
   return toDay(date);
 }
 
 function nextStart(start: string, period: Period): string {
   const date = new Date(start);
-  if (period === "month") date.setUTCMonth(date.getUTCMonth() + 1);
+  if (period === "year") date.setUTCFullYear(date.getUTCFullYear() + 1);
+  else if (period === "month") date.setUTCMonth(date.getUTCMonth() + 1);
   else date.setUTCDate(date.getUTCDate() + (period === "week" ? 7 : 1));
   return toDay(date);
 }
@@ -62,7 +71,8 @@ function nextStart(start: string, period: Period): string {
 function periodFor(first: string, last: string): Period {
   const days = (Date.parse(last) - Date.parse(first)) / MS_IN_DAY + 1;
   if (days <= MOST_DAYS) return "day";
-  return days <= MOST_WEEKS * 7 ? "week" : "month";
+  if (days <= MOST_WEEKS * 7) return "week";
+  return days <= MOST_DAYS_BY_MONTH ? "month" : "year";
 }
 
 /**
@@ -117,8 +127,9 @@ const MONTH_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
-/** "5 Oct" for a day or the first day of a week, "Oct 2026" for a month. */
+/** "5 Oct" for a day or the first day of a week, "Oct 2026" for a month, "2026" for a year. */
 export function periodName(start: string, period: Period): string {
+  if (period === "year") return start.slice(0, 4);
   return (period === "month" ? MONTH_FORMAT : DAY_FORMAT).format(new Date(start));
 }
 

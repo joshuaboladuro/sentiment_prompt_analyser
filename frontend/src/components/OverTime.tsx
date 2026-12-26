@@ -16,6 +16,7 @@ const EACH: Record<Period, string> = {
   day: "day by day",
   week: "week by week",
   month: "month by month",
+  year: "year by year",
 };
 
 function describe(bucket: Bucket, period: Period): string {

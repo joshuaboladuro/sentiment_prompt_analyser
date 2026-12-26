@@ -82,6 +82,8 @@ def test_csv_without_a_date_column_has_no_days(tmp_path: Path) -> None:
         ("2026-02-30", None),
         ("05/10/2026", None),
         ("2026-10-051", None),
+        ("1970-01-01 00:00:00", None),
+        ("9999-12-31", None),
         ("", None),
     ],
 )

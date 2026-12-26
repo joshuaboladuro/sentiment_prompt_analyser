@@ -31,6 +31,9 @@ _LONGEST_HEADER_WORDS = 3
 # Ids, dates and ratings hold one word a row, so a column of messages has to beat this on average.
 _MIN_WORDS_A_ROW = 2
 _LINE_BREAKS = re.compile(r"\s*\n\s*")
+# Databases fill in a missing date with one far off, such as 1900-01-01, 1970-01-01 or 9999-12-31.
+_FIRST_YEAR = 1971
+_LAST_YEAR = 2100
 _YEAR_FIRST = re.compile(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)")
 
 
@@ -47,15 +50,17 @@ def parse_day(cell: str) -> str | None:
     """Read the day from a date that puts the year first, such as 2026-10-05.
 
     Other orders are refused, because 04/05/2026 is a different day depending
-    on the country it was written in.
+    on the country it was written in, and so are dates that only stand in for
+    a missing one.
     """
     match = _YEAR_FIRST.match(cell.strip())
     if not match:
         return None
     try:
-        return date(*map(int, match.groups())).isoformat()
+        day = date(*map(int, match.groups()))
     except ValueError:
         return None
+    return day.isoformat() if _FIRST_YEAR <= day.year <= _LAST_YEAR else None
 
 
 def _encoding(path: Path) -> str:

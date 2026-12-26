@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from spa.breakdown import break_down
 from spa.markdown import markdown_report
 from spa.models import Emotion
 from spa.report import Scored
@@ -68,6 +69,21 @@ def test_describes_each_theme_with_its_size_split_and_typical_message() -> None:
 
 def test_says_so_when_no_theme_was_found() -> None:
     assert "## Themes\n\n0 of 4 messages fell into a theme." in markdown_report(RESULTS, [])
+
+
+def test_tabulates_the_split_of_each_group() -> None:
+    values = ["Post | parcels", "Phones", "", "Phones"]
+    report = markdown_report(RESULTS, None, break_down(RESULTS, "team", values))
+
+    assert (
+        "## By team\n\n"
+        "| Team | Messages | Positive | Neutral | Negative |\n"
+        "| --- | ---: | ---: | ---: | ---: |\n"
+        "| Post \\| parcels | 1 | 0.0% | 0.0% | 100.0% |\n"
+        "| Phones | 2 | 50.0% | 0.0% | 50.0% |\n\n"
+        "The largest negative share was in Post | parcels: 1 of 1 (100.0%).\n"
+        "1 message left out because the team was blank."
+    ) in report
 
 
 def test_keeps_a_message_with_a_line_break_or_a_pipe_on_one_line() -> None:

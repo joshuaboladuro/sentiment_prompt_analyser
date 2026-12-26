@@ -80,6 +80,23 @@ def test_csv_unknown_column_names_the_ones_that_exist(tmp_path: Path) -> None:
         read_file(path, column="text")
 
 
+def test_csv_reads_the_group_beside_each_message_kept(tmp_path: Path) -> None:
+    path = _write(tmp_path, "data.csv", "product,review\nMug,Good\nLamp,\n,Bad\n Lamp ,Fine\n")
+    assert read_file(path, by="product").groups == ["Mug", "", "Lamp"]
+
+
+def test_by_needs_a_header_row(tmp_path: Path) -> None:
+    path = _write(tmp_path, "data.csv", "Good,Mug\nBad,Lamp\n")
+    with pytest.raises(ValueError, match="--by needs a header row"):
+        read_file(path, by="product")
+
+
+def test_by_is_rejected_for_a_text_file(tmp_path: Path) -> None:
+    path = _write(tmp_path, "messages.txt", "hello\n")
+    with pytest.raises(ValueError, match="--by only applies to .csv"):
+        read_file(path, by="product")
+
+
 def test_column_is_rejected_for_a_text_file(tmp_path: Path) -> None:
     path = _write(tmp_path, "messages.txt", "hello\n")
     with pytest.raises(ValueError, match="only applies to .csv"):

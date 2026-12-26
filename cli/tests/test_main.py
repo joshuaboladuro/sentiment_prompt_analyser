@@ -84,6 +84,30 @@ def test_without_the_themes_option_the_file_has_no_theme_column(reviews: Path) -
     assert "theme" not in _rows(reviews.with_suffix(".scored.csv"))[0]
 
 
+def test_by_option_splits_the_summary_and_the_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    reviews = tmp_path / "reviews.csv"
+    reviews.write_text(
+        'product,review\nMug,"Thank you, I love it!"\nLamp,It broke and I am furious.\n',
+        encoding="utf-8",
+    )
+    report = tmp_path / "report.md"
+    assert main([str(reviews), "--by", "product", "--report", str(report)]) == 0
+
+    out = capsys.readouterr().out
+    assert "By product\n" in out
+    assert "  Lamp        1      0.0%      0.0%    100.0%" in out
+    assert "| Lamp | 1 | 0.0% | 0.0% | 100.0% |" in report.read_text(encoding="utf-8")
+
+
+def test_by_option_names_the_columns_when_there_is_no_match(
+    reviews: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(reviews), "--by", "product"]) == 1
+    assert "no column named 'product'" in capsys.readouterr().err
+
+
 def test_themes_option_needs_a_file(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--text", "Where is my parcel?", "--themes"]) == 1
     assert "--themes needs a file" in capsys.readouterr().err

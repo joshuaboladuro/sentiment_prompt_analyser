@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { QUESTIONS, QUESTIONS_PER_SKILL, RAN_ON, SCORES, SKILLS, type Score } from "@/study/study";
 import { Card } from "./Card";
+import { HarderQuestions } from "./HarderQuestions";
+import { Pill } from "./Pill";
 import { formatDollars, formatSeconds } from "./raceFormat";
 import { Section } from "./Section";
 import { StudyQuiz } from "./StudyQuiz";
@@ -70,19 +72,9 @@ export function StudyPanel() {
         <Section title={`Marks out of ${QUESTIONS_PER_SKILL} for each skill`} info={INFO}>
           <div role="group" aria-label="Which models to show" className="flex flex-wrap gap-2">
             {FILTERS.map(({ id, name }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={filter === id}
-                onClick={() => setFilter(id)}
-                className={`rounded-full border px-3 py-1 text-sm transition ${
-                  filter === id
-                    ? "border-ink bg-ink text-page"
-                    : "border-line text-soft hover:border-muted"
-                }`}
-              >
+              <Pill key={id} pressed={filter === id} onClick={() => setFilter(id)}>
                 {name}
-              </button>
+              </Pill>
             ))}
           </div>
           <ResultsTable scores={SCORES.filter(keep)} />
@@ -90,6 +82,8 @@ export function StudyPanel() {
       </Card>
 
       <StudyRepeats />
+
+      <HarderQuestions />
 
       <StudyQuiz />
     </div>

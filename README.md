@@ -350,6 +350,13 @@ All three sets run in GitHub Actions on every push. The backend tests stub the
 model, so they need no download. The command line tests run the real model
 files from the repo.
 
+A shorter set opens the built app and uses it in Chromium, Firefox and WebKit,
+the engine behind Safari, at laptop and iPhone size:
+
+```bash
+cd frontend && npx playwright install && npm run build && npm run test:browsers
+```
+
 ## Project layout
 
 ```

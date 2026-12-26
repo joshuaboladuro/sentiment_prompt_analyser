@@ -1,4 +1,5 @@
 import { findModel } from "@/agent/models";
+import { citedPassages } from "@/library/citations";
 import type { Evidence, Lane } from "@/library/race";
 import type { Race } from "@/library/useRace";
 import { AnswerText } from "./AnswerText";
@@ -31,7 +32,7 @@ export function RaceView({ race, onKeep }: Props) {
             className={`flex flex-col gap-4 ${winner === model ? "border-indigo-600 dark:border-indigo-400" : ""}`}
           >
             <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">{modelName(model)}</h3>
-            <LaneBody lane={lane} />
+            <LaneBody lane={lane} passagesGiven={evidence?.passages.length ?? 0} />
             {lane.state === "answered" && (
               <div className="mt-auto">
                 {winner === model ? (
@@ -50,12 +51,12 @@ export function RaceView({ race, onKeep }: Props) {
           </Card>
         ))}
       </div>
-      {evidence && <EvidenceList evidence={evidence} />}
+      {evidence && <EvidenceList evidence={evidence} lanes={lanes} />}
     </section>
   );
 }
 
-function LaneBody({ lane }: { lane: Lane }) {
+function LaneBody({ lane, passagesGiven }: { lane: Lane; passagesGiven: number }) {
   if (lane.state === "running") {
     return <p className="text-sm text-zinc-500 dark:text-zinc-400">Reading and writing...</p>;
   }
@@ -69,6 +70,7 @@ function LaneBody({ lane }: { lane: Lane }) {
     );
   }
   const { answer, milliseconds, dollars, support } = lane;
+  const madeUp = citedPassages(answer).filter((number) => number < 1 || number > passagesGiven);
   return (
     <>
       <AnswerText text={answer || "This model sent back an empty answer."} />
@@ -77,6 +79,23 @@ function LaneBody({ lane }: { lane: Lane }) {
         <Figure name="Cost of 1,000" value={formatDollars(dollars)} />
         <Figure name="Backed" value={`${support.backed} of ${support.sentences}`} />
       </dl>
+      {support.unbacked.length > 0 && (
+        <details className="text-sm text-zinc-600 dark:text-zinc-300">
+          <summary className="cursor-pointer">Not close to any passage</summary>
+          <ul className="mt-2 space-y-2 border-l-2 border-amber-400 pl-3">
+            {support.unbacked.map((sentence, index) => (
+              <li key={index} className="break-words">
+                {sentence}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {madeUp.length > 0 && (
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          Points to {madeUp.map((number) => `[${number}]`).join(", ")}, which it was never given.
+        </p>
+      )}
     </>
   );
 }
@@ -90,22 +109,38 @@ function Figure({ name, value }: { name: string; value: string }) {
   );
 }
 
-function EvidenceList({ evidence: { passages, memories } }: { evidence: Evidence }) {
+/** The names of the models whose answers point to a passage. */
+function citedBy(passage: number, lanes: Race["lanes"]): string[] {
+  return lanes
+    .filter(({ lane }) => lane.state === "answered" && citedPassages(lane.answer).includes(passage))
+    .map(({ model }) => modelName(model));
+}
+
+interface EvidenceListProps {
+  evidence: Evidence;
+  lanes: Race["lanes"];
+}
+
+function EvidenceList({ evidence: { passages, memories }, lanes }: EvidenceListProps) {
   return (
     <Card aria-label="What the models were given">
       <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">What the models were given</h3>
       <ol className="mt-3 space-y-3 text-sm">
-        {passages.map(({ text, source, similarity }, index) => (
-          <li key={index} className="flex gap-3">
-            <span className="tabular-nums text-zinc-500 dark:text-zinc-400">[{index + 1}]</span>
-            <div className="min-w-0">
-              <p className="break-words text-zinc-800 dark:text-zinc-200">{text}</p>
-              <p className="mt-0.5 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
-                {similarity.toFixed(3)} similarity, from {source}
-              </p>
-            </div>
-          </li>
-        ))}
+        {passages.map(({ text, source, similarity }, index) => {
+          const models = citedBy(index + 1, lanes);
+          return (
+            <li key={index} className="flex gap-3">
+              <span className="tabular-nums text-zinc-500 dark:text-zinc-400">[{index + 1}]</span>
+              <div className="min-w-0">
+                <p className="break-words text-zinc-800 dark:text-zinc-200">{text}</p>
+                <p className="mt-0.5 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {similarity.toFixed(3)} similarity, from {source}
+                  {models.length > 0 && `, cited by ${models.join(", ")}`}
+                </p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
       {memories.length > 0 && (
         <>

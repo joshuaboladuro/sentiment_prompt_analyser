@@ -36,11 +36,13 @@ export function useAnalysis() {
   }, []);
 
   const classify = useCallback(
-    (texts: string[]): Promise<Scores[]> => client.current?.classify(texts) ?? notStarted(),
+    (texts: string[], signal?: AbortSignal): Promise<Scores[]> =>
+      client.current?.classify(texts, signal) ?? notStarted(),
     [],
   );
   const readEmotions = useCallback(
-    (texts: string[]): Promise<Emotion[][]> => client.current?.readEmotions(texts) ?? notStarted(),
+    (texts: string[], signal?: AbortSignal): Promise<Emotion[][]> =>
+      client.current?.readEmotions(texts, signal) ?? notStarted(),
     [],
   );
 

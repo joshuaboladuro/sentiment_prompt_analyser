@@ -12,7 +12,7 @@ test("asks about the text it is given", async () => {
   const { result } = renderHook(() => useReading("thanks", readEmotions));
 
   await waitFor(() => expect(result.current).toEqual(GRATEFUL));
-  expect(readEmotions).toHaveBeenCalledWith(["thanks"]);
+  expect(readEmotions).toHaveBeenCalledWith(["thanks"], expect.any(AbortSignal));
 });
 
 test("asks for nothing when there is no text", () => {
@@ -39,6 +39,19 @@ test("drops an answer that arrives after the text has changed", async () => {
   answerFirst([GRATEFUL]);
 
   await waitFor(() => expect(result.current).toEqual(ANGRY));
+});
+
+test("cancels the question once the text changes", () => {
+  const readEmotions = vi.fn().mockReturnValue(new Promise<Emotion[][]>(() => {}));
+  const { rerender } = renderHook(({ text }) => useReading(text, readEmotions), {
+    initialProps: { text: "thanks" },
+  });
+  const signal: AbortSignal = readEmotions.mock.calls[0][1];
+  expect(signal.aborted).toBe(false);
+
+  rerender({ text: "this is awful" });
+
+  expect(signal.aborted).toBe(true);
 });
 
 test("stays empty when the model cannot answer", async () => {

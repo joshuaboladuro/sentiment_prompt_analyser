@@ -15,7 +15,7 @@ export interface WordImpact extends Token {
   without: Scores | null;
 }
 
-type Classify = (texts: string[]) => Promise<Scores[]>;
+type Classify = (texts: string[], signal?: AbortSignal) => Promise<Scores[]>;
 
 export function polarity(scores: Scores): number {
   return scores.positive - scores.negative;
@@ -30,6 +30,7 @@ export async function measureWordImpact(
   text: string,
   scores: Scores,
   classify: Classify,
+  signal?: AbortSignal,
 ): Promise<WordImpact[]> {
   const tokens = splitWords(text);
   const tested = tokens
@@ -40,7 +41,10 @@ export async function measureWordImpact(
     return tokens.map((token) => ({ ...token, impact: null, without: null }));
   }
 
-  const rescored = await classify(tested.map((index) => withoutToken(tokens, index)));
+  const rescored = await classify(
+    tested.map((index) => withoutToken(tokens, index)),
+    signal,
+  );
   const withoutWord = new Map(tested.map((index, position) => [index, rescored[position]]));
   return tokens.map((token, index) => {
     const without = withoutWord.get(index) ?? null;

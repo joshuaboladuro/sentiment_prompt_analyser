@@ -17,11 +17,20 @@ test("a word is positive when removing it makes the text less positive", async (
 
   const words = await measureWordImpact("great food", scores(0.8, 0.1), classify);
 
-  expect(classify).toHaveBeenCalledWith(["food", "great"]);
+  expect(classify.mock.calls[0][0]).toEqual(["food", "great"]);
   expect(words.map((word) => word.text)).toEqual(["great", " ", "food"]);
   expect(words[0].impact).toBeCloseTo(0.8);
   expect(words[1].impact).toBeNull();
   expect(words[2].impact).toBeCloseTo(0);
+});
+
+test("passes on the signal that cancels the scoring", async () => {
+  const classify = vi.fn().mockResolvedValue([scores(0.2, 0.3), scores(0.8, 0.1)]);
+  const { signal } = new AbortController();
+
+  await measureWordImpact("great food", scores(0.8, 0.1), classify, signal);
+
+  expect(classify.mock.calls[0][1]).toBe(signal);
 });
 
 test("keeps the scores of the text without each word", async () => {

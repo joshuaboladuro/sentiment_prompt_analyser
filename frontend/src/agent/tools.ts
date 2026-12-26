@@ -46,6 +46,26 @@ export const TOOLS: ToolDefinition[] = [
       "Group the messages the visitor loaded into themes by meaning. Answers with the size, typical message and sentiment split of each theme.",
     input_schema: { type: "object", properties: {}, required: [] },
   },
+  {
+    name: "library",
+    description:
+      "Find the passages closest in meaning to a query in the visitor's library, which holds the reviews, notes and documents they added in the Model lab tab.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "What to look for." } },
+      required: ["query"],
+    },
+  },
+  {
+    name: "recall",
+    description:
+      "Find answers the visitor chose to keep on an earlier visit, by the meaning of the question they asked then.",
+    input_schema: {
+      type: "object",
+      properties: { query: { type: "string", description: "What to remember." } },
+      required: ["query"],
+    },
+  },
 ];
 
 export const SYSTEM_PROMPT = [

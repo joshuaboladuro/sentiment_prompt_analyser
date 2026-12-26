@@ -1,4 +1,9 @@
-import { MAX_BLOCKS_PER_MESSAGE, MAX_MESSAGES, MAX_TEXT_LENGTH } from "./limits";
+import {
+  MAX_BLOCKS_PER_MESSAGE,
+  MAX_MESSAGES,
+  MAX_REQUEST_LENGTH,
+  MAX_TEXT_LENGTH,
+} from "./limits";
 
 export interface TextBlock {
   type: "text";
@@ -91,6 +96,9 @@ export function parseMessages(body: unknown): AgentMessage[] {
   const parsed = messages.map(parseMessage);
   if (parsed[0].role !== "user" || parsed[parsed.length - 1].role !== "user") {
     throw new InvalidRequest("A conversation starts and ends with a user message.");
+  }
+  if (JSON.stringify(parsed).length > MAX_REQUEST_LENGTH) {
+    throw new InvalidRequest("The conversation is too long. Start again with a shorter one.");
   }
   return parsed;
 }

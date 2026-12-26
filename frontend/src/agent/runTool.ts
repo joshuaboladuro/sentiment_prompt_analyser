@@ -7,11 +7,14 @@ import type { Grouping } from "@/analysis/grouping";
 import { distinctiveWords } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
 import { measureWordImpact } from "@/analysis/wordImpact";
+import type { Store } from "@/library/store";
 import { MAX_TEXT_LENGTH } from "./limits";
 import {
   describeEmotions,
   describeHits,
   describeMatches,
+  describeMemories,
+  describePassages,
   describeLabels,
   describeScores,
   describeSentences,
@@ -23,6 +26,9 @@ import {
 const HITS_RETURNED = 5;
 const THEMES_RETURNED = 5;
 const WORDS_PER_THEME = 3;
+const PASSAGES_RETURNED = 4;
+const MEMORIES_RETURNED = 3;
+const MEMORY_MINIMUM = 0.3;
 const NO_MESSAGES =
   "No messages are loaded. The visitor can paste or upload some in the Search tab and press Read.";
 
@@ -34,12 +40,19 @@ export interface Analysers {
   embed: (texts: string[]) => Promise<number[][]>;
   groupByMeaning: (embeddings: number[][]) => Promise<Grouping>;
   searchIndex: SearchIndex | null;
+  /** Opens the vector database, which is only downloaded once something needs it. */
+  openLibrary: () => Promise<Store>;
 }
 
 type Tool = (text: string, analysers: Analysers) => Promise<string>;
 
 /** Each tool takes its one string input under this name, or none at all. */
-const INPUT_NAME: Record<string, string | null> = { search: "query", themes: null };
+const INPUT_NAME: Record<string, string | null> = {
+  search: "query",
+  library: "query",
+  recall: "query",
+  themes: null,
+};
 
 const TOOLS: Record<string, Tool> = {
   async classify(text, { classify }) {
@@ -94,6 +107,15 @@ const TOOLS: Record<string, Tool> = {
       });
     }
     return describeThemes(summaries, messages.length);
+  },
+  async library(query, { embed, openLibrary }) {
+    const [vector] = await embed([query]);
+    return describePassages(await (await openLibrary()).searchPassages(vector, PASSAGES_RETURNED));
+  },
+  async recall(query, { embed, openLibrary }) {
+    const [vector] = await embed([query]);
+    const library = await openLibrary();
+    return describeMemories(await library.recall(vector, MEMORY_MINIMUM, MEMORIES_RETURNED));
   },
 };
 

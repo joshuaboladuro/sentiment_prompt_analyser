@@ -15,6 +15,7 @@
     "eval:backed": "tsx scripts/run-backed-eval.ts",
     "eval:claim": "tsx scripts/run-claim-eval.ts",
     "eval:emotions": "tsx scripts/run-emotion-eval.ts",
+    "eval:grounding": "tsx scripts/run-grounding-eval.ts",
     "eval:intent": "tsx scripts/run-intent-eval.ts",
     "eval:meaning": "tsx scripts/run-meaning-eval.ts",
     "eval:retrieval": "tsx scripts/run-retrieval-eval.ts",

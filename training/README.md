@@ -15,6 +15,7 @@ pip install -r requirements.txt
 python train.py --out checkpoint
 python export.py --checkpoint checkpoint --out ../frontend/public/models/sentiment
 python evaluate.py --model-dir ../frontend/public/models/sentiment --save
+python calibrate.py --model-dir ../frontend/public/models/sentiment --save
 ```
 
 Training needs no GPU. Expect roughly an hour on two CPU cores.
@@ -26,6 +27,7 @@ Training needs no GPU. Expect roughly an hour on two CPU cores.
 | `train.py` | Fine tunes the whole model for 3 epochs on the 45,615 training tweets (batch 32, learning rate 1e-4 with 6% warm up, max length 96, seed 0) and keeps the epoch with the best macro recall on the validation split. |
 | `export.py` | Exports the checkpoint to ONNX (opset 14), applies dynamic 8 bit quantisation and writes the folder layout Transformers.js expects. |
 | `evaluate.py` | Scores the exported file on the 12,284 test tweets, one at a time as the app does, and with `--save` writes `metrics.json` beside the model. The app reads its accuracy figures from that file. |
+| `calibrate.py` | Fits one temperature on the 2,000 validation tweets, checks it on the test tweets and with `--save` writes `calibration.json` beside the model. The app and the command line tool divide by that temperature, and the app draws its confidence chart from the same file. |
 
 User names are replaced with `@user` and links with `http` before training and
 before scoring, the same masking TweetEval applies. The browser applies it too
@@ -43,6 +45,25 @@ measure for this task.
 These are the figures in `frontend/public/models/sentiment/metrics.json`. A new
 training run can differ slightly from them, because data order and weight
 initialisation vary between library versions.
+
+### How far to trust a percentage
+
+The test tweets are grouped by the model's top score. "Claimed" is the average
+top score in the group and "right" is how often that label was correct.
+
+| Top score | Tweets | Claimed | Right |
+| --- | --- | --- | --- |
+| 90% or more | 1,687 | 92.4% | 91.6% |
+| 80 to 90% | 3,046 | 85.4% | 79.5% |
+| 70 to 80% | 2,199 | 75.2% | 68.0% |
+| 60 to 70% | 2,205 | 65.0% | 60.1% |
+| 50 to 60% | 2,183 | 54.9% | 53.2% |
+| Under 50% | 964 | 45.9% | 45.6% |
+
+The average gap, weighted by group size, is 4.1 points. It was 13.9 points
+before calibration, when 5,515 tweets were scored at 90% or more and 82.0% of
+those were right. The temperature is 1.68, and because it divides every label's
+logit by the same number, accuracy and macro recall stay exactly as above.
 
 ## The emotion head
 

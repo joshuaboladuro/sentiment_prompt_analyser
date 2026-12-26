@@ -20,37 +20,36 @@ from transformers import AutoTokenizer
 from common import DATASET, DATASET_CONFIG, MAX_LENGTH, normalise
 
 
-def predict(session: ort.InferenceSession, tokenizer, texts: list[str]) -> list[int]:
-    """Score each text on its own, as the app does.
+def score_texts(model_dir: Path, onnx_file: str, texts: list[str]) -> np.ndarray:
+    """Return one row of logits per text, scoring each text on its own as the app does.
 
     The 8 bit model sets its number ranges from the whole input, padding
     included, so scoring in padded batches gives slightly different answers.
     """
+    tokenizer = AutoTokenizer.from_pretrained(model_dir)
+    session = ort.InferenceSession(
+        str(model_dir / "onnx" / onnx_file), providers=["CPUExecutionProvider"]
+    )
     input_names = {node.name for node in session.get_inputs()}
-    predictions: list[int] = []
+    logits: list[np.ndarray] = []
     for text in texts:
         encoded = tokenizer(
             normalise(text), truncation=True, max_length=MAX_LENGTH, return_tensors="np"
         )
         feeds = {name: encoded[name].astype(np.int64) for name in input_names}
-        logits = session.run(None, feeds)[0]
-        predictions.append(int(logits.argmax(axis=-1)[0]))
-    return predictions
+        logits.append(session.run(None, feeds)[0][0])
+    return np.stack(logits)
 
 
 def evaluate(model_dir: Path, onnx_file: str) -> dict[str, float | int | str]:
     test = load_dataset(DATASET, DATASET_CONFIG, split="test")
-    tokenizer = AutoTokenizer.from_pretrained(model_dir)
-    model_path = model_dir / "onnx" / onnx_file
-    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
-
-    predictions = predict(session, tokenizer, test["text"])
+    predictions = score_texts(model_dir, onnx_file, test["text"]).argmax(axis=-1)
     return {
         "dataset": f"{DATASET} ({DATASET_CONFIG}), test split",
         "examples": len(predictions),
         "accuracy": round(accuracy_score(test["label"], predictions), 4),
         "macro_recall": round(recall_score(test["label"], predictions, average="macro"), 4),
-        "size_mb": round(model_path.stat().st_size / 1_000_000, 1),
+        "size_mb": round((model_dir / "onnx" / onnx_file).stat().st_size / 1_000_000, 1),
     }
 
 

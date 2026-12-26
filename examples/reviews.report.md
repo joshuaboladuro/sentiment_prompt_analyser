@@ -18,19 +18,19 @@
 
 ## Most negative messages
 
-1. "Stopped working after two days. Really disappointed." (negative 99.4%)
-2. "The left earbud cuts out every few minutes, which is driving me mad." (negative 98.8%)
-3. "The zip broke on my first trip, which ruined the start of my holiday." (negative 96.4%)
-4. "Delivery took three weeks and nobody answered my emails." (negative 95.3%)
-5. "I was worried about the reviews, but mine has been faultless for six months." (negative 93.0%)
+1. "Stopped working after two days. Really disappointed." (negative 94.3%)
+2. "The left earbud cuts out every few minutes, which is driving me mad." (negative 91.7%)
+3. "The zip broke on my first trip, which ruined the start of my holiday." (negative 85.2%)
+4. "Delivery took three weeks and nobody answered my emails." (negative 84.4%)
+5. "I was worried about the reviews, but mine has been faultless for six months." (negative 79.7%)
 
 ## Most positive messages
 
-1. "Lovely colour, exactly as pictured, and it came a day early." (positive 99.4%)
-2. "Honestly the most comfortable bag I have ever owned, my shoulders are grateful." (positive 99.4%)
-3. "Absolutely love these headphones, the sound is so clear and the battery lasts all week." (positive 99.4%)
-4. "I am so pleased with this, it made a brilliant birthday present for my dad." (positive 99.3%)
-5. "Thank you for the quick replacement, the new pair works perfectly!" (positive 99.2%)
+1. "Lovely colour, exactly as pictured, and it came a day early." (positive 94.5%)
+2. "Honestly the most comfortable bag I have ever owned, my shoulders are grateful." (positive 94.3%)
+3. "Absolutely love these headphones, the sound is so clear and the battery lasts all week." (positive 94.0%)
+4. "I am so pleased with this, it made a brilliant birthday present for my dad." (positive 93.7%)
+5. "Thank you for the quick replacement, the new pair works perfectly!" (positive 93.2%)
 
 ## Themes
 

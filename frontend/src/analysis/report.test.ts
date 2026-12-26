@@ -143,3 +143,13 @@ test("tabulates the split of each group and names the most negative", () => {
     ].join("\n"),
   );
 });
+
+test("says how many messages may not be in English", () => {
+  const foreign = result("Llegó tarde y nadie contestó mis correos", 0.04, 0.04);
+
+  const report = batchReport({ results: [...RESULTS, foreign], themes: null, timeline: null });
+
+  expect(report).toContain(
+    "\n\n1 of 5 may not be in English, where the scores are close to a guess.\n\n## Split",
+  );
+});

@@ -31,7 +31,8 @@ Training needs no GPU. Expect roughly an hour on two CPU cores.
 
 User names are replaced with `@user` and links with `http` before training and
 before scoring, the same masking TweetEval applies. Emoji get a space on each side,
-because the tokenizer drops any word that touches one. The browser does both too
+because the tokenizer drops any word that touches one, and styled letters such as
+𝗯𝗼𝗹𝗱 become plain ones. The browser does all of this too
 (`frontend/src/analysis/normalise.ts`).
 
 ## Results

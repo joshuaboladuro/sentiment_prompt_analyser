@@ -1,5 +1,5 @@
 import { env, pipeline } from "@huggingface/transformers";
-import { spaceEmoji } from "../src/analysis/emoji";
+import { readable } from "../src/analysis/readable";
 import { inAskedOrder, type LabelGroup, type RankedLabels } from "../src/analysis/labels";
 
 /** The app's own label model, read from the files the browser downloads. */
@@ -12,7 +12,7 @@ export async function openLabeller() {
       texts.map((text) =>
         Promise.all(
           groups.map(async ({ labels, template }) => {
-            const ranked = await label(spaceEmoji(text), labels, { hypothesis_template: template });
+            const ranked = await label(readable(text), labels, { hypothesis_template: template });
             return inAskedOrder(labels, ranked as RankedLabels);
           }),
         ),

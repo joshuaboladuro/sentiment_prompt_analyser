@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,11 @@ NO_EMOTION = "neutral"
 
 _USER = re.compile(r"@\w+")
 _LINK = re.compile(r"https?://\S+")
+# The bold, italic and script letters people paste into social posts.
+_STYLED_LETTERS = re.compile(
+    "[\U0001d400-\U0001d7ff\u2102\u210a-\u2113\u2115\u2119-\u211d"
+    "\u2124\u2128\u212c\u212d\u212f-\u2131\u2133\u2134]"
+)
 _EMOJI = re.compile(
     "[\U0001f000-\U0001faff\u2600-\u27bf\u2b50\u2b55]"
     "[\U0001f000-\U0001faff\u2600-\u27bf\u2b50\u2b55\ufe0f\u200d]*"
@@ -28,9 +34,15 @@ def space_emoji(text: str) -> str:
     return _EMOJI.sub(lambda match: f" {match[0]} ", text)
 
 
+def readable(text: str) -> str:
+    """Rewrite the characters that would make the tokenizers give up on a whole word."""
+    plain = _STYLED_LETTERS.sub(lambda match: unicodedata.normalize("NFKC", match[0]), text)
+    return space_emoji(plain)
+
+
 def normalise(text: str) -> str:
     """Mask user names and links the way the TweetEval training data does."""
-    return space_emoji(_LINK.sub("http", _USER.sub("@user", text)))
+    return readable(_LINK.sub("http", _USER.sub("@user", text)))
 
 
 @dataclass(frozen=True)
@@ -98,7 +110,7 @@ class Embedder:
 
     def embed(self, text: str) -> np.ndarray:
         """The mean of the token vectors, scaled to unit length."""
-        pooled = self._encoder.run(space_emoji(text)).mean(axis=0)
+        pooled = self._encoder.run(readable(text)).mean(axis=0)
         return pooled / np.linalg.norm(pooled)
 
 

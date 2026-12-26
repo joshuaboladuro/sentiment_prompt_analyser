@@ -1,4 +1,5 @@
 import { ConfidenceCheck } from "./ConfidenceCheck";
+import { RetrievalCheck } from "./RetrievalCheck";
 import metrics from "../../public/models/sentiment/metrics.json";
 
 const TRAINING_URL =
@@ -39,6 +40,7 @@ export function ModelFacts() {
         . It was trained on English tweets, so scores for other languages are not reliable.
       </p>
       <ConfidenceCheck />
+      <RetrievalCheck />
     </div>
   );
 }

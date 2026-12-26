@@ -33,45 +33,18 @@ test("stops merging once groups are less alike than the threshold", () => {
   expect(findThemes(embeddings)).toHaveLength(2);
 });
 
-/** Average linkage with nothing remembered between merges: every pair of groups is averaged afresh. */
-function themesTheSlowWay(embeddings: number[][]): number[][] {
-  const alike = (a: number, b: number) =>
-    embeddings[a].reduce((sum, value, index) => sum + value * embeddings[b][index], 0);
-  const average = (first: number[], second: number[]) =>
-    first.reduce((sum, a) => sum + second.reduce((row, b) => row + alike(a, b), 0), 0) /
-    (first.length * second.length);
+test("splits a batch about one subject more finely than a batch about many", () => {
+  // Every pair here is at least 0.3 alike, so one fixed line of 0.3 would call it all one theme.
+  const oneSubject = [at(0), at(4), at(8), at(60), at(64), at(68)];
 
-  const groups = embeddings.map((_, position) => [position]);
-  for (;;) {
-    let closest = { a: -1, b: -1, similarity: 0.3 };
-    groups.forEach((first, a) =>
-      groups.slice(a + 1).forEach((second, offset) => {
-        const similarity = average(first, second);
-        if (similarity >= closest.similarity) closest = { a, b: a + 1 + offset, similarity };
-      }),
-    );
-    if (closest.a === -1) break;
-    groups[closest.a].push(...groups.splice(closest.b, 1)[0]);
-  }
-  return groups.filter((group) => group.length >= 3);
-}
+  expect(findThemes(oneSubject).map(({ members }) => [...members].sort())).toEqual([
+    [0, 1, 2],
+    [3, 4, 5],
+  ]);
+});
 
-function sortedGroups(groups: number[][]): number[][] {
-  return groups.map((group) => [...group].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]);
-}
-
-test("finds the same themes as averaging every pair of groups afresh", () => {
-  // Eighty angles from a fixed sequence, bunched loosely around five directions.
-  let state = 7;
-  const next = () => (state = (state * 48271) % 2147483647) / 2147483647;
-  const embeddings = Array.from({ length: 80 }, (_, index) =>
-    at((index % 5) * 72 + (next() - 0.5) * 60),
-  );
-
-  const themes = findThemes(embeddings).map((theme) => theme.members);
-
-  expect(themes.length).toBeGreaterThan(1);
-  expect(sortedGroups(themes)).toEqual(sortedGroups(themesTheSlowWay(embeddings)));
+test("keeps the one theme there is when a stricter line would lose it", () => {
+  expect(findThemes([at(0), at(60), at(30), at(180)])).toHaveLength(1);
 });
 
 test("finds no themes in an empty batch", () => {

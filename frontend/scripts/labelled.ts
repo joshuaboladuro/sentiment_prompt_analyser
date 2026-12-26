@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
-import { env, pipeline } from "@huggingface/transformers";
-import type { LabelGroup, RankedLabels } from "../src/analysis/labels";
+import type { LabelGroup } from "../src/analysis/labels";
 import { averageRight, scoreSet, type LabelledSet } from "../src/evals/labels";
+import { openLabeller } from "./labeller";
 
 const COMMENTS_URL =
   "https://raw.githubusercontent.com/google-research/google-research/b58316bfe718ba898b4a6f332624186b17140061/goemotions/data";
@@ -25,17 +25,15 @@ export async function downloadComments(): Promise<(emotion: string) => string[]>
 
 /** Labels every set with the app's own model and all the labels of a group, and saves the result. */
 export async function scoreGroup(group: LabelGroup, sets: LabelledSet[], resultsFile: string) {
-  env.allowRemoteModels = false;
-  env.localModelPath = "public/models/";
-  const label = await pipeline("zero-shot-classification", "labels", { dtype: "fp32" });
+  const label = await openLabeller();
 
   const scores = [];
   for (const { texts, ...set } of sets) {
     const picked: string[] = [];
     // Some letters and lines of dialogue appear more than once.
     for (const text of new Set(texts)) {
-      const ranked = await label(text, group.labels, { hypothesis_template: group.template });
-      picked.push((ranked as RankedLabels).labels[0]);
+      const [[shares]] = await label([text], [group]);
+      picked.push(group.labels[shares.indexOf(Math.max(...shares))]);
     }
     scores.push(scoreSet(set, picked));
   }

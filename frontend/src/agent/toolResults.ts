@@ -37,14 +37,14 @@ export function describeScores(scores: Scores): string {
 export function describeComparison(
   before: SentimentResult,
   after: SentimentResult,
-  meaningKept: number,
+  closeness: number,
 ): string {
   const negation = describeNegation(before.text, after.text);
   return [
     `Before: ${describeScores(before.scores)}`,
     `After: ${describeScores(after.scores)}`,
     describeChange(before.scores, after.scores),
-    `Meaning kept: ${meaningKept.toFixed(3)}, where 1.000 means both say the same thing.`,
+    `Close in meaning: ${closeness.toFixed(3)}, where 1.000 is as close as two texts get.`,
     ...(negation ? [negation] : []),
   ].join("\n");
 }

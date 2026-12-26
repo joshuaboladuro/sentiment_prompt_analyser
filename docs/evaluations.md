@@ -1,7 +1,7 @@
 # How the tests were run
 
 The results are summed up in the [README](../README.md#evaluations). This page has
-the method behind six of them and what they got wrong.
+the method behind most of them and what they got wrong.
 
 ## Do people see the same emotion?
 
@@ -109,10 +109,10 @@ cd frontend
 npm run eval:tone
 ```
 
-## Does meaning kept mean what it says?
+## Is close in meaning what people would say?
 
-Compare and the chat say how much of the meaning a rewrite kept, which is the
-cosine similarity of the two sentence embeddings. This checks that figure on the
+Compare and the chat say how close a rewrite is to the original in meaning, which is
+the cosine similarity of the two sentence embeddings. This checks that figure on the
 1,379 test pairs of the
 [STS benchmark](https://ixa2.si.ehu.eus/stswiki/index.php/STSbenchmark), which
 people scored from 0 to 5 for how alike they are. Ranking the pairs by the
@@ -148,6 +148,81 @@ one.
 ```bash
 cd frontend
 npm run eval:meaning
+```
+
+## Does it notice when a rewrite says the opposite?
+
+A list of words cannot see that "hot" and "cold" are opposites, so Compare also has
+a button that asks the label model. That model was trained to say whether one text
+follows from another, which is how it picks a topic too. Given both versions whole,
+it says how likely it is that either follows from the other. Under 50%, Compare asks
+you to read both again.
+
+[CANNOT](https://github.com/dmlls/cannot-dataset) (CC BY-SA 4.0) puts sentences
+beside a paraphrase or beside their opposite. The script takes 5,000 pairs spread
+evenly through it, 2,589 of them opposites.
+
+|                      | Paraphrases average | Opposites average | Told apart |
+| -------------------- | ------------------- | ----------------- | ---------- |
+| Closeness in meaning | 0.837               | 0.847             | 49.4%      |
+| Same point check     | 91.0%               | 12.0%             | 96.8%      |
+
+Told apart is how often a paraphrase scores above an opposite, so tossing a coin
+gets 50% and closeness does no better. The check questioned 89.3% of the opposites
+and 4.4% of the paraphrases.
+
+Two harder sets test it from both sides:
+
+| Set                                                                                                           | What it asks                                                                          | Closeness        | Same point check |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------- | ---------------- |
+| [SemAntoNeg](https://github.com/Helsinki-NLP/SemAntoNeg) (CC BY 4.0), 3,152 questions                         | Which agrees with "you're not fat": "you're not thin", "you're fat" or "you're thin"? | 2.0% right       | 91.9% right      |
+| [ParaDetox](https://github.com/s-nlp/paradetox), 5,000 rude messages with polite rewrites that people checked | Is a fair change of tone left alone?                                                  | 0.790 on average | 10.0% questioned |
+
+A guess gets a third of the first set right. Closeness gets nearly all of them wrong,
+because the answer that agrees is the one with the most different words.
+
+How far to trust it: many of the opposites change only a word or two, and many of
+the paraphrases were written by a model, so real rewrites are messier. The check
+cannot tell the opposite from something new, and a softened complaint can trip it
+even when the point is kept. A warning is a reason to read both versions, not a
+verdict.
+
+```bash
+cd frontend
+npm run eval:claim
+```
+
+## Do the themes match the topics people see?
+
+Themes have no right answer to look up, so this looks at messages two at a time.
+It draws 200 batches from public questions that people sorted into topics, each
+with 3 to 12 topics and 3 to 20 messages on each, groups them with the app's own
+code, and asks two things. When two messages share a theme, do they share a
+topic? When two share a topic, did they end up in one theme?
+
+| Batches about                                                                                             | Same theme, same topic | Same topic, same theme |
+| --------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------- |
+| Many subjects, from [CLINC150](https://github.com/clinc/oos-eval) (CC BY 3.0)                             | 92.8% (was 92.0%)      | 85.5% (was 86.8%)      |
+| One subject each, such as travel or work, from the same set                                               | 79.7% (was 70.8%)      | 77.0% (was 84.0%)      |
+| Questions to one bank, from [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) (CC BY 4.0) | 69.0% (was 57.1%)      | 87.3% (was 92.1%)      |
+
+The figures in brackets are from the app as it was, when two groups merged at a
+similarity of 0.30 whatever the batch. That line suits a mix of subjects. When
+every message is about one thing they are all fairly alike, and themes that
+people would keep apart ran together. The app now tries stricter lines as well
+and moves to one when its groups are clearly better set apart, by a silhouette
+score at least 0.05 higher. The cost is the right hand column: a finer split
+sometimes cuts one topic in two.
+
+How far to trust it: I settled the 0.05 on the validation questions of CLINC150
+and on the other half of the Banking77 topics, so the messages here are new to it,
+though the CLINC150 topics are not. A first version with no such margin was tried
+on them and split too finely, which is why there is one. They are short questions to an assistant, and
+long reviews that cover several things at once will be harder to sort.
+
+```bash
+cd frontend
+npm run eval:themes
 ```
 
 ## Does the library find the right passage?

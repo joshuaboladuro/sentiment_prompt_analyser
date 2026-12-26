@@ -1,20 +1,23 @@
 "use client";
 
-import { ArrowLeftRight, CircleSlash2 } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { useState } from "react";
+import type { ModelStatus } from "@/analysis/client";
 import { compareScores, describeChange } from "@/analysis/compare";
+import type { LabelGroup } from "@/analysis/labels";
 import { describeNegation } from "@/analysis/negation";
 import { formatPoints, formatTenths } from "@/analysis/percent";
 import type { Scores } from "@/analysis/types";
 import { useLiveSentiment } from "@/analysis/useLiveSentiment";
+import { useSameClaim } from "@/analysis/useSameClaim";
 import { useSimilarity } from "@/analysis/useSimilarity";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
+import { ClaimCheck } from "./ClaimCheck";
 import { EXAMPLE_PAIR } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { LABEL_STYLE } from "./labelStyle";
 import { Meter } from "./Meter";
-import { Notice } from "./Notice";
 import { ResultCard } from "./ResultCard";
 import { Section } from "./Section";
 import { VersionDiff } from "./VersionDiff";
@@ -22,16 +25,19 @@ import { VersionDiff } from "./VersionDiff";
 interface Props {
   classify: (texts: string[]) => Promise<Scores[]>;
   embed: (texts: string[]) => Promise<number[][]>;
+  shareLabels: (texts: string[], groups: LabelGroup[]) => Promise<number[][][]>;
+  labelStatus: ModelStatus;
 }
 
 const MAX_LENGTH = 2000;
 
-export function ComparePanel({ classify, embed }: Props) {
+export function ComparePanel({ classify, embed, shareLabels, labelStatus }: Props) {
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const firstResult = useLiveSentiment(first, classify).result?.overall;
   const secondResult = useLiveSentiment(second, classify).result?.overall;
   const closeness = useSimilarity(first, second, embed);
+  const claim = useSameClaim(firstResult?.text, secondResult?.text, shareLabels);
 
   const swap = () => {
     setFirst(second);
@@ -77,12 +83,16 @@ export function ComparePanel({ classify, embed }: Props) {
             </p>
             <ChangeTable before={firstResult.scores} after={secondResult.scores} />
             <VersionDiff first={firstResult.text} second={secondResult.text} />
-            {closeness !== null && (
-              <Closeness
-                value={closeness}
-                warning={describeNegation(firstResult.text, secondResult.text)}
+            <div className="grid gap-x-10 gap-y-7 lg:grid-cols-2">
+              {closeness !== null && <Closeness value={closeness} />}
+              <ClaimCheck
+                requested={claim.requested}
+                onRequest={claim.request}
+                likelihood={claim.likelihood}
+                hint={describeNegation(firstResult.text, secondResult.text)}
+                status={labelStatus}
               />
-            )}
+            </div>
           </>
         ) : (
           <p className="text-center text-sm text-muted">
@@ -116,26 +126,17 @@ function CompareInput({ name, value, onChange }: InputProps) {
   );
 }
 
-interface ClosenessProps {
-  value: number;
-  /** Why the figure alone might mislead, or null. */
-  warning: string | null;
-}
-
-function Closeness({ value, warning }: ClosenessProps) {
+function Closeness({ value }: { value: number }) {
   return (
     <Section
       title={
         <>
-          Meaning kept: <span className="tabular-nums">{value.toFixed(3)}</span>
+          Close in meaning: <span className="tabular-nums">{value.toFixed(3)}</span>
         </>
       }
-      info="Cosine similarity between the sentence embeddings of the two versions. It follows what people think of as the same meaning quite well, but opposites can score high too, because they are about the same thing."
+      info="Cosine similarity between the sentence embeddings of the two versions. It follows what people think of as the same meaning quite well, but opposites score just as high, because they are about the same thing. The check beside it is for that."
     >
-      <div className="space-y-4">
-        <Meter value={value} />
-        {warning && <Notice icon={CircleSlash2}>{warning}</Notice>}
-      </div>
+      <Meter value={value} />
     </Section>
   );
 }

@@ -1,8 +1,10 @@
-import { similarity } from "./search";
+import { fit, groupsAtEachLine, similarityTable } from "./clustering";
 import { STOP_WORDS } from "./words";
 
-/** Two groups merge while the average similarity between their messages is at least this. */
-export const MIN_SIMILARITY = 0.3;
+/** Two groups merge while the average similarity between their messages is at least one of these. */
+export const SIMILARITY_LINES = [0.55, 0.5, 0.45, 0.4, 0.35, 0.3];
+/** How much better the groups at a stricter line have to fit before a batch is split that finely. */
+const CLEARLY_BETTER = 0.05;
 /** Smaller groups are left out, since two alike messages are not yet a theme. */
 export const MIN_THEME_SIZE = 3;
 
@@ -14,110 +16,32 @@ export interface Theme {
 }
 
 /**
- * Groups messages by meaning with average linkage clustering: every message starts alone and
- * the two closest groups merge until no pair is close enough. Largest theme first.
+ * Groups messages by meaning. Messages about one subject are all fairly alike, and messages about
+ * many are not, so no single line suits every batch. The broadest line is where it starts, and a
+ * stricter one takes over only when its groups are clearly better set apart. Largest theme first.
  */
 export function findThemes(embeddings: number[][]): Theme[] {
   const count = embeddings.length;
-  const groups: (number[] | null)[] = embeddings.map((_, position) => [position]);
-  const pairwise = new Float32Array(count * count);
-  for (let a = 0; a < count; a++) {
-    for (let b = a + 1; b < count; b++) {
-      pairwise[a * count + b] = pairwise[b * count + a] = similarity(embeddings[a], embeddings[b]);
-    }
-  }
-  // Starts as the similarity between messages and becomes the average between groups as they merge.
-  const between = pairwise.slice();
+  const table = similarityTable(embeddings);
+  const [broadest, ...stricter] = groupsAtEachLine(table, count, SIMILARITY_LINES)
+    .map((groups) => groups.filter((group) => group.length >= MIN_THEME_SIZE))
+    .map((groups) => ({ groups, fit: fit(groups, table, count) }))
+    .reverse();
 
-  // Comparing every pair again after every merge froze the page on a thousand messages. Each
-  // group remembers the closest group after it instead, and a merge only disturbs a few of those.
-  const partner = Int32Array.from(groups, (_, group) => closestAfter(groups, between, group));
-  for (;;) {
-    const a = groupWithClosestPartner(partner, between);
-    if (a === -1 || between[a * count + partner[a]] < MIN_SIMILARITY) break;
-    const b = partner[a];
-    merge(groups, between, a, b);
-    partner[b] = -1;
-    for (let group = 0; group < b; group++) {
-      if (!groups[group]) continue;
-      if (group === a || partner[group] === a || partner[group] === b) {
-        partner[group] = closestAfter(groups, between, group);
-      } else if (group < a && isCloser(between, count, group, a, partner[group])) {
-        partner[group] = a;
-      }
-    }
-  }
-
+  const { groups } = stricter.reduce(
+    (best, next) => (next.fit > best.fit + CLEARLY_BETTER ? next : best),
+    broadest,
+  );
   return groups
-    .filter((group): group is number[] => group !== null && group.length >= MIN_THEME_SIZE)
     .sort((a, b) => b.length - a.length)
-    .map((group) => ({ members: mostTypicalFirst(group, pairwise, count) }));
+    .map((group) => ({ members: mostTypicalFirst(group, table, count) }));
 }
 
-/** The group after this one that it is closest to, the earliest on a tie, or -1 when none is left. */
-function closestAfter(groups: (number[] | null)[], between: Float32Array, group: number): number {
-  const count = groups.length;
-  let closest = -1;
-  for (let other = group + 1; other < count; other++) {
-    if (!groups[other]) continue;
-    if (closest === -1 || between[group * count + other] > between[group * count + closest]) {
-      closest = other;
-    }
-  }
-  return closest;
-}
-
-/** The first group of the closest pair, the earliest on a tie, or -1 when no pair is left. */
-function groupWithClosestPartner(partner: Int32Array, between: Float32Array): number {
-  const count = partner.length;
-  let closest = -1;
-  for (let group = 0; group < count; group++) {
-    if (partner[group] === -1) continue;
-    if (
-      closest === -1 ||
-      between[group * count + partner[group]] > between[closest * count + partner[closest]]
-    ) {
-      closest = group;
-    }
-  }
-  return closest;
-}
-
-/** Whether a candidate should replace the current partner of a group, the earlier one on a tie. */
-function isCloser(
-  between: Float32Array,
-  count: number,
-  group: number,
-  candidate: number,
-  current: number,
-): boolean {
-  const offered = between[group * count + candidate];
-  const held = between[group * count + current];
-  return offered > held || (offered === held && candidate < current);
-}
-
-/** Folds group b into group a. The new average to any other group is the size weighted mean. */
-function merge(groups: (number[] | null)[], between: Float32Array, a: number, b: number): void {
-  const count = groups.length;
-  const first = groups[a]!;
-  const second = groups[b]!;
-  const size = first.length + second.length;
-  for (let other = 0; other < count; other++) {
-    if (!groups[other] || other === a || other === b) continue;
-    const average =
-      (first.length * between[a * count + other] + second.length * between[b * count + other]) /
-      size;
-    between[a * count + other] = between[other * count + a] = average;
-  }
-  groups[a] = first.concat(second);
-  groups[b] = null;
-}
-
-function mostTypicalFirst(group: number[], pairwise: Float32Array, count: number): number[] {
+function mostTypicalFirst(group: number[], table: Float32Array, count: number): number[] {
   const closeness = new Map(
     group.map((member) => [
       member,
-      group.reduce((sum, other) => sum + pairwise[member * count + other], 0),
+      group.reduce((sum, other) => sum + table[member * count + other], 0),
     ]),
   );
   return [...group].sort((a, b) => closeness.get(b)! - closeness.get(a)!);

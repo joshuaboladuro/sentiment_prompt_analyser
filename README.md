@@ -29,13 +29,13 @@ Postgres with pgvector in the browser, and FastAPI.
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
 - The strongest of 28 emotions, and intent, topic and tone if you ask for them.
-- Two versions side by side in Compare, with how much of the meaning the rewrite kept.
+- Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
 **Score a lot of messages**
 
 - Paste up to 1,000 lines or upload a CSV, then filter, sort and download the results.
 - Split them by any column, such as product or region, and see how they change over time.
-- Group them into themes, or search them by meaning.
+- Group them into themes, split more finely when every message is about one subject, or search them by meaning.
 - Save a written report, or do the same from the terminal with `spa reviews.csv`.
 
 **Try language models on your own text**
@@ -72,7 +72,7 @@ The same example reviews over time, with their made up dates:
 
 Two versions of the same feedback in Compare, and a search by meaning over the made up example messages:
 
-![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, how much of the meaning was kept and a note that only one version has a word like not](docs/screenshots/compare.png)
+![A blunt and a kind version side by side, with the change in points for each label, the words taken out and put in, how close the two are in meaning and a check that says to read both again](docs/screenshots/compare.png)
 
 ![A search for billing problem that counts three close messages, all negative, above the five closest results with their similarity and sentiment](docs/screenshots/search.png)
 
@@ -157,26 +157,28 @@ out 91.5% neutral.
 Every number the app shows about itself comes from a test in this repo. Open
 "How accurate is it?" at the foot of the page to see them all.
 
-![Nine figures side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
+![Every test as one figure, side by side, with the sentiment one picked and a table under it of what the model said for each label people gave](docs/screenshots/evals.png)
 
-| What is tested              | How                                                                              | Result                                                                                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sentiment                   | 12,284 public test tweets the model never saw                                    | 68.3% accuracy, 69.3% macro recall                                                                                                                |
-| Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                           |
-| Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                             |
-| Intent                      | 7,081 public texts that people had already sorted, six of the seven intents      | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                             |
-| Tone                        | 1,792 public comments that people marked as angry, excited or neutral            | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone)) |
-| Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                       |
-| Meaning kept                | 1,379 public pairs of sentences that people scored for how alike they are        | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#does-meaning-kept-mean-what-it-says))         |
-| Language understanding      | 64 questions on eight skills, put to 20 open and closed models                   | [The language study](#the-language-study)                                                                                                         |
-| Finding the right passage   | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                    |
-| Spotting a made up sentence | 5,552 sentences from 875 answers, marked by people                               | 56.2% of the made up ones flagged, and 13.6% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))   |
-| Answers from your text      | Each sentence of a Model lab answer against the passages it was given            | Shown on every answer                                                                                                                             |
-| Made up citations           | Citations to a passage that was never given                                      | Pointed out on the answer                                                                                                                         |
-| Rewrites                    | The rewrite scored beside the original, with how much meaning it kept            | Shown on every rewrite                                                                                                                            |
-| Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                              |
+| What is tested              | How                                                                              | Result                                                                                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sentiment                   | 12,284 public test tweets the model never saw                                    | 68.3% accuracy, 69.3% macro recall                                                                                                                             |
+| Honest percentages          | Claimed confidence against how often it was right, on the same tweets            | Average gap cut from 13.9 points to 4.1                                                                                                                        |
+| Emotions                    | 5,427 public comments labelled by people                                         | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                          |
+| Intent                      | 7,081 public texts that people had already sorted, six of the seven intents      | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                          |
+| Tone                        | 1,792 public comments that people marked as angry, excited or neutral            | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))              |
+| Topic                       | 12,952 public customer support requests, seven topics                            | 72.5% right                                                                                                                                                    |
+| Close in meaning            | 1,379 public pairs of sentences that people scored for how alike they are        | A rank correlation of 0.82 with people, but opposites can look close ([details](docs/evaluations.md#is-close-in-meaning-what-people-would-say))                |
+| Same point                  | 5,000 public pairs, each a paraphrase or an opposite                             | 89.3% of the opposites caught, and 4.4% of the paraphrases wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-rewrite-says-the-opposite)) |
+| Themes                      | 200 batches of public questions that people sorted into topics                   | Two messages in one theme share a topic 92.8% of the time ([details](docs/evaluations.md#do-the-themes-match-the-topics-people-see))                           |
+| Language understanding      | 64 questions on eight skills, put to 20 open and closed models                   | [The language study](#the-language-study)                                                                                                                      |
+| Finding the right passage   | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](docs/evaluations.md#does-the-library-find-the-right-passage))                                 |
+| Spotting a made up sentence | 5,552 sentences from 875 answers, marked by people                               | 56.2% of the made up ones flagged, and 13.6% of the sound ones ([details](docs/evaluations.md#does-the-backed-count-notice-a-made-up-sentence))                |
+| Answers from your text      | Each sentence of a Model lab answer against the passages it was given            | Shown on every answer                                                                                                                                          |
+| Made up citations           | Citations to a passage that was never given                                      | Pointed out on the answer                                                                                                                                      |
+| Rewrites                    | The rewrite scored beside the original, with how close the two are in meaning    | Shown on every rewrite                                                                                                                                         |
+| Made up scores              | Any score in a chat answer that no step measured                                 | Gets a note under it                                                                                                                                           |
 
-The first ten can be repeated from [`training/`](training), `npm run study`
+The first twelve can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

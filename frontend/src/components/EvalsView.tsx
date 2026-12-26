@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import backed from "@/evals/backed.json";
+import claim from "@/evals/claim.json";
 import emotions from "@/evals/emotions.json";
 import intent from "@/evals/intent.json";
 import meaning from "@/evals/meaning.json";
 import retrieval from "@/evals/retrieval.json";
+import themes from "@/evals/themes.json";
 import tone from "@/evals/tone.json";
 import calibration from "../../public/models/sentiment/calibration.json";
 import topics from "../../public/models/labels/metrics.json";
@@ -16,8 +18,10 @@ import { EmotionCheck } from "./EmotionCheck";
 import { IntentCheck } from "./IntentCheck";
 import { MeaningCheck } from "./MeaningCheck";
 import { RetrievalCheck } from "./RetrievalCheck";
+import { SamePointCheck } from "./SamePointCheck";
 import { SentimentCheck } from "./SentimentCheck";
 import { percent } from "./ShareList";
+import { ThemeCheck } from "./ThemeCheck";
 import { ToneCheck } from "./ToneCheck";
 import { TopicCheck } from "./TopicCheck";
 
@@ -61,10 +65,22 @@ export const EVALS = [
     Detail: TopicCheck,
   },
   {
-    name: "Meaning kept",
+    name: "Meaning",
     figure: meaning.correlation.toFixed(2),
     meaning: "in step with people",
     Detail: MeaningCheck,
+  },
+  {
+    name: "Same point",
+    figure: percent(claim.opposites.claim.caught),
+    meaning: "opposites caught",
+    Detail: SamePointCheck,
+  },
+  {
+    name: "Themes",
+    figure: percent(themes.anySubjects.chosenLine.togetherAndRight),
+    meaning: "rightly together",
+    Detail: ThemeCheck,
   },
   {
     name: "Library",
@@ -86,7 +102,7 @@ export function EvalsView() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {EVALS.map((test) => (
           <button
             key={test.name}

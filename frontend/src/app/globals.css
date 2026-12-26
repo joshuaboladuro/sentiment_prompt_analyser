@@ -1,6 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
 
 body {
   background: linear-gradient(180deg, #fafafa 0%, #f0f1f5 100%);

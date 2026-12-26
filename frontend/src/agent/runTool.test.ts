@@ -178,6 +178,29 @@ test("search explains how to load messages when there are none", async () => {
   );
 });
 
+test("totals counts every loaded message and the groups that came with them", async () => {
+  const searchIndex = {
+    messages: ["It broke.", "It broke again."],
+    embeddings: [
+      [1, 0],
+      [1, 0],
+    ],
+    beside: { days: null, columns: [{ column: "team", values: ["App", "Shop"] }] },
+  };
+  const readEmotions = vi.fn(async (texts: string[]) => texts.map(() => []));
+
+  const result = await runTool("totals", {}, analysers({ searchIndex, readEmotions }));
+
+  expect(result).toMatch(
+    /^All 2 loaded messages by top label: 0 positive, 0 neutral, 2 negative\./,
+  );
+  expect(result).toContain("App (1): positive 0.0%");
+});
+
+test("totals explains how to load messages when there are none", async () => {
+  expect(await runTool("totals", {}, analysers())).toMatch(/^No messages are loaded/);
+});
+
 test("themes groups the loaded messages and scores each group", async () => {
   const searchIndex = {
     messages: ["Parcel is late", "Love the phone", "Late parcel again", "My parcel never came"],

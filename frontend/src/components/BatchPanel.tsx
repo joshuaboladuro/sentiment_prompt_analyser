@@ -7,7 +7,8 @@ import {
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
-import { breakDown, type GroupColumn } from "@/analysis/breakdown";
+import { besideMessages, NOTHING_BESIDE, type Beside } from "@/analysis/beside";
+import { breakDown } from "@/analysis/breakdown";
 import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { MIN_THEME_SIZE, type Theme } from "@/analysis/themes";
 import { buildTimeline } from "@/analysis/timeline";
@@ -16,24 +17,12 @@ import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
 import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS, EXAMPLE_REVIEW_TEAMS } from "./examples";
+import { EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE } from "./examples";
 import { ExamplesButton } from "./ExamplesButton";
 import { GroupSplit } from "./GroupSplit";
 import { OverTime } from "./OverTime";
 import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
 import { UploadButton } from "./UploadButton";
-
-/** What came beside the messages, with one entry for each of them in the same order. */
-interface Beside {
-  days: (string | null)[] | null;
-  columns: GroupColumn[];
-}
-
-const NOTHING: Beside = { days: null, columns: [] };
-const EXAMPLES_BESIDE: Beside = {
-  days: EXAMPLE_REVIEW_DAYS,
-  columns: [{ column: "team", values: EXAMPLE_REVIEW_TEAMS }],
-};
 
 interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {}
 
@@ -45,9 +34,9 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
   /** What came beside the messages in the box, until the box is edited and they no longer line up. */
-  const [beside, setBeside] = useState(NOTHING);
+  const [beside, setBeside] = useState(NOTHING_BESIDE);
   /** What came beside the messages that were scored, which outlives later edits to the box. */
-  const [scoredBeside, setScoredBeside] = useState(NOTHING);
+  const [scoredBeside, setScoredBeside] = useState(NOTHING_BESIDE);
   const [splitBy, setSplitBy] = useState<string | null>(null);
   /** How many messages the last run was asked to score, when it was stopped before the end. */
   const [stoppedShortOf, setStoppedShortOf] = useState<number | null>(null);
@@ -66,22 +55,19 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     return results && chosen ? breakDown(results, chosen) : null;
   }, [results, scoredBeside, splitBy]);
 
-  const replaceInput = (text: string, itsBeside = NOTHING) => {
+  const replaceInput = (text: string, itsBeside = NOTHING_BESIDE) => {
     setInput(text);
     setFileNote(null);
     setBeside(itsBeside);
     setResults(null);
     setThemes(null);
-    setScoredBeside(NOTHING);
+    setScoredBeside(NOTHING_BESIDE);
     setStoppedShortOf(null);
   };
 
   const loadFile = async (file: File) => {
     const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"), {
-      days: loaded.dates?.days ?? null,
-      columns: loaded.groups,
-    });
+    replaceInput(loaded.messages.join("\n"), besideMessages(loaded));
     setFileNote(describeLoad(file.name, loaded));
   };
 
@@ -110,8 +96,8 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   };
 
   const runExamples = () => {
-    replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLES_BESIDE);
-    run(EXAMPLE_REVIEWS, EXAMPLES_BESIDE);
+    replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLE_REVIEWS_BESIDE);
+    run(EXAMPLE_REVIEWS, EXAMPLE_REVIEWS_BESIDE);
   };
 
   return (
@@ -122,7 +108,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           onChange={(event) => {
             setInput(event.target.value);
             setFileNote(null);
-            setBeside(NOTHING);
+            setBeside(NOTHING_BESIDE);
           }}
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"

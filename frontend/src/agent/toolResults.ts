@@ -24,7 +24,7 @@ const QUOTE_LENGTH = 120;
 /** The app looks for this in a comparison to warn the visitor as well as the model. */
 export const LOST_POINT = "the second version may no longer say what the first one does";
 
-function quote(text: string): string {
+export function quote(text: string): string {
   const clipped = text.length > QUOTE_LENGTH ? `${text.slice(0, QUOTE_LENGTH - 3)}...` : text;
   return `"${clipped}"`;
 }

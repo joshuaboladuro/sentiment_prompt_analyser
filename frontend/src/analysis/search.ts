@@ -1,3 +1,5 @@
+import type { Beside } from "./beside";
+
 const CHUNK_SIZE = 25;
 
 /** Where a match begins unless the visitor moves the line. */
@@ -9,6 +11,8 @@ export interface SearchIndex {
   messages: string[];
   /** One unit length vector per message, in the same order. */
   embeddings: number[][];
+  /** The dates and groups that came with the messages, for the chat to count by. */
+  beside?: Beside;
 }
 
 export interface SearchHit {

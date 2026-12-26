@@ -10,7 +10,7 @@ const TEXT_TOOLS = ["classify", "emotions", "sentences", "word_impact"];
 const QUOTED = /["\u201c]([\s\S]+)["\u201d]/;
 
 export const NOTHING_TO_MEASURE =
-  "Put the text to measure in double quotes, or load messages in the Search tab to search and group them.";
+  "Put the text to measure in double quotes, or load messages in the Search tab to count, search and group them.";
 
 /** Everything between the first and last double quote, straight or curly. */
 export function quotedText(request: string): string | null {
@@ -20,13 +20,14 @@ export function quotedText(request: string): string | null {
 
 /**
  * The tools to run when there is no model to choose them: every text tool on the
- * quoted text, or a search and the themes when the request is about loaded messages.
+ * quoted text, or the totals, a search and the themes when the request is about loaded messages.
  */
 export function toolsFor(request: string, hasMessages: boolean): ToolCall[] {
   const text = quotedText(request);
   if (text !== null) return TEXT_TOOLS.map((name) => ({ name, input: { text } }));
   if (!hasMessages) return [];
   return [
+    { name: "totals", input: {} },
     { name: "search", input: { query: request } },
     { name: "themes", input: {} },
   ];

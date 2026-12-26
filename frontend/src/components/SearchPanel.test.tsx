@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
+import { NOTHING_BESIDE } from "@/analysis/beside";
 import type { SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
 import { DEBOUNCE_MS } from "@/analysis/useSearch";
@@ -15,17 +16,26 @@ function classifyByWord(texts: string[]) {
   return Promise.resolve(texts.map((text) => (text.includes("Love") ? POSITIVE : NEGATIVE)));
 }
 
-function SearchPanel({ embed }: { embed: Embed }) {
-  const [input, setInput] = useState("");
+interface Props {
+  embed: Embed;
+  onIndex?: (index: SearchIndex | null) => void;
+}
+
+function SearchPanel({ embed, onIndex }: Props) {
+  const [{ input, beside }, setTyped] = useState({ input: "", beside: NOTHING_BESIDE });
   const [index, setIndex] = useState<SearchIndex | null>(null);
   return (
     <ControlledSearchPanel
       embed={embed}
       classify={classifyByWord}
       input={input}
-      onInput={setInput}
+      beside={beside}
+      onInput={(text, itsBeside) => setTyped({ input: text, beside: itsBeside })}
       index={index}
-      onIndex={setIndex}
+      onIndex={(built) => {
+        setIndex(built);
+        onIndex?.(built);
+      }}
     />
   );
 }
@@ -174,4 +184,24 @@ test("says which column an uploaded CSV was read from, without its dates", async
   expect(
     await screen.findByText("Read 1 message from the review column of dated.csv."),
   ).toBeTruthy();
+});
+
+test("keeps the dates and groups of an uploaded CSV for the chat, until the box is edited", async () => {
+  const onIndex = vi.fn();
+  render(<SearchPanel embed={async (texts) => texts.map(() => [1, 0])} onIndex={onIndex} />);
+  const rows = ["App,Slow", "Shop,Lovely", "App,Broken", "Shop,Fine"];
+  const file = new File([["team,review", ...rows].join("\n")], "teams.csv");
+
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+  await screen.findByText(/teams\.csv/);
+  await readMessages(4);
+
+  const columns = [{ column: "team", values: ["App", "Shop", "App", "Shop"] }];
+  expect(onIndex.mock.lastCall?.[0].beside).toEqual({ days: null, columns });
+
+  typeMessages("Slow\nLovely");
+  await readMessages(2);
+  expect(onIndex.mock.lastCall?.[0].beside).toEqual({ days: null, columns: [] });
 });

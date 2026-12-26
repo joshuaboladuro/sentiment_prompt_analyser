@@ -1,5 +1,6 @@
 import type { Emotion } from "@/analysis/emotions";
-import { summarise } from "@/analysis/batch";
+import { analyseInChunks, summarise } from "@/analysis/batch";
+import { NOTHING_BESIDE } from "@/analysis/beside";
 import { sameClaim } from "@/analysis/claim";
 import { BUILT_IN_GROUPS, readGroups, type LabelGroup } from "@/analysis/labels";
 import { atLeast, DEFAULT_MINIMUM, rank, similarity, type SearchIndex } from "@/analysis/search";
@@ -9,6 +10,7 @@ import { distinctiveWords } from "@/analysis/themes";
 import type { Scores } from "@/analysis/types";
 import { measureWordImpact } from "@/analysis/wordImpact";
 import type { Store } from "@/library/store";
+import { describeTotals } from "./describeTotals";
 import { MAX_TEXT_LENGTH } from "./limits";
 import {
   describeComparison,
@@ -55,6 +57,7 @@ const INPUT_NAMES: Record<string, string[]> = {
   library: ["query"],
   recall: ["query"],
   themes: [],
+  totals: [],
 };
 
 export function inputNames(tool: string): string[] {
@@ -108,6 +111,12 @@ const TOOLS: Record<string, Tool> = {
       describeMatches(split, ranked.length, DEFAULT_MINIMUM),
       describeHits(ranked.slice(0, HITS_RETURNED)),
     ].join("\n");
+  },
+  async totals(_noInput, { classify, readEmotions, searchIndex }) {
+    if (!searchIndex) return NO_MESSAGES;
+    const { messages, beside = NOTHING_BESIDE } = searchIndex;
+    const results = await analyseInChunks(messages, { classify, readEmotions }, () => {});
+    return describeTotals(results, beside);
   },
   async themes(_noInput, { classify, groupByMeaning, searchIndex }) {
     if (!searchIndex) return NO_MESSAGES;

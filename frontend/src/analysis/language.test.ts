@@ -22,6 +22,7 @@ describe("looksForeign", () => {
     "omg this is sooo good i cant even",
     "We had crème brûlée at a little café in Montréal and loved it",
     "This cannot wait until tomorrow",
+    "𝗦𝗼 𝗽𝗿𝗼𝘂𝗱 𝗼𝗳 𝘁𝗵𝗶𝘀 𝘁𝗲𝗮𝗺",
   ])("leaves English alone: %s", (text) => {
     expect(looksForeign(text)).toBe(false);
   });

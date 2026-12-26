@@ -1,0 +1,26 @@
+name: Something is wrong
+description: A score, a page or a command that does not do what it should
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where were you?
+      description: The tab in the app, the spa command or the API route
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The exact text you used
+      description: Small changes in wording can change a score. Leave out anything private.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser or Python version, and device

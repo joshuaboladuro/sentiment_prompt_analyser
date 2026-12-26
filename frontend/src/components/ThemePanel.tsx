@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { summarise, type BatchResult } from "@/analysis/batch";
-import { formatTenths, toTenths } from "@/analysis/percent";
 import type { Grouping } from "@/analysis/grouping";
 import type { Projection } from "@/analysis/projection";
 import { buildIndex } from "@/analysis/search";
@@ -13,11 +12,9 @@ import {
   themeOfEachMessage,
   type Theme,
 } from "@/analysis/themes";
-import { LABELS } from "@/analysis/types";
 import { BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { DistributionBar } from "./DistributionBar";
-import { LABEL_STYLE } from "./labelStyle";
+import { LabelSplit } from "./LabelSplit";
 import { MessageMap } from "./MessageMap";
 
 export interface ThemePanelProps {
@@ -125,8 +122,6 @@ interface ThemeCardProps {
 
 function ThemeCard({ theme, results, name }: ThemeCardProps) {
   const members = theme.members.map((position) => results[position]);
-  const { shares } = summarise(members);
-  const tenths = toTenths(shares);
   const shareOfBatch = ((members.length / results.length) * 100).toFixed(1);
 
   return (
@@ -141,15 +136,8 @@ function ThemeCard({ theme, results, name }: ThemeCardProps) {
         &ldquo;{members[0].text}&rdquo;
       </p>
       <div className="mt-3">
-        <DistributionBar scores={shares} thin />
+        <LabelSplit shares={summarise(members).shares} />
       </div>
-      <p className="mt-2 flex flex-wrap gap-x-3 text-xs tabular-nums">
-        {LABELS.map((label) => (
-          <span key={label} className={LABEL_STYLE[label].text}>
-            {LABEL_STYLE[label].name} {formatTenths(tenths[label])}
-          </span>
-        ))}
-      </p>
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-zinc-500 dark:text-zinc-400">
           All {members.length} messages

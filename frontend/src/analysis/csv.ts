@@ -1,5 +1,24 @@
+// Prefer commas for ambiguous files. Only inspect the first nonempty record.
+function headerDelimiter(text: string): string {
+  let quoted = false;
+  let semicolon = false;
+  let started = false;
+  for (const char of text) {
+    if (!quoted && (char === "\n" || char === "\r")) {
+      if (started) break;
+      continue;
+    }
+    started = true;
+    if (char === '"') quoted = !quoted;
+    else if (!quoted && char === ",") return ",";
+    else if (!quoted && char === ";") semicolon = true;
+  }
+  return semicolon ? ";" : ",";
+}
+
 /** Parses CSV text, including quoted fields that contain commas, quotes or line breaks. */
 export function parseCsv(text: string): string[][] {
+  const delimiter = headerDelimiter(text);
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -28,7 +47,7 @@ export function parseCsv(text: string): string[][] {
       }
     } else if (char === '"') {
       quoted = true;
-    } else if (char === ",") {
+    } else if (char === delimiter) {
       endField();
     } else if (char === "\n") {
       endRow();

@@ -40,3 +40,28 @@ test("what is written can be read back unchanged", () => {
 
   expect(parseCsv(toCsv(rows))).toEqual(rows);
 });
+
+test("uses the header separator even when a review contains a comma", () => {
+  const text =
+    "date;product;review\r\n" +
+    "2026-10-05;kettle;Stopped working after two days\r\n" +
+    "2026-10-06;kettle;Boils fast, lovely to use\r\n";
+
+  expect(parseCsv(text)).toEqual([
+    ["date", "product", "review"],
+    ["2026-10-05", "kettle", "Stopped working after two days"],
+    ["2026-10-06", "kettle", "Boils fast, lovely to use"],
+  ]);
+});
+
+test("ignores quoted separators in the first nonempty row", () => {
+  expect(parseCsv('\n"name, ""id""";review\n1;"Good; really"')).toEqual([
+    [""],
+    ['name, "id"', "review"],
+    ["1", "Good; really"],
+  ]);
+  expect(parseCsv('"name; id",review\n1,"Good; really"')).toEqual([
+    ["name; id", "review"],
+    ["1", "Good; really"],
+  ]);
+});

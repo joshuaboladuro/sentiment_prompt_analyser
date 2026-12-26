@@ -3,6 +3,52 @@
 The results are summed up in the [README](../README.md#evaluations). This page has
 the method behind most of them and what they got wrong.
 
+## Does it notice when a message is not in English?
+
+The sentiment model learned from English tweets only. To see what that costs, this
+scores tweets that people labelled in eight languages, from
+[XLM-T](https://github.com/cardiffnlp/xlm-t). There are 870 of each, with as many
+positive as neutral and negative, so a guess would be right 33.3% of the time.
+
+| Language   | Right sentiment | Gets the warning |
+| ---------- | --------------- | ---------------- |
+| English    | 70.8%           | 0.6%             |
+| Hindi      | 50.0%           | 58.2%            |
+| German     | 45.9%           | 91.4%            |
+| French     | 36.2%           | 96.7%            |
+| Italian    | 35.9%           | 98.2%            |
+| Spanish    | 35.3%           | 99.4%            |
+| Portuguese | 34.5%           | 98.6%            |
+| Arabic     | 33.6%           | 99.9%            |
+
+So the page now warns you when a message is probably in another language. The
+check is a logistic regression over words and groups of up to three letters. Its
+weights are 11 KB, and a message mostly in another alphabet needs no model at all.
+
+| Texts                                                                                                                    | Checked | Got the warning |
+| ------------------------------------------------------------------------------------------------------------------------ | ------- | --------------- |
+| Phrases in 50 other languages, from [MASSIVE](https://github.com/alexa/massive) (CC BY 4.0)                              | 136,423 | 99.3%           |
+| Longer texts in 19 other languages, from a [public set](https://huggingface.co/datasets/papluca/language-identification) | 9,395   | 98.9%           |
+| The same phrases in English                                                                                              | 2,628   | 0.2%            |
+| English test tweets from TweetEval                                                                                       | 11,826  | 0.6%            |
+
+It trained on the training parts of MASSIVE and TweetEval. I set how sure it has
+to be on short pieces of the validation tweets, allowing one false warning in 200.
+The figures for other languages are averages, with each language counting the same.
+
+How far to trust it: the longer texts and the XLM-T tweets come from places it
+never trained on, and Dutch did worst in the first at 93.9%. The Hindi tweets are
+mostly typed in English letters with English words mixed in, and it misses a lot
+of those. The English tweets it wrongly questions are often lists of names.
+Messages under four words are left alone, unless they are in another alphabet, so
+"Merci beaucoup" gets no warning.
+
+```bash
+cd training
+python train_language_model.py --save
+python evaluate_languages.py --save
+```
+
 ## Do people see the same emotion?
 
 The page names the strongest emotion that reaches its threshold and beats the

@@ -29,6 +29,7 @@ Postgres with pgvector in the browser, and FastAPI.
 - Positive, neutral and negative to one decimal place, always adding up to 100.0%, updating as you type.
 - Which words moved the score and by how much, plus a score for each sentence.
 - The strongest of 28 emotions, and intent, topic and tone if you ask for them.
+- A warning when a message does not look like English, which is the only language the model learned.
 - Two versions side by side in Compare, with a check that a rewrite still makes the same point.
 
 **Score a lot of messages**
@@ -148,9 +149,11 @@ a different model, and its scores are not calibrated.
 ![The model figures with a bar for each level of confidence showing how often the label was right, beside a line for what the model claimed](docs/screenshots/confidence.png)
 
 It was trained on English tweets, so it is at its best on short, informal
-English and can miss sarcasm. Scores for other languages are not reliable: an
+English and can miss sarcasm. In other languages it is close to guessing: 36.2%
+right on French tweets, against 70.8% on a matching set of English ones. An
 angry message in French, "C'est vraiment nul, je ne reviendrai jamais.", comes
-out 91.5% neutral.
+out 91.5% neutral, so the page warns you when a message looks like another
+language.
 
 ## Evaluations
 
@@ -163,6 +166,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | ---------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sentiment                          | 12,284 public test tweets the model never saw                                               | 68.3% accuracy, 69.3% macro recall                                                                                                                                                        |
 | Honest percentages                 | Claimed confidence against how often it was right, on the same tweets                       | Average gap cut from 13.9 points to 4.1                                                                                                                                                   |
+| Noticing another language          | 136,423 phrases in 50 languages, and 11,826 English tweets                                  | 99.3% noticed, and 0.6% of the English tweets wrongly questioned ([details](docs/evaluations.md#does-it-notice-when-a-message-is-not-in-english))                                         |
 | Emotions                           | 5,427 public comments labelled by people                                                    | The emotion it names matched theirs 61.4% of the time ([details](docs/evaluations.md#do-people-see-the-same-emotion))                                                                     |
 | Intent                             | 7,081 public texts that people had already sorted, six of the seven intents                 | 64.4% right, averaged over the six ([details](docs/evaluations.md#does-it-see-what-a-message-is-for))                                                                                     |
 | Tone                               | 1,792 public comments that people marked as angry, excited or neutral                       | 66.1% right, averaged over the three, but a third of plain comments get called angry ([details](docs/evaluations.md#does-it-hear-the-right-tone))                                         |
@@ -181,7 +185,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Rewrites                           | The rewrite scored beside the original, with how close the two are in meaning               | Shown on every rewrite, and measured again if the answer words it differently                                                                                                             |
 | Made up scores                     | Any score in a chat answer that no step measured                                            | Gets a note under it                                                                                                                                                                      |
 
-The first fifteen can be repeated from [`training/`](training), `npm run study`
+The first sixteen can be repeated from [`training/`](training), `npm run study`
 and the `npm run eval:` scripts named below. The rest run live on each answer.
 
 How each test was run, and how far to trust it, is in [`docs/evaluations.md`](docs/evaluations.md).

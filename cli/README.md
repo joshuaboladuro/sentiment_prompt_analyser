@@ -44,6 +44,22 @@ The results file has one row per message with the columns `text`, `label`,
 `emotion_percent`, the same layout the Batch tab of the web app downloads. The
 three percentages always add up to 100.0.
 
+Add `--by` with a column header to split the results by it, with the largest
+negative share first:
+
+```bash
+spa examples/reviews.csv --by product
+```
+
+```
+By product
+
+                    positive   neutral  negative
+  headphones    10     50.0%     20.0%     30.0%
+  kettle        10     30.0%     40.0%     30.0%
+  backpack      10     50.0%     40.0%     10.0%
+```
+
 Add `--themes` to group the messages by meaning as well. The summary gains a
 list of themes and the results file gains a `theme` column, blank for a message
 that sits in no theme:
@@ -70,10 +86,11 @@ more than one.
 | `spa messages.txt` | One message per line |
 | `spa reviews.csv` | The CSV column headed text, message, review, comment, feedback, content, body or tweet, wherever it sits. With no such header, the first column, and every row counts. A date column beside the messages is carried into the results as a `date` column, for dates with the year first such as 2026-10-05 |
 | `--column NAME` | Read the CSV column with this header instead |
+| `--by NAME` | Split the summary and the report by the CSV column with this header, such as product or region |
 | `-o PATH`, `--output PATH` | Where to write the results. Default: the input name with `.scored.csv` |
 | `--no-emotions` | Skip the emotion model |
 | `--themes` | Group the messages by meaning and add a `theme` column |
-| `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the themes when `--themes` is given. [Here is one](../examples/reviews.report.md) for the example reviews |
+| `--report FILE` | Also write the summary as a Markdown report: the split, the most common emotions, the five most negative and most positive messages, and the split and the themes when `--by` and `--themes` are given. [Here is one](../examples/reviews.report.md) for the example reviews |
 | `--text "..."` | Score one message and print it, without writing a file |
 | `--models DIR` | Folder holding the model files. Default: `frontend/public/models` in this repo, or the `SPA_MODELS` environment variable |
 

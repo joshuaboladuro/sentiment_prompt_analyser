@@ -261,6 +261,30 @@ cd frontend
 npm run eval:retrieval
 ```
 
+## How much of a study score is chance?
+
+The language study asked each model once. To see what a second go might have changed, this puts
+the same 64 questions to one model ten times over.
+
+| Ministral 3 3B at 4 bits            |                                        |
+| ----------------------------------- | -------------------------------------- |
+| Right out of 64, run by run         | 45, 47, 47, 46, 45, 45, 44, 44, 48, 42 |
+| Average                             | 45.3                                   |
+| Questions whose answer ever changed | 23 of 64                               |
+
+The best and worst runs are six marks apart with nothing changed but luck. So a gap of a few
+marks in the study's table does not show that one model is better than another.
+
+How far to trust it: this is close to a worst case. It is one of the smallest models, run
+with llama.cpp at a temperature of 0.8, which gives it room to vary. A larger model that is
+sure of its answers should move less, and the copies in the table are hosted by others at settings of
+their own.
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run eval:repeats -- model-id "Model name" 0.8
+```
+
 ## Does a model say when your text has no answer?
 
 The lab tells every model to answer only from the passages, and to say so when they

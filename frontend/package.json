@@ -18,6 +18,7 @@
     "eval:grounding": "tsx scripts/run-grounding-eval.ts",
     "eval:intent": "tsx scripts/run-intent-eval.ts",
     "eval:meaning": "tsx scripts/run-meaning-eval.ts",
+    "eval:repeats": "tsx scripts/run-repeat-eval.ts",
     "eval:retrieval": "tsx scripts/run-retrieval-eval.ts",
     "eval:themes": "tsx scripts/run-theme-eval.ts",
     "eval:tone": "tsx scripts/run-tone-eval.ts",

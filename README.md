@@ -201,8 +201,9 @@ What stood out:
 - **The smallest models find the traps.** Ministral 3B got 49 and Llama 3.1 8B got 53. They lost marks across sarcasm, what a word refers to and what is left unsaid.
 
 How far to trust it: this is one run of a small set written for this project,
-so a gap of one or two questions means nothing. Ten models scored full
-marks, so the questions are too easy to rank the best ones. The times include
+so a gap of a few marks can be luck. One small model asked ten times over scored
+anywhere from 42 to 48 ([details](docs/evaluations.md#how-much-of-a-study-score-is-chance)).
+Ten models scored full marks, so the questions are too easy to rank the best ones. The times include
 the gateway and change with how busy each provider is.
 
 The [questions](frontend/src/study/questions.json) and

@@ -1,6 +1,7 @@
 import { unmeasuredFigures } from "@/agent/numberCheck";
 import type { Run, ToolStep } from "@/agent/useAgent";
 import type { ModelStatus } from "@/analysis/client";
+import { AnswerText } from "./AnswerText";
 import { HEADING } from "./textStyle";
 import { UnmeasuredNote } from "./UnmeasuredNote";
 import { waitingMessage } from "./waitingMessage";
@@ -51,9 +52,7 @@ export function AgentRun({ run, sources, labelStatus }: Props) {
       {outcome?.status === "answered" && (
         <div>
           <h2 className={HEADING}>Answer</h2>
-          <p className="whitespace-pre-wrap break-words leading-relaxed text-zinc-900 dark:text-zinc-100">
-            {outcome.text}
-          </p>
+          <AnswerText text={outcome.text} />
           <UnmeasuredNote figures={unmeasuredFigures(outcome.text, sources)} />
         </div>
       )}

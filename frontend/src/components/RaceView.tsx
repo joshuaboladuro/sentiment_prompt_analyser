@@ -1,6 +1,7 @@
 import { findModel } from "@/agent/models";
 import type { Evidence, Lane } from "@/library/race";
 import type { Race } from "@/library/useRace";
+import { AnswerText } from "./AnswerText";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
 import { formatDollars, formatSeconds } from "./raceFormat";
@@ -70,9 +71,7 @@ function LaneBody({ lane }: { lane: Lane }) {
   const { answer, milliseconds, dollars, support } = lane;
   return (
     <>
-      <p className="whitespace-pre-wrap break-words leading-relaxed text-zinc-900 dark:text-zinc-100">
-        {answer || "This model sent back an empty answer."}
-      </p>
+      <AnswerText text={answer || "This model sent back an empty answer."} />
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <Figure name="Time" value={formatSeconds(milliseconds)} />
         <Figure name="Cost of 1,000" value={formatDollars(dollars)} />

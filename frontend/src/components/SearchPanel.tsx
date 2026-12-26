@@ -98,6 +98,7 @@ export function SearchPanel({ embed, classify, input, beside, onInput, index, on
           onChange={(event) => replaceInput(event.target.value)}
           placeholder="Paste one message per line, then search them by meaning..."
           rows={9}
+          readOnly={running}
           aria-label="Messages to search, one per line"
           className="w-full resize-y max-sm:h-28 bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none"
         />

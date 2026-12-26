@@ -205,3 +205,20 @@ test("keeps the dates and groups of an uploaded CSV for the chat, until the box 
   await readMessages(2);
   expect(onIndex.mock.lastCall?.[0].beside).toEqual({ days: null, columns: [] });
 });
+
+test("holds the messages still while they are being read", async () => {
+  let finish = () => {};
+  const embed = (texts: string[]) =>
+    new Promise<number[][]>((resolve) => {
+      finish = () => resolve(texts.map((text) => VECTORS[text]));
+    });
+  render(<SearchPanel embed={embed} />);
+  typeMessages("Parcel is late\nLove the phone");
+  const box = screen.getByLabelText<HTMLTextAreaElement>("Messages to search, one per line");
+
+  fireEvent.click(screen.getByRole("button", { name: "Read 2 messages" }));
+  expect(box.readOnly).toBe(true);
+
+  await act(async () => finish());
+  expect(box.readOnly).toBe(false);
+});

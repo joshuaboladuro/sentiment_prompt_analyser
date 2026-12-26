@@ -4,12 +4,11 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   MAX_MESSAGES,
   analyseInChunks,
-  describeLoad,
-  messagesFromFile,
-  messagesFromLines,
   type BatchModels,
   type BatchResult,
 } from "@/analysis/batch";
+import { breakDown, type GroupColumn } from "@/analysis/breakdown";
+import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { MIN_THEME_SIZE, type Theme } from "@/analysis/themes";
 import { buildTimeline } from "@/analysis/timeline";
 import { BatchDownloads } from "./BatchDownloads";
@@ -17,11 +16,22 @@ import { BatchProgress } from "./BatchProgress";
 import { BatchResults } from "./BatchResults";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";
-import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS } from "./examples";
+import { EXAMPLE_REVIEWS, EXAMPLE_REVIEW_DAYS, EXAMPLE_REVIEW_TEAMS } from "./examples";
+import { GroupSplit } from "./GroupSplit";
 import { OverTime } from "./OverTime";
 import { ThemePanel, type ThemePanelProps } from "./ThemePanel";
 
-type Days = (string | null)[];
+/** What came beside the messages, with one entry for each of them in the same order. */
+interface Beside {
+  days: (string | null)[] | null;
+  columns: GroupColumn[];
+}
+
+const NOTHING: Beside = { days: null, columns: [] };
+const EXAMPLES_BESIDE: Beside = {
+  days: EXAMPLE_REVIEW_DAYS,
+  columns: [{ column: "team", values: EXAMPLE_REVIEW_TEAMS }],
+};
 
 interface Props extends BatchModels, Pick<ThemePanelProps, "embed" | "groupByMeaning"> {}
 
@@ -32,10 +42,11 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   const [done, setDone] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
-  /** The day of each message in the box, while the box still holds exactly what came with them. */
-  const [days, setDays] = useState<Days | null>(null);
-  /** The days the results were scored with, which outlive later edits to the box. */
-  const [resultDays, setResultDays] = useState<Days | null>(null);
+  /** What came beside the messages in the box, until the box is edited and they no longer line up. */
+  const [beside, setBeside] = useState(NOTHING);
+  /** What came beside the messages that were scored, which outlives later edits to the box. */
+  const [scoredBeside, setScoredBeside] = useState(NOTHING);
+  const [splitBy, setSplitBy] = useState<string | null>(null);
   /** How many messages the last run was asked to score, when it was stopped before the end. */
   const [stoppedShortOf, setStoppedShortOf] = useState<number | null>(null);
   const stopper = useRef<AbortController | null>(null);
@@ -44,17 +55,22 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
   const overLimit = messages.length > MAX_MESSAGES;
   const running = done !== null;
   const timeline = useMemo(
-    () => (results && resultDays ? buildTimeline(results, resultDays) : null),
-    [results, resultDays],
+    () => (results && scoredBeside.days ? buildTimeline(results, scoredBeside.days) : null),
+    [results, scoredBeside],
   );
+  const breakdown = useMemo(() => {
+    const { columns } = scoredBeside;
+    const chosen = columns.find(({ column }) => column === splitBy) ?? columns[0];
+    return results && chosen ? breakDown(results, chosen) : null;
+  }, [results, scoredBeside, splitBy]);
 
-  const replaceInput = (text: string, itsDays: Days | null = null) => {
+  const replaceInput = (text: string, itsBeside = NOTHING) => {
     setInput(text);
     setFileNote(null);
-    setDays(itsDays);
+    setBeside(itsBeside);
     setResults(null);
     setThemes(null);
-    setResultDays(null);
+    setScoredBeside(NOTHING);
     setStoppedShortOf(null);
   };
 
@@ -62,7 +78,10 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
     const file = event.target.files?.[0];
     if (!file) return;
     const loaded = await messagesFromFile(file);
-    replaceInput(loaded.messages.join("\n"), loaded.dates?.days);
+    replaceInput(loaded.messages.join("\n"), {
+      days: loaded.dates?.days ?? null,
+      columns: loaded.groups,
+    });
     setFileNote(describeLoad(file.name, loaded));
     event.target.value = "";
   };
@@ -82,7 +101,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
         stopper.current.signal,
       );
       setResults(scored);
-      setResultDays(days?.length === messages.length ? days.slice(0, scored.length) : null);
+      setScoredBeside({ ...beside, days: beside.days?.slice(0, scored.length) ?? null });
       setStoppedShortOf(scored.length < messages.length ? messages.length : null);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The batch could not be analysed.");
@@ -99,7 +118,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           onChange={(event) => {
             setInput(event.target.value);
             setFileNote(null);
-            setDays(null);
+            setBeside(NOTHING);
           }}
           placeholder={
             "Paste one message per line...\nLoved the new update\nStill waiting on a refund"
@@ -122,7 +141,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           </button>
           <button
             type="button"
-            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLE_REVIEW_DAYS)}
+            onClick={() => replaceInput(EXAMPLE_REVIEWS.join("\n"), EXAMPLES_BESIDE)}
             className={QUIET_BUTTON}
           >
             Use made up examples
@@ -134,9 +153,10 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
           {results && (
             <BatchDownloads
               results={results}
-              days={resultDays}
+              days={scoredBeside.days}
               themes={themes}
               timeline={timeline}
+              breakdown={breakdown}
             />
           )}
         </div>
@@ -150,7 +170,7 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {overLimit
             ? `That is ${messages.length} messages. The limit is ${MAX_MESSAGES} at a time.`
-            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column, and a date column adds a chart over time. Files are read in your browser and never uploaded.`}
+            : `Up to ${MAX_MESSAGES} messages at a time. A CSV file is read from its text, message, review or comment column, or its first column, a date column adds a chart over time, and a column such as product or region lets you split the results by it. Files are read in your browser and never uploaded.`}
         </p>
         {fileNote && (
           <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -171,6 +191,13 @@ export function BatchPanel({ classify, readEmotions, embed, groupByMeaning }: Pr
       </Card>
 
       {results && <BatchResults results={results} />}
+      {breakdown && (
+        <GroupSplit
+          breakdown={breakdown}
+          columns={scoredBeside.columns.map(({ column }) => column)}
+          onColumn={setSplitBy}
+        />
+      )}
       {timeline && <OverTime timeline={timeline} />}
       {results && results.length >= MIN_THEME_SIZE && (
         <ThemePanel

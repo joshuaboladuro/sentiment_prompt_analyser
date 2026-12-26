@@ -72,3 +72,37 @@ export const EXAMPLE_REVIEW_DAYS = EXAMPLE_REVIEWS.map((_, position) =>
     .toISOString()
     .slice(0, 10),
 );
+
+/** Which made up team each example review is for, so there is a column to split them by. */
+export const EXAMPLE_REVIEW_TEAMS = [
+  "Delivery",
+  "Delivery",
+  "Payments",
+  "Payments",
+  "App",
+  "App",
+  "Support",
+  "Products",
+  "Products",
+  "Delivery",
+  "Payments",
+  "Support",
+  "Delivery",
+  "Delivery",
+  "Delivery",
+  "Payments",
+  "Payments",
+  "Payments",
+  "App",
+  "App",
+  "App",
+  "Support",
+  "Support",
+  "Products",
+  "Products",
+  "Products",
+  "Products",
+  "Products",
+  "Products",
+  "Delivery",
+];

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { messagesFromFile } from "@/analysis/batch";
+import { messagesFromFile } from "@/analysis/loadFile";
 import { MAX_PASSAGES, type Library } from "@/library/useLibrary";
 import { BUTTON, QUIET_BUTTON } from "./buttonStyle";
 import { Card } from "./Card";

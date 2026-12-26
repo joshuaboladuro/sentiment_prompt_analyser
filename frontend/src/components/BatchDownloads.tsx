@@ -1,16 +1,12 @@
-import { resultsToCsv, type BatchResult } from "@/analysis/batch";
-import { batchReport } from "@/analysis/report";
-import { themeOfEachMessage, type Theme } from "@/analysis/themes";
-import type { Timeline } from "@/analysis/timeline";
+import { resultsToCsv } from "@/analysis/batch";
+import { batchReport, type ReportParts } from "@/analysis/report";
+import { themeOfEachMessage } from "@/analysis/themes";
 import { QUIET_BUTTON } from "./buttonStyle";
 import { CopyButton } from "./CopyButton";
 
-interface Props {
-  results: BatchResult[];
+interface Props extends ReportParts {
   /** The day of each result, or null when the batch came without dates. */
   days: (string | null)[] | null;
-  themes: Theme[] | null;
-  timeline: Timeline | null;
 }
 
 function download(filename: string, contents: string, type: string): void {
@@ -23,12 +19,13 @@ function download(filename: string, contents: string, type: string): void {
 }
 
 /** The ways to take a scored batch away: every row as a CSV, or the write up as Markdown. */
-export function BatchDownloads({ results, days, themes, timeline }: Props) {
+export function BatchDownloads({ days, ...parts }: Props) {
   const csv = () => {
+    const { results, themes } = parts;
     const messages = results.map((result) => result.text);
     return resultsToCsv(results, { days, themes: themes && themeOfEachMessage(messages, themes) });
   };
-  const report = () => batchReport({ results, themes, timeline });
+  const report = () => batchReport(parts);
 
   return (
     <>

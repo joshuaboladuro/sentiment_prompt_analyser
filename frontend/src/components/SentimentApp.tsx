@@ -2,7 +2,8 @@
 
 import { MotionConfig } from "framer-motion";
 import { useState } from "react";
-import { MAX_MESSAGES, messagesFromLines } from "@/analysis/batch";
+import { MAX_MESSAGES } from "@/analysis/batch";
+import { messagesFromLines } from "@/analysis/loadFile";
 import { buildIndex, type SearchIndex } from "@/analysis/search";
 import { useAnalysis } from "@/analysis/useAnalysis";
 import { AgentPanel, explainRequest } from "./AgentPanel";

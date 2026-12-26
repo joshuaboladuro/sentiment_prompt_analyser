@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState, type ChangeEvent } from "react";
-import { MAX_MESSAGES, describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/batch";
+import { MAX_MESSAGES } from "@/analysis/batch";
+import { describeLoad, messagesFromFile, messagesFromLines } from "@/analysis/loadFile";
 import { atLeast, buildIndex, DEFAULT_MINIMUM, type SearchIndex } from "@/analysis/search";
 import type { Scores } from "@/analysis/types";
 import { useScoresFor } from "@/analysis/useScoresFor";
@@ -57,8 +58,8 @@ export function SearchPanel({ embed, classify, input, onInput, index, onIndex }:
     if (!file) return;
     const loaded = await messagesFromFile(file);
     replaceInput(loaded.messages.join("\n"));
-    // Search has no use for dates, so the note does not mention them.
-    setFileNote(describeLoad(file.name, { ...loaded, dates: null }));
+    // Search only uses the messages, so the note leaves out what came beside them.
+    setFileNote(describeLoad(file.name, { ...loaded, dates: null, groups: [] }));
     event.target.value = "";
   };
 

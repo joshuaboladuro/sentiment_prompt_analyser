@@ -12,6 +12,8 @@ const NEGATIVE: Scores = { positive: 0.05, neutral: 0.15, negative: 0.8 };
 const JOY: Emotion = { label: "joy", score: 0.7, detected: true };
 const ANGER: Emotion = { label: "anger", score: 0.6, detected: true };
 
+const noEmotions = async (texts: string[]) => texts.map(() => []);
+
 function type(text: string) {
   fireEvent.change(screen.getByLabelText("Messages to analyse, one per line"), {
     target: { value: text },
@@ -105,6 +107,41 @@ test("charts the results over time when an uploaded CSV has dates", async () => 
   const chart = await screen.findByRole("region", { name: "Over time" });
   expect(within(chart).getAllByRole("listitem")).toHaveLength(2);
   expect(within(chart).getByText(/6 Oct: 1 of 1 \(100.0%\)/)).toBeTruthy();
+});
+
+test("splits the results by a column of the uploaded CSV, and by another on request", async () => {
+  const classify = vi.fn().mockResolvedValue([POSITIVE, NEGATIVE, POSITIVE, NEGATIVE]);
+  render(
+    <BatchPanel
+      classify={classify}
+      readEmotions={noEmotions}
+      embed={vi.fn()}
+      groupByMeaning={vi.fn()}
+    />,
+  );
+  const rows = ["a,Mug,North", "b,Lamp,North", "c,Mug,South", "d,Lamp,South"];
+  const file = new File([["review,product,region", ...rows].join("\n")], "sales.csv");
+  fireEvent.change(screen.getByLabelText("Upload a .csv or .txt file"), {
+    target: { files: [file] },
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Analyse 4 messages" }));
+
+  const split = await screen.findByRole("region", { name: "Split by column" });
+  const groups = () =>
+    within(split)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent);
+  expect(groups()).toEqual([
+    "Lamp2 messagesPositive 0.0%Neutral 0.0%Negative 100.0%",
+    "Mug2 messagesPositive 100.0%Neutral 0.0%Negative 0.0%",
+  ]);
+
+  fireEvent.change(within(split).getByLabelText("Split by"), { target: { value: "region" } });
+
+  expect(groups()).toEqual([
+    "North2 messagesPositive 50.0%Neutral 0.0%Negative 50.0%",
+    "South2 messagesPositive 50.0%Neutral 0.0%Negative 50.0%",
+  ]);
 });
 
 test("keeps the dates in the download after the box is edited", async () => {
@@ -209,8 +246,6 @@ function heldClassifier() {
   );
   return { classify, releaseChunk: () => releases.shift()?.() };
 }
-
-const noEmotions = async (texts: string[]) => texts.map(() => []);
 
 test("stops a long batch on request and keeps what was scored", async () => {
   const { classify, releaseChunk } = heldClassifier();

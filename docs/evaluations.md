@@ -319,6 +319,50 @@ cd frontend
 MODEL_API_URL=http://localhost:8080/v1 npm run eval:grounding -- model-id "Model name"
 ```
 
+## Does the chat pick the right tool?
+
+The chat never scores anything itself. It asks for a tool, the browser runs it and
+the model puts the result into words, so the wrong tool means the wrong answer. This
+puts 48 [requests](../frontend/src/evals/toolRequests.json) through the chat's own
+loop, prompt and tools, with the app's own models doing the measuring: four for each of the
+ten tools, and eight that need none, such as "Who won the 1966 World Cup?".
+
+|                                               | First prompt | New prompt |
+| --------------------------------------------- | ------------ | ---------- |
+| Used the tool that was needed                 | 72.9%        | 85.4%      |
+| Used that tool and no other                   | 62.5%        | 81.3%      |
+| Needed no tool and used none                  | 2 of 8       | 5 of 8     |
+| Went to a kept answer when asked for one      | 1 of 4       | 4 of 4     |
+| Every figure in the answer came from a tool   | 95.7%        | 97.7%      |
+| Passed on the text it was given word for word | 100.0%       | 100.0%     |
+
+I tried an earlier list of 60 requests first and read what went wrong. It got 88.3%
+of those right. Mostly it searched the loaded messages for things that were never in them:
+a document in the library, an answer kept earlier, the capital of Portugal. The new
+prompt says what each of those needs, and that small talk needs nothing. The 48
+requests here were written after that and before the prompt was changed, and both
+prompts were run on them once.
+
+It still mixes up the library and the loaded messages. Asked what "my returns
+policy" says about faulty items, it searched the messages, found nothing about it
+and guessed. That is the mistake to look out for, and the steps above each answer
+show which tool was used.
+
+The model is [Ministral 3 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF)
+(Apache 2.0) as a 4 bit file (Q4_K_M), run with llama.cpp on two processor cores at a
+temperature of 0. It is one of the smallest the chat offers. The chat starts with gpt-oss 20B,
+which has not been tested.
+
+How far to trust it: I wrote the requests, and with 48 of them a gap of one or two
+means nothing. A figure can come from a tool and still be read the wrong way round,
+which this does not catch: on the first list the model called a text "more neutral than
+negative" and quoted 5.6% neutral as the reason.
+
+```bash
+cd frontend
+MODEL_API_URL=http://localhost:8080/v1 npm run eval:tools -- model-id "Model name"
+```
+
 ## Does the backed count notice a made up sentence?
 
 Beside each answer the Model lab counts how many sentences the passages back.

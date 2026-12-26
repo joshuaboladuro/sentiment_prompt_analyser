@@ -2,7 +2,7 @@ import { splitSentences } from "@/analysis/sentences";
 import { STOP_WORDS } from "@/analysis/words";
 import { withoutCitations } from "./citations";
 
-/** A sentence counts as backed when at least this share of its words is in one passage. */
+/** A sentence counts as backed when at least this share of its words is in the passages. */
 export const BACKED_FROM = 0.5;
 
 const MIN_WORD_LENGTH = 3;
@@ -12,8 +12,14 @@ const LIST_NUMBER = /^\d{1,2}[.)]$/;
 export interface Support {
   sentences: number;
   backed: number;
-  /** The sentences that share few words with every passage, for the reader to check. */
+  /** The sentences that share few words with the passages, for the reader to check. */
   unbacked: string[];
+}
+
+/** Cuts common endings, so that "deliveries" matches "delivery" and "placed" matches "placing". */
+function withoutEnding(word: string): string {
+  const stem = word.replace(/(?:ies|y)$/, "i").replace(/(?:ing|ed|es|s|e)$/, "");
+  return stem.length >= MIN_WORD_LENGTH ? stem : word;
 }
 
 /** The words that carry the meaning. Numbers stay however short, since they are easy to get wrong. */
@@ -24,9 +30,11 @@ function tellingWords(text: string): Set<string> {
       .replaceAll("’", "'")
       .match(/[\p{L}\p{N}']+/gu) ?? [];
   return new Set(
-    words.filter(
-      (word) => /^\d+$/.test(word) || (word.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(word)),
-    ),
+    words
+      .filter(
+        (word) => /^\d+$/.test(word) || (word.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(word)),
+      )
+      .map(withoutEnding),
   );
 }
 
@@ -37,18 +45,15 @@ export function checkableSentences(answer: string): string[] {
   );
 }
 
-/** The largest share of a sentence's words found in any one passage, from 0 to 1. */
+/** The share of a sentence's words found in the passages, from 0 to 1. One sentence may draw on several. */
 export function wordShare(sentence: string, passages: string[]): number {
   const words = [...tellingWords(sentence)];
-  const shares = passages.map((passage) => {
-    const given = tellingWords(passage);
-    return words.filter((word) => given.has(word)).length / words.length;
-  });
-  return Math.max(0, ...shares);
+  const given = tellingWords(passages.join("\n"));
+  return words.filter((word) => given.has(word)).length / words.length;
 }
 
 /**
- * Counts how many sentences of an answer share their words with a passage it was given.
+ * Counts how many sentences of an answer share their words with the passages it was given.
  * It catches answers that bring in something new. It does not prove an answer is right.
  */
 export function measureSupport(answer: string, passages: string[]): Support {

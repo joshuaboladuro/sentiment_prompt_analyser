@@ -171,7 +171,7 @@ Every number the app shows about itself comes from a test in this repo. Open
 | Topic | 12,952 public customer support requests, seven topics | 72.5% right |
 | Language understanding | 64 questions on eight skills, put to 20 open and closed models | [The language study](#the-language-study) |
 | Finding the right passage | 5,928 public questions about 35 documents, one document in the library at a time | A passage with the answer in the first five for 94.7% ([details](#does-the-library-find-the-right-passage)) |
-| Spotting a made up sentence | 5,713 sentences from 875 answers, marked by people | 73.2% of the made up ones flagged, and 28.4% of the sound ones ([details](#does-the-backed-count-notice-a-made-up-sentence)) |
+| Spotting a made up sentence | 5,713 sentences from 875 answers, marked by people | 52.2% of the made up ones flagged, and 18.8% of the sound ones ([details](#does-the-backed-count-notice-a-made-up-sentence)) |
 | Answers from your text | Each sentence of a Model lab answer against the passages it was given | Shown on every answer |
 | Made up citations | Citations to a passage that was never given | Pointed out on the answer |
 | Rewrites | The rewrite scored beside the original, with how much meaning it kept | Shown on every rewrite |
@@ -259,19 +259,25 @@ part of it was marked.
 | 5,713 sentences, 366 made up | Made up, flagged | Sound, flagged | Made up when flagged |
 | --- | --- | --- | --- |
 | Closeness in meaning, at 0.5 | 32.5% | 21.9% | 9.2% |
-| Shared words, at half | 73.2% | 28.4% | 15.0% |
+| Shared words, at half | 52.2% | 18.8% | 15.9% |
 
 The lab used to flag a sentence when its embedding was not close to any passage.
 This test showed that was only a little better than guessing: an invented detail
 about the right subject still sits close in meaning. The lab now flags a sentence
-when under half of its words are in any one passage, which catches more than twice
-as many. It also leaves out the bare list numbers it used to count as sentences.
+when under half of its words are in the passages, whatever their endings, which
+catches more made up sentences with fewer false alarms. It also leaves out the
+bare list numbers it used to count as sentences.
+
+Asking for half of the words in one single passage caught more, 73.2%, but it also
+flagged 28.4% of the sound sentences. On short reviews it was worse still, because
+a good answer there sums up several of them at once, so I gave up some catches for
+fewer needless flags.
 
 How far to trust it: a flag is a reason to look, not a verdict. Most flagged
 sentences are sound, because made up ones are rare and a good paraphrase uses
 its own words. A sentence can also use the right words and get the facts wrong.
-I chose shared words by looking at the other split of the dataset, where the
-test answers do not appear. The models are all from 2023, and newer ones may slip
+I settled on this way of counting from the other split of the dataset, where the
+test answers do not appear, and from real answers in the app. The models are all from 2023, and newer ones may slip
 in other ways.
 
 ```bash
@@ -469,7 +475,7 @@ training/   Scripts that fine tune, export and score the browser models.
 - **One message at a time, even in a batch.** An 8 bit model sets its number ranges from everything it is given at once, padding included. Scored in padded batches of 25, a third of my example messages moved by more than a point and one changed label. So every message goes through the model alone, in the app, the command line tool and the accuracy test, and gets the same score wherever it appears.
 - **Themes without a language model.** Grouping is plain clustering over sentence embeddings, and a theme is named with the words it uses more than the other messages do. It is less polished than a written summary, but it runs on the device, gives the same answer every time and cannot make anything up.
 - **A vector database in the visitor's browser.** A hosted one would mean holding other people's documents. Running Postgres on their device gives the same SQL and the same index with nothing to look after. The cost is a one off download of a few megabytes, made only when the lab is opened, and a library that does not follow the visitor to another device. Two tabs cannot safely write to it at once, so the second one gets a temporary copy and says so.
-- **Backed, not correct.** The lab counts an answer sentence as backed when at least half of its words are in one passage. It is easy to check by eye and [caught more than closeness in meaning did](#does-the-backed-count-notice-a-made-up-sentence), but a sentence can use a passage's words and still get it wrong, so the page says it is not proof.
+- **Backed, not correct.** The lab counts an answer sentence as backed when at least half of its words are in the passages. It is easy to check by eye and [caught more than closeness in meaning did](#does-the-backed-count-notice-a-made-up-sentence), but a sentence can use the same words and still get it wrong, so the page says it is not proof.
 - **Share links without a database.** The text lives in the link itself, after the `#`, so there is nothing to store and nothing to leak.
 
 ## Contributing

@@ -19,7 +19,7 @@ export function BackedCheck() {
       title="Does it notice a made up sentence?"
       finding={
         <>
-          The Model lab flags a sentence when under half of its words are in any one passage. That
+          The Model lab flags a sentence when under half of its words are in the passages. That
           caught {percent(byWords.caught)} of the {count(results.madeUp)} sentences people had
           marked as made up. It also flagged {percent(byWords.falseAlarms)} of the sound ones, so a
           flag means look again, not wrong.

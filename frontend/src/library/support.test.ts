@@ -11,10 +11,27 @@ test("counts the sentences that share words with a passage and names the rest", 
   });
 });
 
-test("measures the share against one passage at a time", () => {
-  expect(wordShare("Parcel refunds", PASSAGES)).toBe(0.5);
-  expect(wordShare("Refunds reach the bank", PASSAGES)).toBe(1);
+test("measures the share against all the passages together", () => {
+  expect(wordShare("Parcel refunds", PASSAGES)).toBe(1);
+  expect(wordShare("Parcel refunds by drone", PASSAGES)).toBeCloseTo(2 / 3);
   expect(wordShare("Refunds reach the bank", [])).toBe(0);
+});
+
+test("matches a word whatever its ending", () => {
+  const passages = ["Can I change the delivery address after placing an order?"];
+
+  expect(wordShare("Deliveries, changes, orders placed", passages)).toBe(1);
+});
+
+test("backs a sentence that sums up and quotes several short reviews", () => {
+  const reviews = [
+    "Delivery took nearly three weeks and nobody told me why.",
+    "My parcel was meant to arrive on Monday and it still has not turned up.",
+  ];
+  const answer =
+    "Delays are common: “Delivery took nearly three weeks” [1] and a parcel due on Monday “still has not turned up” [2].";
+
+  expect(measureSupport(answer, reviews)).toEqual({ sentences: 1, backed: 1, unbacked: [] });
 });
 
 test("checks numbers however short they are", () => {

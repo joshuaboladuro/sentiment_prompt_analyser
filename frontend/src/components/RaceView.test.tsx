@@ -44,7 +44,7 @@ test("shows the time, the cost and how much of each answer is backed", () => {
   expect(lane.textContent).toContain("1.2s");
   expect(lane.textContent).toContain("$0.05");
   expect(lane.textContent).toContain("2 of 2");
-  expect(within(lane).queryByText("Few words in common with any passage")).toBeNull();
+  expect(within(lane).queryByText("Few words in common with the passages")).toBeNull();
   expect(screen.getByRole("region", { name: "gpt-oss 20B" }).textContent).toContain(
     "Reading and writing...",
   );
@@ -54,7 +54,7 @@ test("names the sentences that no passage backs", () => {
   const lane = answered("Late [1]. Buy a boat.", ["Buy a boat."]);
   render(<RaceView race={raceOf(lane, { state: "running" })} onKeep={vi.fn()} />);
 
-  const details = screen.getByText("Few words in common with any passage").parentElement!;
+  const details = screen.getByText("Few words in common with the passages").parentElement!;
   expect(within(details).getByText("Buy a boat.")).toBeTruthy();
 });
 

@@ -78,7 +78,7 @@ function LaneBody({ lane, passagesGiven }: { lane: Lane; passagesGiven: number }
       </dl>
       {support.unbacked.length > 0 && (
         <details className="text-sm text-soft">
-          <summary className="cursor-pointer">Few words in common with any passage</summary>
+          <summary className="cursor-pointer">Few words in common with the passages</summary>
           <ul className="mt-2 space-y-2 border-l-2 border-amber-400 pl-3">
             {support.unbacked.map((sentence, index) => (
               <li key={index} className="break-words">
@@ -123,7 +123,7 @@ function EvidenceList({ evidence: { passages, memories }, lanes }: EvidenceListP
     <Card aria-label="What the models were given">
       <Section
         title="What the models were given"
-        info="Backed counts the sentences in an answer that share at least half of their words with one of these passages. It points to where a model may have brought in something of its own. It misses some and flags some that are fine, so read it as a hint. The figures are at the foot of the page."
+        info="Backed counts the sentences in an answer that take at least half of their words from these passages. It points to where a model may have brought in something of its own. It misses some and flags some that are fine, so read it as a hint. The figures are at the foot of the page."
       >
         <ol className="space-y-3 text-sm">
           {passages.map(({ text, source, similarity }, index) => {

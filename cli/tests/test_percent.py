@@ -14,6 +14,11 @@ def test_leftover_goes_to_the_share_that_lost_most() -> None:
     assert share_tenths([0.33309, 0.33342, 0.33349]) == [333, 333, 334]
 
 
+def test_a_tied_leftover_goes_to_the_largest_share() -> None:
+    assert share_tenths([1, 1, 4]) == [167, 166, 667]
+    assert share_tenths([4, 1, 1]) == [667, 167, 166]
+
+
 @pytest.mark.parametrize(
     "shares",
     [

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk } from "next/font/google";
-import { RECOVER_FROM_LOST_SCRIPT } from "@/components/stalledNotice";
+import { RECOVER_FROM_LOST_SCRIPT } from "@/components/lostScript";
 import { APPLY_THEME_SCRIPT } from "@/components/theme";
 import "./globals.css";
 

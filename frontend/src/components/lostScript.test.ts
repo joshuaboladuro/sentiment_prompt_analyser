@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { RECOVER_FROM_LOST_SCRIPT, STALLED_NOTICE_ID } from "./stalledNotice";
+import { RECOVER_FROM_LOST_SCRIPT, STALLED_NOTICE_ID } from "./lostScript";
 
 const reload = vi.fn();
 const notice = () => document.getElementById(STALLED_NOTICE_ID)!;

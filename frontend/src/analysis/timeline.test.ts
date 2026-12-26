@@ -24,6 +24,12 @@ test("refuses dates it could misread or that do not exist", () => {
   expect(parseDay("")).toBeNull();
 });
 
+test("refuses the dates a database fills in for a missing one", () => {
+  expect(parseDay("1900-01-01")).toBeNull();
+  expect(parseDay("1970-01-01 00:00:00")).toBeNull();
+  expect(parseDay("9999-12-31")).toBeNull();
+});
+
 test("counts top labels day by day and keeps the empty days in between", () => {
   const timeline = buildTimeline(scored(POSITIVE, NEGATIVE, NEGATIVE, NEUTRAL), [
     "2026-10-05",
@@ -68,6 +74,20 @@ test("groups by month once the dates span more than 26 weeks", () => {
   expect(timeline?.buckets.at(-1)?.start).toBe("2026-06-01");
 });
 
+test("groups by year once the dates span more than three years", () => {
+  const timeline = buildTimeline(scored(POSITIVE, NEGATIVE), ["2022-11-30", "2026-06-01"]);
+
+  expect(timeline?.period).toBe("year");
+  expect(timeline?.buckets.map((bucket) => bucket.start)).toEqual([
+    "2022-01-01",
+    "2023-01-01",
+    "2024-01-01",
+    "2025-01-01",
+    "2026-01-01",
+  ]);
+  expect(timeline?.buckets.at(-1)?.counts.negative).toBe(1);
+});
+
 test("gives nothing when there is no trend to draw", () => {
   expect(buildTimeline(scored(POSITIVE, NEGATIVE), [null, null])).toBeNull();
   expect(buildTimeline(scored(POSITIVE, NEGATIVE), ["2026-10-05", "2026-10-05"])).toBeNull();
@@ -97,10 +117,11 @@ test("has no most negative period when nothing read negative", () => {
   expect(mostNegative(timeline.buckets)).toBeNull();
 });
 
-test("names a day or week by its first day and a month by its name", () => {
+test("names a day or week by its first day and a month or year by its name", () => {
   expect(periodName("2026-10-05", "day")).toBe("5 Oct");
   expect(periodName("2026-10-05", "week")).toBe("5 Oct");
   expect(periodName("2026-10-01", "month")).toBe("Oct 2026");
+  expect(periodName("2026-01-01", "year")).toBe("2026");
 });
 
 test("names the period with the largest negative share in a sentence", () => {

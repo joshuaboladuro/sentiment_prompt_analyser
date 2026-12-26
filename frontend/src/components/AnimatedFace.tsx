@@ -43,6 +43,8 @@ export function AnimatedFace({ label, color }: { label: Label; color: string }) 
     <motion.div
       ref={outside}
       aria-hidden
+      // Framer Motion makes anything that can be pressed a tab stop, and this is only decoration.
+      tabIndex={-1}
       initial="rest"
       whileHover="near"
       whileTap="pressed"

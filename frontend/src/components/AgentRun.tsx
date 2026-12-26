@@ -8,6 +8,7 @@ import { waitingMessage } from "./waitingMessage";
 
 const STEP_NAMES: Record<string, string> = {
   classify: "Scored the sentiment",
+  compare: "Compared the two versions",
   emotions: "Read the emotions",
   labels: "Read the intent, topic and tone",
   sentences: "Scored each sentence",
@@ -78,7 +79,7 @@ interface StepRowProps {
 }
 
 function StepRow({ step, number, labelStatus }: StepRowProps) {
-  const input = Object.values(step.input).find((value) => typeof value === "string");
+  const inputs = Object.values(step.input).filter((value) => typeof value === "string");
   const waiting =
     step.name === "labels" ? waitingMessage(labelStatus, "label", "Working...") : "Working...";
 
@@ -94,9 +95,11 @@ function StepRow({ step, number, labelStatus }: StepRowProps) {
         <p className="font-medium text-zinc-800 dark:text-zinc-100">
           {STEP_NAMES[step.name] ?? step.name}
         </p>
-        {input && (
-          <p className="break-words text-zinc-500 dark:text-zinc-400">&ldquo;{input}&rdquo;</p>
-        )}
+        {inputs.map((input, index) => (
+          <p key={index} className="break-words text-zinc-500 dark:text-zinc-400">
+            &ldquo;{input}&rdquo;
+          </p>
+        ))}
         <p className="mt-1 whitespace-pre-wrap break-words tabular-nums text-zinc-700 dark:text-zinc-300">
           {step.output ?? waiting}
         </p>
